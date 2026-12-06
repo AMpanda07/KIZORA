@@ -4,7 +4,6 @@ import { Play } from 'lucide-react';
 import { animeService } from '../services/animeService';
 import { AnimeCard } from '../components/domain/AnimeCard';
 import { Skeleton } from '../components/common/Skeleton';
-import { ErrorState } from '../components/common/ErrorState';
 import { Button } from '../components/common/Button';
 import { useWatchHistory } from '../hooks/useStorage';
 

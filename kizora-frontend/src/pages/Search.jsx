@@ -1,10 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { animeService } from '../services/animeService';
 import { AnimeCard } from '../components/domain/AnimeCard';
 import { Skeleton } from '../components/common/Skeleton';
 import { EmptyState } from '../components/common/EmptyState';
-import { Search as SearchIcon, Filter, RefreshCw, BookOpen, Tv as TvIcon } from 'lucide-react';
+import { Search as SearchIcon, Filter, RefreshCw } from 'lucide-react';
 import { KizoraNavbar } from '../components/layout/KizoraNavbar';
 import { GenrePill } from '../components/domain/GenrePill';
 

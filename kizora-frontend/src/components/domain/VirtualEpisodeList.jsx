@@ -1,7 +1,6 @@
 import React from 'react';
 import { List } from 'react-window';
 import { Link } from 'react-router-dom';
-import { Play } from 'lucide-react';
 
 /**
  * Virtualized Episode List for large episode catalogs
@@ -11,7 +10,6 @@ const EpisodeItem = ({ index, style, data }) => {
   const { episodes, animeId, currentEpNum } = data;
   const ep = episodes[index];
   const epNum = ep.episodeNumber || ep.number || index + 1;
-  const epId = ep.id || ep._id || ep.episodeId || `${animeId}-ep-${epNum}`;
   const isActive = String(epNum) === String(currentEpNum);
 
   const baseClasses = 'flex items-center justify-between p-2.5 rounded-lg transition-colors border text-xs';

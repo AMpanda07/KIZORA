@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { animeService } from '../services/animeService';
-import { AnimeCard } from '../components/domain/AnimeCard';
 import { Skeleton } from '../components/common/Skeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';

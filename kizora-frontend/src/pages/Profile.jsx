@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { animeService } from '../services/animeService';
 import { Settings, Clock, MonitorPlay } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { Skeleton } from '../components/common/Skeleton';
-import { ErrorState } from '../components/common/ErrorState';
 import { useWatchHistory } from '../hooks/useStorage';
 
 export const Profile = () => {

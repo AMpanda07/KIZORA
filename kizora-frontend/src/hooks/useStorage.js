@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 
 const WATCHLIST_KEY = 'kizora_watchlist';
 const HISTORY_KEY = 'kizora_watch_history';
-const FAVORITES_KEY = 'kizora_favorites';
+const _FAVORITES_KEY = 'kizora_favorites';
 
 export function useWatchlist() {
   const [watchlist, setWatchlist] = useState(() => {
