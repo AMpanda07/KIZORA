@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Server, Film, ChevronRight, ChevronLeft, Check, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Server, Film, ChevronRight, ChevronLeft, Check } from 'lucide-react';
 import { animeService } from '../services/animeService';
 import { VideoPlayer } from '../components/domain/VideoPlayer';
 import { Skeleton } from '../components/common/Skeleton';
@@ -16,11 +16,11 @@ export const Watch = () => {
   const [episodes, setEpisodes] = useState([]);
   const [streamData, setStreamData] = useState(null);
   const [availableServers, setAvailableServers] = useState([]);
-  const [activeServerId, setActiveServerId] = useState(null);
   const [activeSourceIndex, setActiveSourceIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [streamLoading, setStreamLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   const { updateProgress } = useWatchHistory();
   const { settings, updateSetting } = useSettings();
@@ -99,9 +99,14 @@ export const Watch = () => {
     };
     loadStream();
     return () => controller.abort();
-  }, [animeId, currentEpNum, settings.preferredProvider]);
+  }, [animeId, currentEpNum, settings.preferredProvider, retryKey]);
 
-  if (error) return <ErrorState message={error} onRetry={() => window.location.reload()} />;
+  if (error) return (
+    <ErrorState 
+      message={error} 
+      onRetry={() => setRetryKey(k => k + 1)}
+    />
+  );
   
   if (loading || !anime) {
     return (

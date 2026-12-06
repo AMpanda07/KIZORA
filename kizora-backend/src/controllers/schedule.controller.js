@@ -153,10 +153,10 @@ const getWeeklySchedule = async (req, res) => {
       });
     }
 
-    // Start & End timestamps for AniList query
+    // Start & End timestamps for AniList query (convert to seconds)
     // Buffer start by -12h and end by +12h to handle timezone boundaries safely
     const startSec = Math.floor(monDate.getTime() / 1000) - (12 * 3600);
-    const endSec = Math.floor((monDate.getTime() + (7 * 24 * 3600 * 1000))) + (12 * 3600);
+    const endSec = Math.floor((monDate.getTime() + (7 * 24 * 3600 * 1000)) / 1000) + (12 * 3600);
 
     console.log(`[SCHEDULE] Querying AniList for week offset ${weekOffset} (${weekDays[0].date} to ${weekDays[6].date})`);
 
@@ -235,7 +235,8 @@ const getWeeklySchedule = async (req, res) => {
     console.error(`[SCHEDULE ERROR] ${error.message}`);
     return res.status(500).json({
       success: false,
-      error: 'Unable to load release schedule',
+      source: 'anilist',
+      error: 'SCHEDULE_UNAVAILABLE',
       message: error.message
     });
   }

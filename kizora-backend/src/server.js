@@ -2,22 +2,17 @@ const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const helmet = require('helmet');
-const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/auth.routes');
 const streamRoutes = require('./routes/stream.routes');
 const animeRoutes = require('./routes/anime.routes');
 const providerRoutes = require('./routes/provider.routes');
-// const { initCatalogCron } = require('./jobs/updateCatalog');
 
 // Load environment variables
 dotenv.config();
 
-// Connect to Database
+// Stateless catalog initialization
 connectDB();
-
-// Initialize Automated Catalog Sync Cron Job
-// initCatalogCron();
 
 const app = express();
 

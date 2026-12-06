@@ -3,6 +3,7 @@ import { useWatchlist, useWatchHistory } from '../hooks/useStorage';
 import { AnimeCard } from '../components/domain/AnimeCard';
 import { WatchlistTabs } from '../components/domain/WatchlistTabs';
 import { EmptyState } from '../components/common/EmptyState';
+import { Spinner } from '../components/common/Spinner';
 
 const STATUSES = ['All', 'Watching', 'Plan to Watch', 'Completed', 'Dropped'];
 

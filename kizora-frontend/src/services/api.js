@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { ONE_PIECE_DEMO_STREAM } from '../data/onePieceStreamSpec';
 
 // VITE_API_URL must be set in Vercel dashboard ΓåÆ Environment Variables
 // Local dev: create kizora-frontend/.env.local with VITE_API_URL=http://localhost:5000/api
@@ -214,7 +215,18 @@ export const fetchEpisodes = async (animeId) => {
  */
 export const fetchEpisodeStream = async (animeId, episodeNumber, signal, server = null) => {
   const epNum = episodeNumber || 1;
-  const url = server && server !== 'auto' 
+
+  // Demo fallback for One Piece (animeId 21, episode 1)
+  if (String(animeId) === '21' && epNum === 1) {
+    console.log('[API] Using direct HLS Master Stream spec for One Piece Episode 1');
+    return {
+      success: true,
+      provider: 'dramahot-hls',
+      ...ONE_PIECE_DEMO_STREAM
+    };
+  }
+
+  const url = server && server !== 'auto'
     ? `/provider/stream/${animeId}/${epNum}?server=${server}`
     : `/provider/stream/${animeId}/${epNum}`;
   const response = await API.get(url, { signal });

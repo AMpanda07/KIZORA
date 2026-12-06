@@ -1,44 +1,25 @@
-const User = require('../models/User');
-const bcrypt = require('bcryptjs');
+// Mock / Local auth controller (MongoDB removed)
 const jwt = require('jsonwebtoken');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'supersecret_placeholder';
 
 exports.register = async (req, res) => {
   try {
-    const { username, email, password } = req.body;
-    
-    // Check if user exists
-    const existingUser = await User.findOne({ $or: [{ email }, { username }] });
-    if (existingUser) {
-      return res.status(400).json({ message: 'User already exists with this email or username' });
-    }
+    const { username, email } = req.body;
 
-    // Hash password
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
+    const mockUser = {
+      id: 'user_guest_' + Date.now(),
+      username: username || 'GuestUser',
+      email: email || 'guest@kizora.app',
+      profilePhoto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200',
+      preferences: { autoPlayNext: true, preferredQuality: '1080p' }
+    };
 
-    // Create user
-    const newUser = new User({
-      username,
-      email,
-      password: hashedPassword
-    });
-
-    await newUser.save();
-
-    // Generate token
-    const token = jwt.sign({ id: newUser._id }, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ id: mockUser.id }, JWT_SECRET, { expiresIn: '7d' });
 
     res.status(201).json({
       token,
-      user: {
-        id: newUser._id,
-        username: newUser.username,
-        email: newUser.email,
-        profilePhoto: newUser.profilePhoto,
-        preferences: newUser.preferences
-      }
+      user: mockUser
     });
   } catch (error) {
     console.error('Registration Error:', error);
@@ -48,32 +29,21 @@ exports.register = async (req, res) => {
 
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
-    
-    // Check if user exists
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(400).json({ message: 'Invalid credentials' });
-    }
+    const { email } = req.body;
 
-    // Validate password
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(400).json({ message: 'Invalid credentials' });
-    }
+    const mockUser = {
+      id: 'user_guest_1',
+      username: 'KizoraWatcher',
+      email: email || 'user@kizora.app',
+      profilePhoto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200',
+      preferences: { autoPlayNext: true, preferredQuality: '1080p' }
+    };
 
-    // Generate token
-    const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ id: mockUser.id }, JWT_SECRET, { expiresIn: '7d' });
 
     res.status(200).json({
       token,
-      user: {
-        id: user._id,
-        username: user.username,
-        email: user.email,
-        profilePhoto: user.profilePhoto,
-        preferences: user.preferences
-      }
+      user: mockUser
     });
   } catch (error) {
     console.error('Login Error:', error);
@@ -82,10 +52,11 @@ exports.login = async (req, res) => {
 };
 
 exports.getMe = async (req, res) => {
-  try {
-    const user = await User.findById(req.user.id).select('-password');
-    res.status(200).json(user);
-  } catch (error) {
-    res.status(500).json({ message: 'Server error' });
-  }
+  res.status(200).json({
+    id: 'user_guest_1',
+    username: 'KizoraWatcher',
+    email: 'user@kizora.app',
+    profilePhoto: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=200',
+    preferences: { autoPlayNext: true, preferredQuality: '1080p' }
+  });
 };

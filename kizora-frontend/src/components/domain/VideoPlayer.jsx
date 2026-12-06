@@ -407,22 +407,23 @@ const VideoPlayer = ({
               {/* Play/Pause */}
               <button
                 onClick={togglePlay}
+                aria-label={isPlaying ? 'Pause playback' : 'Play video'}
                 className="p-2 rounded-xl transition-all duration-200"
                 style={{ background: 'rgba(124,58,237,0.15)', border: '1px solid rgba(124,58,237,0.25)', color: '#E2D9F3' }}
               >
                 {isPlaying
-                  ? <Pause className="w-4 h-4 fill-current" />
-                  : <Play  className="w-4 h-4 fill-current" />}
+                  ? <Pause className="w-4 h-4 fill-current" aria-hidden="true" />
+                  : <Play  className="w-4 h-4 fill-current" aria-hidden="true" />}
               </button>
 
               {/* Skip back */}
-              <button onClick={() => skip(-10)} className="p-1.5 rounded-lg transition-colors text-kz-muted hover:text-kz-primary" title="Rewind 10s">
-                <RotateCcw className="w-4 h-4" />
+              <button onClick={() => skip(-10)} className="p-1.5 rounded-lg transition-colors text-kz-muted hover:text-kz-primary" aria-label="Rewind 10 seconds">
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
               </button>
 
               {/* Skip forward */}
-              <button onClick={() => skip(10)} className="p-1.5 rounded-lg transition-colors text-kz-muted hover:text-kz-primary" title="Forward 10s">
-                <RotateCw className="w-4 h-4" />
+              <button onClick={() => skip(10)} className="p-1.5 rounded-lg transition-colors text-kz-muted hover:text-kz-primary" aria-label="Forward 10 seconds">
+                <RotateCw className="w-4 h-4" aria-hidden="true" />
               </button>
 
               {/* Timestamp */}
@@ -438,6 +439,7 @@ const VideoPlayer = ({
               {/* Quality selector */}
               <button
                 onClick={() => setShowQualityMenu(p => !p)}
+                aria-label="Stream quality selector"
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200"
                 style={{
                   background: showQualityMenu ? 'rgba(124,58,237,0.25)' : 'rgba(124,58,237,0.1)',
@@ -446,16 +448,20 @@ const VideoPlayer = ({
                 }}
                 title="Stream Quality"
               >
-                <Settings className="w-3.5 h-3.5" />
+                <Settings className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">{selectedQuality}</span>
               </button>
 
               {/* Volume */}
               <div className="flex items-center gap-1.5">
-                <button onClick={toggleMute} className="transition-colors text-kz-muted hover:text-kz-primary">
+                <button
+                  onClick={toggleMute}
+                  aria-label={isMuted ? 'Unmute audio' : 'Mute audio'}
+                  className="transition-colors text-kz-muted hover:text-kz-primary"
+                >
                   {isMuted || volume === 0
-                    ? <VolumeX className="w-4 h-4 text-kz-danger" />
-                    : <Volume2 className="w-4 h-4" />}
+                    ? <VolumeX className="w-4 h-4 text-kz-danger" aria-hidden="true" />
+                    : <Volume2 className="w-4 h-4" aria-hidden="true" />}
                 </button>
                 <input
                   type="range" min={0} max={1} step={0.05}
@@ -463,17 +469,20 @@ const VideoPlayer = ({
                   onChange={handleVolumeChange}
                   className="w-16 h-1 rounded-full appearance-none cursor-pointer"
                   style={{ accentColor: '#8B5CF6' }}
+                  aria-label="Volume level"
                 />
+                <span className="sr-only">Audio volume</span>
               </div>
 
               {/* Fullscreen */}
               <button
                 onClick={toggleFullscreen}
+                aria-label={isFullscreen ? 'Exit fullscreen mode' : 'Enter fullscreen mode'}
                 className="p-2 rounded-xl transition-all duration-200 bg-kz-primary/15 border border-kz-primary/25 text-kz-text"
               >
                 {isFullscreen
-                  ? <Minimize className="w-4 h-4" />
-                  : <Maximize className="w-4 h-4" />}
+                  ? <Minimize className="w-4 h-4" aria-hidden="true" />
+                  : <Maximize className="w-4 h-4" aria-hidden="true" />}
               </button>
             </div>
           </div>

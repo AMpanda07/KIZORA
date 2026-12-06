@@ -1,14 +1,6 @@
-const mongoose = require('mongoose');
-
+// No-op database initializer (MongoDB dependency removed)
 const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGO_URI);
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.error(`MongoDB Connection Error: ${error.message}`);
-    console.warn(`WARNING: Continuing without Database connection for testing purposes.`);
-    // process.exit(1);
-  }
+  console.log('[DATABASE] Running in stateless API mode (No MongoDB connection required).');
 };
 
 module.exports = connectDB;
