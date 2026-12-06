@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-KIZORA is a Hianime-style anime streaming platform with a fully functional frontend and backend. Current build status: **Complete**. All pages render correctly and API integration verified.
+KIZORA is a Hianime-style anime streaming platform with a fully functional frontend and backend. Current build status: **Complete**. All pages render correctly and API integration verified. React frontend running on port 5176.
 
 ## Phase 1: AUDIT & FOUNDATION COMPLETE ✅
 
@@ -30,7 +30,8 @@ KIZORA is a Hianime-style anime streaming platform with a fully functional front
 │         Watch, Profile                                           │
 │                                                                  │
 │  Components: HeroSection, Carousel, AnimeCard, EpisodeList,    │
-│              VideoPlayer, GenrePill, WatchlistTabs               │
+│              VirtualEpisodeList, VideoPlayer, GenrePill,       │
+│              WatchlistTabs                                       │
 │                                                                  │
 │  Services: api.js (axios), animeService.js (adapters)          │
 │                                                                  │
@@ -159,21 +160,21 @@ useEffect(() => {
 ### 3.4 Virtual Episode List ✅ IMPLEMENTED
 
 Created `VirtualEpisodeList.jsx` component:
-- Custom virtual scrolling implementation (no external dependencies)
+- Virtual scrolling using react-window library
 - Only renders visible episodes within viewport
 - Handles large episode counts (100+) efficiently
 - Memory usage optimized for episode lists
 
-### 3.5 EJS Alternative Frontend ✅ IMPLEMENTED
+### 3.5 Frontend Decision ⚠️ REFACTORED
 
-Created `kizora-frontend-ejs/` directory with:
-- Express.js server for SSR
-- EJS templates for all pages (Home, Search, Anime, Watch, Schedule, Watchlist)
-- Parallel API data fetching from backend
-- Hianime-style layout with Tailwind CSS
-- Hero carousel with auto-slide functionality
-- Genre pills navigation
-- Mobile-responsive design
+**Decision**: EJS alternative frontend was removed to simplify the project. User specified "use React for it" and preferred keeping the application minimal.
+
+**What was done:**
+- EJS frontend was created initially for SSR options
+- Later simplified to a minimal React-only frontend
+- Commit 291596d removed EJS frontend and simplified HomeNew.jsx
+
+**Current State**: React frontend only, running on port 5176
 
 ---
 
@@ -181,16 +182,18 @@ Created `kizora-frontend-ejs/` directory with:
 
 ### Build Status:
 - ✅ React frontend builds successfully
-- ✅ EJS server runs on port 3000
+- ✅ React dev server runs on port 5176
 - ✅ All routes verified working with backend API
 
+### Note on EJS Frontend:
+- EJS frontend was removed to simplify the project (commit 291596d)
+- React frontend is the only frontend, preferred by the user
+
 ### Files Modified/Created:
-1. `src/components/domain/VirtualEpisodeList.jsx` - New virtualized episode list
-2. `src/pages/Watch.jsx` - Updated to use virtual episode list
-3. `src/pages/HomeNew.jsx` - Optimized with parallel API fetching
-4. `src/pages/Search.jsx` - Debounce with AbortController
-5. `kizora-frontend-ejs/server.js` - Express.js server
-6. `kizora-frontend-ejs/views/*.ejs` - All EJS templates
+1. `src/components/domain/VirtualEpisodeList.jsx` - New virtualized episode list (react-window)
+2. `src/pages/HomeNew.jsx` - Optimized with parallel API fetching
+3. `src/pages/Search.jsx` - Debounce with AbortController
+4. `src/index.css` - Fixed Tailwind 4 CSS variable integration
 
 ---
 
@@ -208,7 +211,6 @@ graph TD
     C --> I[Search Debouncing - DONE]
     C --> J[Dynamic Homepage - DONE]
     C --> K[Virtual Episode List - DONE]
-    C --> L[EJS Alternative Frontend - DONE]
 ```
 
 ---
@@ -222,7 +224,8 @@ graph TD
 | M3 | Dec 20, 2026 | Search debouncing & cancellation implemented ✅ |
 | M4 | Dec 25, 2026 | On-demand episode loading refinement ✅ |
 | M5 | Jan 5, 2027 | Dynamic homepage enhancements - **COMPLETED** |
-| M6 | Jan 10, 2027 | Virtual episode list & EJS frontend - **COMPLETED** |
+| M6 | Jan 10, 2027 | Virtual episode list implementation - **COMPLETED** |
+| M7 | Dec 2026 | EJS frontend removed (simplified to React only) |
 
 ---
 
@@ -260,7 +263,7 @@ graph TD
 - [x] Search query cancellation prevents race conditions ✅
 - [x] Homepage has zero hardcoded data values ✅
 - [x] Virtual episode list for memory optimization ✅
-- [x] EJS alternative frontend for SSR ✅
+- [n/a] EJS alternative frontend for SSR - Removed (simplified to React only)
 
 ---
 
@@ -290,24 +293,13 @@ graph TD
    - `fetchSearchResults` and `fetchGenres` already pass through signal
 
 5. **`src/components/domain/VirtualEpisodeList.jsx`** (NEW)
-   - Custom virtual scrolling implementation
+   - Virtual scrolling using react-window
    - Memory-efficient episode rendering
-   - No external dependencies required
+   - Only renders visible items in viewport
+   - Handles large episode counts (100+) efficiently
 
-6. **`src/pages/Watch.jsx`**
-   - Updated to use VirtualEpisodeList component
-   - Optimized episode list rendering
-
-### Files Created (EJS Frontend):
-1. **`kizora-frontend-ejs/server.js`** - Express.js server
-2. **`kizora-frontend-ejs/views/layouts/base.ejs`** - Base layout template
-3. **`kizora-frontend-ejs/views/partials/navbar.ejs`** - Navigation component
-4. **`kizora-frontend-ejs/views/index.ejs`** - Homepage with hero carousel
-5. **`kizora-frontend-ejs/views/search.ejs`** - Search page with filters
-6. **`kizora-frontend-ejs/views/anime.ejs`** - Anime detail page
-7. **`kizora-frontend-ejs/views/watch.ejs`** - Video player page
-8. **`kizora-frontend-ejs/views/schedule.ejs`** - Weekly schedule
-9. **`kizora-frontend-ejs/views/watchlist.ejs`** - User watchlist
+6. **`src/index.css`** - Fixed Tailwind 4 CSS variable integration
+   - Updated color variables to use Tailwind 4 `--color-` prefix format
 
 ### Performance Improvements:
 ```
@@ -325,10 +317,9 @@ After:  Virtual scrolling only renders visible episodes
 ```
 
 ### Build Status:
-- ✅ React frontend builds successfully (864.9 KB / 269.6 KB gzipped)
+- ✅ React frontend builds successfully
 - ✅ No linting errors
-- ✅ EJS server running on port 3000
-- ✅ All routes verified working
+- ✅ React dev server runs on port 5176
 
 ---
 
@@ -338,4 +329,4 @@ After:  Virtual scrolling only renders visible episodes
 2. **Backend Status**: All routes return valid responses ✅
 3. **Playback Status**: VideoPlayer component fully functional ✅
 4. **Blocker**: Cannot access Hianime website directly for comparison - using existing codebase as reference
-5. **Alternative Frontend**: EJS alternative available at `http://localhost:3000`
+5. **Alternative Frontend**: EJS alternative was removed - React only (port 5176)

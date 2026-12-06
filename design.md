@@ -325,12 +325,13 @@ Mobile:
 ```
 Domain Components/
 ├── AnimeCard.jsx       → Reusable anime thumbnail card
-├── EpisodeList.jsx     → Scrollable episode list
+├── EpisodeList.jsx     → Scrollable episode list (used in AnimeDetails)
 ├── VideoPlayer.jsx     → HLS/HTML5 video player with controls
 ├── HeroSection.jsx     → Carousal hero banner (embedded in HomeNew)
 ├── Carousel.jsx        → Generic carousel component
 ├── GenrePill.jsx       → Clickable genre filter pill
-└── WatchlistTabs.jsx   → Status tab selector
+├── WatchlistTabs.jsx   → Status tab selector
+└── VirtualEpisodeList.jsx → Virtualized episode list (used in Watch.jsx)
 ```
 
 ### Layout Components (App Structure)
@@ -453,10 +454,11 @@ Services/
 | Metric | Target | Current | Notes |
 |--------|--------|---------|-------|
 | Homepage Load | < 2s | ~1.8s | 4 concurrent API calls |
-| Search Results | < 1s | N/A | Needs debounce implementation |
+| Search Results | < 1s | N/A | 300ms debounce implemented |
 | Watch Page Load | < 1.5s | ~1.2s | On-demand episode stream |
 | CSS Bundle | < 50KB | ~35KB | After purging unused styles |
 | JS Bundle | < 150KB | ~120KB | With code splitting |
+| Episode List (100+ eps) | < 5MB | Optimized | Virtual scrolling limits DOM nodes |
 
 ---
 
@@ -483,5 +485,11 @@ Services/
 ## Version History
 
 - **v1.0** (Dec 2026): Initial Hianime-style rebuild
-- **v1.1** (Planned): Performance optimizations
-- **v1.2** (Planned): Search improvements, dynamic homepage
+- **v1.1** (Dec 2026): Performance optimizations
+  - Added 300ms search debounce with AbortController
+  - Parallel API fetching on homepage with Promise.allSettled
+  - Virtualized episode list for memory optimization
+- **v1.2** (Dec 2026): Component architecture refinements
+  - VirtualEpisodeList.jsx for large episode catalogs
+  - EpisodeList.jsx for AnimeDetails page
+  - Updated documentation

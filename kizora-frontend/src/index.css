@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 @theme {
   --color-kz-bg: #080A0F;
@@ -10,7 +12,7 @@
   --color-kz-danger: #EF4444;
   --color-kz-text: #F8FAFC;
   --color-kz-muted: #94A3B8;
-  
+
   --font-sans: "Inter", "system-ui", "sans-serif";
 }
 
@@ -31,12 +33,12 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #080A0F; 
+  background: #080A0F;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1C2130; 
+  background: #1C2130;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3B82F6; 
+  background: #3B82F6;
 }
