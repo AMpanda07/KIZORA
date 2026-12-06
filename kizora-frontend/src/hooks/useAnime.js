@@ -8,19 +8,22 @@ import {
   fetchSearchResults 
 } from '../services/api';
 
-export const useAnime = (endpoint = 'popular') => {
+export const useAnime = (endpoint = 'popular', options = {}) => {
+  const { immediate = true, onSuccess, onError } = options;
   const [anime, setAnime] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(immediate);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (!immediate) return;
+
     let isMounted = true;
-    
+
     const fetchData = async () => {
       try {
         setLoading(true);
         setError(null);
-        
+
         let result = [];
         switch (endpoint) {
           case 'popular':
@@ -38,13 +41,17 @@ export const useAnime = (endpoint = 'popular') => {
           default:
             result = await fetchPopular();
         }
-        
+
         if (isMounted) {
-          setAnime(result || []);
+          const normalizedResult = result || [];
+          setAnime(normalizedResult);
+          if (onSuccess) onSuccess(normalizedResult);
         }
       } catch (err) {
         if (isMounted) {
-          setError(err.message || 'Failed to load anime');
+          const errorMsg = err.message || 'Failed to load anime';
+          setError(errorMsg);
+          if (onError) onError(errorMsg);
         }
       } finally {
         if (isMounted) {
@@ -55,9 +62,17 @@ export const useAnime = (endpoint = 'popular') => {
 
     fetchData();
     return () => { isMounted = false; };
-  }, [endpoint]);
+  }, [endpoint, immediate, onSuccess, onError]);
 
-  return { anime, loading, error };
+  // Function to refetch data
+  const refetch = () => {
+    setAnime([]);
+    setLoading(true);
+    setError(null);
+    fetchData();
+  };
+
+  return { anime, loading, error, refetch };
 };
 
 export const useSearchAnime = (query, genre, type) => {

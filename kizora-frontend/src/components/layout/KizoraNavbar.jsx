@@ -19,16 +19,16 @@ export const KizoraNavbar = () => {
       <div className="hidden lg:flex lg:max-w-[1340px] 2xl:max-w-[1900px] mx-auto items-center justify-between px-6 py-3">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2">
-          <img 
-            src="/favicon.svg" 
-            alt="KIZORA" 
-            className="w-10 h-10"
+          <img
+            src="/favicon.svg"
+            alt="KIZORA"
+            className="w-8 h-8"
           />
-          <h1 className="text-2xl font-bold text-kz-text">KIZORA</h1>
+          <h1 className="text-xl font-bold text-kz-text">KIZORA</h1>
         </Link>
 
         {/* Main Nav */}
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-6">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -42,19 +42,19 @@ export const KizoraNavbar = () => {
               }
             >
               <item.icon size={18} />
-              <span className="hidden sm:inline">{item.label}</span>
+              <span>{item.label}</span>
             </NavLink>
           ))}
         </div>
 
         {/* Right Side Icons */}
-        <div className="flex items-center gap-4">
-          <button 
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-kz-primary to-kz-secondary text-white font-medium hover:brightness-110 transition-all active:scale-95"
+        <div className="flex items-center gap-3">
+          <button
+            className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-kz-primary to-blue-600 text-white font-medium hover:brightness-110 transition-all active:scale-95"
             aria-label="Download KIZORA App"
           >
-            <Download size={18} />
-            <span className="hidden sm:inline">Download</span>
+            <Download size={16} />
+            <span>Download</span>
           </button>
           <button className="px-4 py-2 rounded-full bg-kz-primary/20 text-kz-primary hover:bg-kz-primary/30 transition-colors">
             Login
@@ -67,7 +67,7 @@ export const KizoraNavbar = () => {
         {/* Mobile Top Bar */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-kz-border bg-kz-bg/95">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/favicon.svg" alt="KIZORA" className="w-8 h-8" />
+            <img src="/favicon.svg" alt="KIZORA" className="w-7 h-7" />
             <span className="text-xl font-bold text-kz-text">KIZORA</span>
           </Link>
           <button
@@ -81,8 +81,8 @@ export const KizoraNavbar = () => {
 
         {/* Mobile Menu Overlay */}
         {mobileOpen && (
-          <div className="absolute inset-0 bg-kz-bg/95 backdrop-blur z-40 overflow-y-auto">
-            <nav className="flex flex-col p-4 space-y-2">
+          <div className="absolute inset-y-16 left-0 right-0 bg-kz-bg/95 backdrop-blur z-40 overflow-y-auto">
+            <nav className="flex flex-col p-4 space-y-1">
               {navItems.map((item) => (
                 <NavLink
                   key={item.to}

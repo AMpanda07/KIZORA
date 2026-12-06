@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Play, Star, BookmarkPlus } from 'lucide-react';
+import { Play, Star, BookmarkPlus, Calendar, ExternalLink, Film } from 'lucide-react';
 import { animeService } from '../services/animeService';
 import { useWatchlist } from '../hooks/useStorage';
 import { EpisodeList } from '../components/domain/EpisodeList';
 import { Skeleton } from '../components/common/Skeleton';
 import { ErrorState } from '../components/common/ErrorState';
 import { Button } from '../components/common/Button';
+import { KizoraNavbar } from '../components/layout/KizoraNavbar';
+import { GenrePill } from '../components/domain/GenrePill';
 
 export const AnimeDetails = () => {
   const { id } = useParams();
@@ -14,7 +16,7 @@ export const AnimeDetails = () => {
   const [episodes, setEpisodes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
+
   const { toggleWatchlist, isInWatchlist } = useWatchlist();
   const inWatchlist = anime ? isInWatchlist(anime.id) : false;
 
@@ -27,9 +29,9 @@ export const AnimeDetails = () => {
           animeService.getEpisodes(id)
         ]);
         setAnime(animeData);
-        setEpisodes(episodesData);
+        setEpisodes(episodesData || []);
       } catch (err) {
-        setError(err.message);
+        setError(err.message || 'Failed to load anime details');
       } finally {
         setLoading(false);
       }
@@ -37,97 +39,232 @@ export const AnimeDetails = () => {
     fetchDetails();
   }, [id]);
 
-  if (error) return <ErrorState message={error} />;
-  
+  const handleWatchNow = () => {
+    if (episodes && episodes.length > 0) {
+      window.location.href = `/watch/${anime.id}/${episodes[0].episodeNumber || 1}`;
+    }
+  };
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-kz-bg text-kz-text">
+        <KizoraNavbar />
+        <div className="pt-16 lg:pt-20 pb-20 lg:pb-0">
+          <ErrorState 
+            message={error}
+            onRetry={() => window.location.reload()}
+          />
+        </div>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
-      <div className="space-y-8">
-        <Skeleton className="w-full h-[400px]" />
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <Skeleton className="h-[400px]" />
-          <div className="md:col-span-3 space-y-4">
-            <Skeleton className="h-10 w-1/2" />
-            <Skeleton className="h-32 w-full" />
+      <div className="min-h-screen bg-kz-bg text-kz-text">
+        <KizoraNavbar />
+        <div className="pt-16 lg:pt-20 pb-20 lg:pb-0">
+          <div className="space-y-8">
+            <Skeleton className="w-full h-[300px] md:h-[400px] rounded-2xl" />
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 lg:gap-8">
+              <Skeleton className="h-[500px] rounded-2xl" />
+              <div className="md:col-span-3 space-y-4">
+                <Skeleton className="h-10 w-2/3 rounded" />
+                <Skeleton className="h-6 w-full rounded" />
+                <Skeleton className="h-6 w-full rounded" />
+                <Skeleton className="h-6 w-3/4 rounded" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="space-y-8">
-      {/* Banner */}
-      <div className="relative h-[300px] md:h-[400px] rounded overflow-hidden">
-        <img src={anime.bannerImage} alt={`${anime.title} banner`} className="w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-kz-bg via-kz-bg/20 to-transparent"></div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-8 px-4 md:px-0 -mt-24 md:-mt-32 relative z-10">
-        {/* Sidebar */}
-        <div className="space-y-4">
-          <img src={anime.coverImage} alt={anime.title} className="w-full rounded border-4 border-kz-bg shadow-lg" />
-          
-          <Link to={`/watch/${anime.id}/1`} className="block">
-            <Button variant="primary" className="w-full bg-kz-primary hover:bg-blue-600 font-bold py-3">
-              <Play size={18} className="mr-2 fill-current" /> Watch Ep 1
-            </Button>
-          </Link>
-
-          <Button 
-            variant="secondary" 
-            className={`w-full ${inWatchlist ? 'border-kz-primary text-kz-primary' : ''}`} 
-            onClick={() => toggleWatchlist(anime)}
-          >
-            <BookmarkPlus size={18} className="mr-2" /> {inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}
-          </Button>
-
-          <div className="bg-kz-surface p-4 rounded border border-kz-border text-sm space-y-2">
-            <div className="flex justify-between"><span className="text-kz-muted">Score</span><span className="font-bold flex items-center"><Star size={14} className="text-kz-secondary mr-1"/>{anime.score}</span></div>
-            <div className="flex justify-between"><span className="text-kz-muted">Status</span><span className="font-medium">{anime.status}</span></div>
-            <div className="flex justify-between"><span className="text-kz-muted">Episodes</span><span className="font-medium">{anime.totalEpisodes || anime.episodes}</span></div>
+  if (!anime) {
+    return (
+      <div className="min-h-screen bg-kz-bg text-kz-text">
+        <KizoraNavbar />
+        <div className="pt-16 lg:pt-20 pb-20 lg:pb-0">
+          <div className="px-4 lg:px-0">
+            <ErrorState 
+              title="Anime Not Found"
+              message="The requested anime could not be found."
+            />
           </div>
         </div>
+      </div>
+    );
+  }
 
-        {/* Content */}
-        <div className="md:col-span-3 space-y-8 mt-12 md:mt-0">
-          <div>
-            <h1 className="text-3xl md:text-5xl font-bold mb-4">{anime.title}</h1>
-            <div className="flex flex-wrap gap-2 mb-6">
-              {anime.genres.map(g => (
-                <span key={g} className="bg-kz-surface px-3 py-1 rounded text-sm text-kz-muted border border-kz-border">{g}</span>
-              ))}
-            </div>
-            <p className="text-lg leading-relaxed text-kz-text/80">{anime.synopsis}</p>
+  const animeId = anime.id || anime._id || anime.malId;
+  const totalEpisodes = anime.totalEpisodes || anime.episodes || episodes?.length || 24;
+
+  return (
+    <div className="min-h-screen bg-kz-bg text-kz-text">
+      <KizoraNavbar />
+
+      <div className="pt-16 lg:pt-20 pb-20 lg:pb-0">
+        <div className="space-y-8 px-4 lg:px-0">
+          {/* Hero Banner */}
+          <div className="relative h-[280px] sm:h-[340px] md:h-[400px] lg:h-[500px] rounded-2xl overflow-hidden shadow-2xl">
+            <img
+              src={anime.bannerImage || anime.coverImage || anime.poster}
+              alt={`${anime.title} banner`}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-kz-bg via-kz-bg/70 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
           </div>
 
-          {/* Season Selector */}
-          {anime.seasons && anime.seasons.length > 1 && (
-            <div className="bg-kz-surface p-4 rounded border border-kz-border">
-              <label htmlFor="season-select" className="block text-sm font-medium text-kz-muted mb-2">
-                Related Seasons & Media
-              </label>
-              <select
-                id="season-select"
-                className="w-full bg-kz-bg border border-kz-border rounded px-4 py-2 text-white focus:outline-none focus:border-kz-primary"
-                value={anime.seasons.find(s => s.isCurrent)?._id || anime.id}
-                onChange={(e) => {
-                  if (e.target.value !== anime.id) {
-                    window.location.href = `/anime/${e.target.value}`;
-                  }
-                }}
-              >
-                {anime.seasons.map((season) => (
-                  <option key={season._id} value={season._id}>
-                    {season.title} {season.relation ? `(${season.relation.replace('_', ' ')})` : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 lg:gap-8">
+            {/* Sidebar */}
+            <div className="md:col-span-1">
+              <div className="sticky top-24 space-y-4">
+                <div className="relative rounded-xl overflow-hidden shadow-lg">
+                  <img
+                    src={anime.coverImage || anime.poster}
+                    alt={anime.title}
+                    className="w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                </div>
 
-          <div>
-            <h2 className="text-2xl font-bold mb-4">Episodes</h2>
-            <EpisodeList episodes={episodes} animeId={anime.id} />
+                <div className="space-y-3">
+                  <Button
+                    onClick={handleWatchNow}
+                    className="w-full bg-gradient-to-r from-kz-primary to-blue-600 hover:brightness-110 font-bold py-2.5"
+                  >
+                    <Play size={18} className="mr-2 fill-current" />
+                    Watch Episodes
+                  </Button>
+
+                  <Button
+                    variant={inWatchlist ? "secondary" : "outline"}
+                    className={`w-full ${inWatchlist ? 'border-kz-primary text-kz-primary' : ''}`}
+                    onClick={() => toggleWatchlist(anime)}
+                  >
+                    <BookmarkPlus size={18} className="mr-2" />
+                    {inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}
+                  </Button>
+                </div>
+
+                {/* Info Cards */}
+                <div className="space-y-3">
+                  <div className="bg-kz-card/50 border border-kz-border rounded-lg p-3">
+                    <div className="text-xs text-kz-muted mb-2">Score</div>
+                    <div className="flex items-center font-bold text-kz-secondary text-lg">
+                      <Star size={16} className="mr-1" />
+                      {anime.score || '-'}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-kz-card/50 border border-kz-border rounded-lg p-3 text-center">
+                      <div className="text-xs text-kz-muted mb-1">Episodes</div>
+                      <div className="font-bold text-kz-text">{totalEpisodes}</div>
+                    </div>
+                    <div className="bg-kz-card/50 border border-kz-border rounded-lg p-3 text-center">
+                      <div className="text-xs text-kz-muted mb-1">Status</div>
+                      <div className="font-bold text-kz-primary text-sm">{anime.status || 'Ongoing'}</div>
+                    </div>
+                  </div>
+
+                  <div className="bg-kz-card/50 border border-kz-border rounded-lg p-3">
+                    <div className="text-xs text-kz-muted mb-2">Type</div>
+                    <div className="font-medium text-kz-text">{(anime.type || 'TV').toUpperCase()}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Main Content */}
+            <div className="md:col-span-3 space-y-6">
+              <div>
+                <h1 className="text-2xl sm:text-2xl md:text-3xl lg:text-4xl font-bold mb-4 leading-tight">
+                  {anime.title || 'Untitled'}
+                </h1>
+                
+                {anime.japaneseTitle && (
+                  <p className="text-sm text-kz-muted mb-4 italic">
+                    {anime.japaneseTitle}
+                  </p>
+                )}
+
+                {/* Genres */}
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {anime.genres?.map(g => (
+                    <GenrePill key={g} genre={g} />
+                  ))}
+                </div>
+
+                {/* Synopsis */}
+                <div className="bg-kz-card/30 border border-kz-border/50 rounded-xl p-4 mb-6">
+                  <h3 className="font-bold text-kz-text mb-2">Synopsis</h3>
+                  <p className="text-sm text-kz-muted leading-relaxed">
+                    {anime.synopsis || anime.description || 'No synopsis available.'}
+                  </p>
+                </div>
+
+                {/* Details */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm mb-6">
+                  {anime.releaseYear && (
+                    <div className="bg-kz-card/30 border border-kz-border/50 rounded-lg p-3">
+                      <div className="text-xs text-kz-muted mb-1">Release Year</div>
+                      <div className="font-medium text-kz-text">{anime.releaseYear || anime.year || 'TBA'}</div>
+                    </div>
+                  )}
+                  {anime.duration && (
+                    <div className="bg-kz-card/30 border border-kz-border/50 rounded-lg p-3">
+                      <div className="text-xs text-kz-muted mb-1">Duration</div>
+                      <div className="font-medium text-kz-text">{anime.duration}</div>
+                    </div>
+                  )}
+                  {anime.rating && (
+                    <div className="bg-kz-card/30 border border-kz-border/50 rounded-lg p-3">
+                      <div className="text-xs text-kz-muted mb-1">Rating</div>
+                      <div className="font-medium text-kz-text">{anime.rating}</div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Season Selector */}
+              {anime.seasons && anime.seasons.length > 1 && (
+                <div className="bg-kz-card/30 border border-kz-border/50 rounded-xl p-4 mb-6">
+                  <h3 className="font-bold text-kz-text mb-3">Related Seasons</h3>
+                  <select
+                    className="w-full bg-kz-bg border border-kz-border rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-kz-primary"
+                    defaultValue={anime.seasons.find(s => s.isCurrent)?._id || anime.id}
+                    onChange={(e) => {
+                      if (e.target.value && e.target.value !== String(anime.id)) {
+                        window.location.href = `/anime/${e.target.value}`;
+                      }
+                    }}
+                  >
+                    {anime.seasons.map((season) => (
+                      <option key={season._id} value={season._id} className="bg-kz-bg">
+                        {season.title} {season.relation && `(${season.relation.replace('_', ' ')})`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+
+              {/* Episodes Section */}
+              <div>
+                <h2 className="text-2xl font-bold mb-4 flex items-center gap-3">
+                  <Film className="text-kz-primary" size={24} />
+                  Episodes ({totalEpisodes})
+                </h2>
+                <EpisodeList 
+                  episodes={episodes} 
+                  animeId={animeId} 
+                  totalEpisodes={totalEpisodes}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
