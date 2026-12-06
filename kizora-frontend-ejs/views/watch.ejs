@@ -1,0 +1,76 @@
+<%- include('layouts/base.ejs') -%>
+
+<div class="max-w-6xl mx-auto">
+    <% if (anime) { %>
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- Video Player -->
+            <div class="lg:col-span-3">
+                <div class="aspect-video bg-kz-card rounded-xl overflow-hidden">
+                    <% if (streamUrl) { %>
+                        <video 
+                            src="<%= streamUrl %>"
+                            controls
+                            class="w-full h-full object-cover"
+                            poster="<%= anime.bannerImage || anime.coverImage %>"
+                        >
+                            Your browser does not support the video tag.
+                        </video>
+                    <% } else { %>
+                        <div class="flex items-center justify-center h-full text-kz-muted">
+                            <div class="text-center">
+                                <p class="mb-2">Stream URL not available</p>
+                                <p class="text-sm">Try selecting a different episode or server</p>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Episode List (Virtualized) -->
+            <div class="bg-kz-card/30 p-4 rounded-xl border border-kz-border flex flex-col max-h-[600px]">
+                <div class="flex items-center justify-between pb-3 border-b border-kz-border/20 mb-3">
+                    <h3 class="font-bold text-sm text-kz-text flex items-center gap-2">
+                        <span class="w-4 h-4 border border-kz-primary rounded"></span>
+                        Episode List (<%= episodes.length || 0 %>)
+                    </h3>
+                </div>
+
+                <div class="flex-1 overflow-y-auto pr-1">
+                    <% if (episodes && episodes.length > 0) { %>
+                        <% episodes.slice(0, 50).forEach(function(ep, idx) { %>
+                            <% var epNum = ep.episodeNumber || ep.number || idx + 1; %>
+                            <% var isActive = epNum === currentEpisode; %>
+                            <a 
+                                href="/watch/<%= anime.malId || anime.id %>/<%= epNum %>"
+                                class="block flex items-center justify-between p-2 rounded hover:bg-kz-card transition-colors border text-xs <%= isActive ? 'bg-kz-primary text-white font-bold border-kz-primary' : 'bg-kz-card/60 hover:bg-kz-card text-kz-text border-kz-border/30' %>"
+                            >
+                                <span class="truncate pr-2">
+                                    Ep <%= epNum %>: <%= ep.title || 'Episode ' + epNum %>
+                                </span>
+                                <% if (isActive) { %>
+                                    <span class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-white/20 rounded">
+                                        Playing
+                                    </span>
+                                <% } %>
+                            </a>
+                        <% }); %>
+
+                        <% if (episodes.length > 50) { %>
+                            <div class="text-center py-2 text-kz-muted text-xs">
+                                ... and <%= episodes.length - 50 %> more episodes
+                            </div>
+                        <% } %>
+                    <% } else { %>
+                        <div class="text-center py-4 text-kz-muted">
+                            No episodes available
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="text-center py-12">
+            <p class="text-kz-muted">Anime not found</p>
+        </div>
+    <% } %>
+</div>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { 
-  ArrowLeft, Server, Film, ChevronRight, ChevronLeft, Check, Play, Pause, 
+import {
+  ArrowLeft, Server, Film, ChevronRight, ChevronLeft, Check, Play, Pause,
   Volume2, VolumeX, Maximize, Minimize, RotateCw, RotateCcw, Settings, Loader2
 } from 'lucide-react';
 import { animeService } from '../services/animeService';
@@ -12,6 +12,7 @@ import { fetchEpisodeStream, fetchAvailableServers } from '../services/api';
 import { useWatchHistory, useSettings } from '../hooks/useStorage';
 import { KizoraNavbar } from '../components/layout/KizoraNavbar';
 import { AnimeCard } from '../components/domain/AnimeCard';
+import { VirtualEpisodeList } from '../components/domain/VirtualEpisodeList';
 
 export const Watch = () => {
   const { animeId, episodeId } = useParams();
@@ -328,7 +329,7 @@ export const Watch = () => {
               </div>
             </div>
 
-            {/* Right Column: Episode Grid List */}
+            {/* Right Column: Episode Grid List - Virtualized for Performance */}
             <div className="bg-kz-card/30 p-4 rounded-xl border border-kz-border flex flex-col max-h-[600px] lg:max-h-none">
               <div className="flex items-center justify-between pb-3 border-b border-kz-border/20 mb-3">
                 <h3 className="font-bold text-sm text-kz-text flex items-center gap-2">
@@ -337,35 +338,42 @@ export const Watch = () => {
                 </h3>
               </div>
 
-              <div className="flex-1 overflow-y-auto pr-1 space-y-1.5 max-h-[500px]">
-                {(episodes.length > 0 ? episodes : Array.from({ length: totalEpisodes }, (_, i) => ({
-                  number: i + 1,
-                  episodeNumber: i + 1,
-                  title: `Episode ${i + 1}`
-                }))).map((ep) => {
-                  const epNum = ep.number || ep.episodeNumber;
-                  const isActive = epNum === currentEpNum;
-                  const epId = ep.id || ep._id || ep.episodeId || `${animeId}-ep-${epNum}`;
-
-                  return (
-                      <Link
-                        key={epId}
-                        to={`/watch/${animeId}/${epNum}`}
-                        className={`w-full flex items-center justify-between p-2.5 rounded-lg text-left text-xs transition-colors ${
-                          isActive ? 'bg-kz-primary text-white font-bold shadow-md' : 'bg-kz-card/60 hover:bg-kz-card text-kz-text border border-kz-border/30'
-                        }`}
-                      >
-                        <span className="truncate pr-2">
-                          Ep {epNum}: {ep.title || `Episode ${epNum}`}
-                        </span>
-                        {isActive && (
-                          <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-white/20 rounded">
-                            Playing
+              <div className="flex-1 overflow-y-auto pr-1">
+                {episodes.length > 0 ? (
+                  <VirtualEpisodeList
+                    episodes={episodes}
+                    animeId={animeId}
+                    currentEpNum={currentEpNum}
+                    height={500}
+                    itemHeight={56}
+                  />
+                ) : (
+                  // Fallback for loading or generate placeholder episodes
+                  <div className="space-y-1.5 max-h-[500px] overflow-y-auto">
+                    {Array.from({ length: Math.min(totalEpisodes, 24) }, (_, i) => {
+                      const epNum = i + 1;
+                      const isActive = epNum === currentEpNum;
+                      return (
+                        <Link
+                          key={epNum}
+                          to={`/watch/${animeId}/${epNum}`}
+                          className={`flex items-center justify-between p-2.5 rounded-lg transition-colors border text-xs ${
+                            isActive ? 'bg-kz-primary text-white font-bold border-kz-primary' : 'bg-kz-card/60 hover:bg-kz-card text-kz-text border-kz-border/30'
+                          }`}
+                        >
+                          <span className="truncate pr-2">
+                            Ep {epNum}: Episode {epNum}
                           </span>
-                        )}
-                      </Link>
-                    );
-                })}
+                          {isActive && (
+                            <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-white/20 rounded">
+                              Playing
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
 

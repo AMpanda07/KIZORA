@@ -1,0 +1,197 @@
+<%- include('layouts/base.ejs') -%>
+
+<% /* Hero Section */ %>
+<div class="relative h-80 sm:h-96 md:h-[28rem] lg:h-[32rem] mb-8 rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl">
+    <% if (heroAnime && heroAnime.length > 0) { %>
+        <img 
+            src="<%= heroAnime[currentSlide || 0].bannerImage || heroAnime[currentSlide || 0].coverImage %>" 
+            alt="<%= heroAnime[currentSlide || 0].title %>" 
+            class="w-full h-full object-cover transition-all duration-500"
+            style="filter: brightness(0.6);"
+        >
+    <% } else { %>
+        <div class="w-full h-full flex items-center justify-center bg-kz-card">
+            <p class="text-kz-muted">Loading hero content...</p>
+        </div>
+    <% } %>
+
+    <!-- Gradient overlay -->
+    <div class="absolute inset-0 bg-gradient-to-r from-kz-bg via-kz-bg/70 to-transparent"></div>
+
+    <!-- Navigation dots -->
+    <% if (heroAnime && heroAnime.length > 1) { %>
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex gap-2">
+            <% for (let i = 0; i < heroAnime.length; i++) { %>
+                <button 
+                    onclick="goToSlide(<%= i %>)" 
+                    class="w-2 h-2 rounded-full transition-all <%= i === (currentSlide || 0) ? 'bg-kz-primary w-4' : 'bg-white/40 hover:bg-white/60' %>"
+                    aria-label="Slide <%= i + 1 %>">
+                </button>
+            <% } %>
+        </div>
+    <% } %>
+
+    <!-- Left arrow -->
+    <% if (heroAnime && heroAnime.length > 1) { %>
+        <button 
+            onclick="goToSlide((<%= currentSlide || 0 %> - 1 + <%= heroAnime.length %>) % <%= heroAnime.length %>)" 
+            class="absolute left-3 top-1/2 -translate-y-1/2 z-10 bg-black/50 hover:bg-black/70 rounded-full p-2 transition-all"
+            aria-label="Previous slide">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+        </button>
+    <% } %>
+
+    <!-- Right arrow -->
+    <% if (heroAnime && heroAnime.length > 1) { %>
+        <button 
+            onclick="goToSlide((<%= currentSlide || 0 %> + 1) % <%= heroAnime.length %>)" 
+            class="absolute right-3 top-1/2 -translate-y-1/2 z-10 bg-black/50 hover:bg-black/70 rounded-full p-2 transition-all"
+            aria-label="Next slide">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </button>
+    <% } %>
+</div>
+
+<style>
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+.hero-highlight {
+    animation: pulse 2s infinite;
+}
+</style>
+
+<script>
+let currentSlide = <%= currentSlide || 0 %>;
+const heroAnime = <%= JSON.stringify(heroAnime || []) %>;
+
+function goToSlide(index) {
+    currentSlide = index;
+    updateHero();
+}
+
+function updateHero() {
+    const img = document.querySelector('.hero-image');
+    if (img && heroAnime[currentSlide]) {
+        const slide = heroAnime[currentSlide];
+        img.src = slide.bannerImage || slide.coverImage || 'https://via.placeholder.com/800x400';
+        img.alt = slide.title;
+    }
+    document.querySelectorAll('.nav-dot').forEach((dot, i) => {
+        dot.classList.toggle('bg-kz-primary w-4', i === currentSlide);
+        dot.classList.toggle('bg-white/40', i !== currentSlide);
+    });
+}
+
+// Auto-slide
+setInterval(() => {
+    if (heroAnime.length > 1) {
+        currentSlide = (currentSlide + 1) % heroAnime.length;
+        updateHero();
+    }
+}, 5000);
+</script>
+
+<!-- Genre Pills -->
+<div class="flex flex-wrap gap-2 mb-6">
+    <% if (genres && genres.length > 0) { %>
+        <% genres.slice(0, 10).forEach(function(genre) { %>
+            <a href="/search?genre=<%= genre %>" 
+               class="px-3 py-1 text-sm rounded-full bg-kz-card hover:bg-kz-primary hover:text-white transition-colors">
+                <%= genre %>
+            </a>
+        <% }); %>
+    <% } %>
+</div>
+
+<!-- Trending Section -->
+<div class="mb-8">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold text-kz-text">Trending Now</h2>
+        <a href="/trending" class="text-kz-primary hover:underline text-sm font-medium">View All</a>
+    </div>
+    
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <% if (trendingData && trendingData.length > 0) { %>
+            <% trendingData.forEach(function(anime) { %>
+                <a href="/anime/<%= anime.malId || anime.id %>" class="block group">
+                    <div class="aspect-[2/3] bg-kz-card rounded-lg overflow-hidden">
+                        <img src="<%= anime.bannerImage || anime.coverImage %>" 
+                             alt="<%= anime.title %>" 
+                             class="w-full h-full object-cover transition-all group-hover:scale-105">
+                    </div>
+                    <div class="mt-2">
+                        <h3 class="text-sm font-medium text-kz-text truncate"><%= anime.title %></h3>
+                        <p class="text-xs text-kz-muted">Episode <%= anime.episode || 1 %></p>
+                    </div>
+                </a>
+            <% }); %>
+        <% } else { %>
+            <div class="col-span-full text-center py-8">
+                <p class="text-kz-muted">No trending content</p>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- Recently Added Section -->
+<div class="mb-8">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold text-kz-text">Recently Added</h2>
+        <a href="/recent" class="text-kz-primary hover:underline text-sm font-medium">View All</a>
+    </div>
+    
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <% if (recentData && recentData.length > 0) { %>
+            <% recentData.forEach(function(anime) { %>
+                <a href="/anime/<%= anime.malId || anime.id %>" class="block group">
+                    <div class="aspect-[2/3] bg-kz-card rounded-lg overflow-hidden">
+                        <img src="<%= anime.bannerImage || anime.coverImage %>" 
+                             alt="<%= anime.title %>" 
+                             class="w-full h-full object-cover transition-all group-hover:scale-105">
+                    </div>
+                    <div class="mt-2">
+                        <h3 class="text-sm font-medium text-kz-text truncate"><%= anime.title %></h3>
+                        <p class="text-xs text-kz-muted"><%= anime.genres && anime.genres.length > 0 ? anime.genres[0] : '' %></p>
+                    </div>
+                </a>
+            <% }); %>
+        <% } else { %>
+            <div class="col-span-full text-center py-8">
+                <p class="text-kz-muted">No recent content</p>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- New Episodes Section -->
+<% if (newEpisodes && newEpisodes.length > 0) { %>
+<div class="mb-8">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold text-kz-text">New Episodes</h2>
+        <a href="/new" class="text-kz-primary hover:underline text-sm font-medium">View All</a>
+    </div>
+    
+    <div class="space-y-3">
+        <% newEpisodes.forEach(function(anime) { %>
+            <a href="/anime/<%= anime.malId || anime.id %>" class="flex items-center gap-4 p-3 bg-kz-card rounded-lg hover:bg-kz-card/70 transition-colors">
+                <div class="aspect-[16/9] w-24 bg-kz-card rounded overflow-hidden">
+                    <img src="<%= anime.bannerImage || anime.coverImage %>" 
+                         alt="<%= anime.title %>" 
+                         class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-medium text-kz-text"><%= anime.title %></h3>
+                    <p class="text-sm text-kz-muted">Episode <%= anime.episode || 'New' %></p>
+                </div>
+                <span class="text-xs text-kz-muted"><%= anime.airDate || 'Today' %></span>
+            </a>
+        <% }); %>
+    </div>
+</div>
+<% } %>

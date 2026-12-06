@@ -1,0 +1,43 @@
+<%- include('layouts/base.ejs') -%>
+
+<div class="max-w-6xl mx-auto">
+    <h1 class="text-3xl font-bold text-kz-text mb-6">Weekly Schedule</h1>
+
+    <% if (schedule && schedule.length > 0) { %>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <% schedule.forEach(function(dayData) { %>
+                <div class="bg-kz-card/30 rounded-xl p-4 border border-kz-border">
+                    <h2 class="text-xl font-bold text-kz-text mb-3">
+                        <%= dayData.day || 'Day' %>
+                    </h2>
+                    <% if (dayData.anime && dayData.anime.length > 0) { %>
+                        <div class="space-y-3">
+                            <% dayData.anime.forEach(function(anime) { %>
+                                <a href="/anime/<%= anime.malId || anime.id %>" 
+                                   class="flex items-center gap-3 p-2 bg-kz-card rounded-lg hover:bg-kz-card/70 transition-colors">
+                                    <img src="<%= anime.bannerImage || anime.coverImage %>" 
+                                         alt="<%= anime.title %>" 
+                                         class="w-12 h-12 object-cover rounded">
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-kz-text truncate">
+                                            <%= anime.title %>
+                                        </p>
+                                        <p class="text-xs text-kz-muted">
+                                            <%= anime.time || 'TBA' %>
+                                        </p>
+                                    </div>
+                                </a>
+                            <% }); %>
+                        </div>
+                    <% } else { %>
+                        <p class="text-kz-muted text-sm">No episodes scheduled today</p>
+                    <% } %>
+                </div>
+            <% }); %>
+        </div>
+    <% } else { %>
+        <div class="text-center py-12">
+            <p class="text-kz-muted">No schedule available</p>
+        </div>
+    <% } %>
+</div>

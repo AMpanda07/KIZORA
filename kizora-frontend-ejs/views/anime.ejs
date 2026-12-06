@@ -1,0 +1,92 @@
+<%- include('layouts/base.ejs') -%>
+
+<div class="max-w-6xl mx-auto">
+    <% if (anime) { %>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <!-- Poster -->
+            <div class="md:col-span-1">
+                <img src="<%= anime.bannerImage || anime.coverImage %>" 
+                     alt="<%= anime.title %>" 
+                     class="w-full rounded-xl object-cover">
+            </div>
+
+            <!-- Info -->
+            <div class="md:col-span-3">
+                <h1 class="text-3xl font-bold text-kz-text mb-2"><%= anime.title %></h1>
+                <p class="text-kz-muted mb-4"><%= anime.synopsis %></p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-4">
+                    <div>
+                        <span class="text-kz-muted">Type:</span>
+                        <span class="text-kz-text ml-2"><%= anime.type || 'TV' %></span>
+                    </div>
+                    <div>
+                        <span class="text-kz-muted">Episodes:</span>
+                        <span class="text-kz-text ml-2"><%= anime.episodes || anime.seasons || '?' %></span>
+                    </div>
+                    <div>
+                        <span class="text-kz-muted">Status:</span>
+                        <span class="text-kz-text ml-2"><%= anime.status || 'Unknown' %></span>
+                    </div>
+                    <div>
+                        <span class="text-kz-muted">Score:</span>
+                        <span class="text-kz-text ml-2"><%= anime.score || '?' %></span>
+                    </div>
+                </div>
+
+                <a href="/watch/<%= anime.malId || anime.id %>/1" 
+                   class="inline-flex items-center gap-2 bg-kz-primary text-white px-4 py-2 rounded-lg hover:bg-kz-primary/90 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4m6-3v4m7-5v4M5 21h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v9a2 2 0 002 2z"></path>
+                    </svg>
+                    Watch Now
+                </a>
+            </div>
+        </div>
+
+        <% /* Genres */ %>
+        <% if (anime.genres && anime.genres.length > 0) { %>
+            <div class="mt-6 flex flex-wrap gap-2">
+                <% anime.genres.forEach(function(genre) { %>
+                    <span class="px-2 py-1 text-xs bg-kz-card rounded text-kz-muted">
+                        <%= genre %>
+                    </span>
+                <% }); %>
+            </div>
+        <% } %>
+
+        <% /* Episodes */ %>
+        <div class="mt-8">
+            <h2 class="text-2xl font-bold text-kz-text mb-4">Episodes</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                <% if (episodes && episodes.length > 0) { %>
+                    <% episodes.slice(0, 24).forEach(function(ep, idx) { %>
+                        <% var epNum = ep.episodeNumber || ep.number || idx + 1; %>
+                        <a href="/watch/<%= anime.malId || anime.id %>/<%= epNum %>" 
+                           class="flex items-center gap-3 p-3 bg-kz-card rounded-lg hover:bg-kz-card/70 transition-colors">
+                            <div class="w-10 h-10 bg-kz-primary/20 rounded-full flex items-center justify-center">
+                                <span class="text-kz-primary font-bold"><%= epNum %></span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-kz-text truncate">
+                                    <%= ep.title || 'Episode ' + epNum %>
+                                </p>
+                                <p class="text-xs text-kz-muted">
+                                    <%= ep.airDate || 'Today' %>
+                                </p>
+                            </div>
+                        </a>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-span-full text-center py-4">
+                        <p class="text-kz-muted">Loading episodes...</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="text-center py-12">
+            <p class="text-kz-muted">Anime not found</p>
+        </div>
+    <% } %>
+</div>

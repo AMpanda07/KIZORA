@@ -1,0 +1,48 @@
+<%- include('layouts/base.ejs') -%>
+
+<div class="max-w-6xl mx-auto">
+    <h1 class="text-3xl font-bold text-kz-text mb-6">Watchlist</h1>
+
+    <% /* Status Tabs */ %>
+    <div class="flex space-x-1 mb-6 bg-kz-card/30 p-1 rounded-full">
+        <% ['All', 'Watching', 'Plan to Watch', 'Completed', 'Dropped'].forEach(function(status, idx) { %>
+            <button onclick="filterWatchlist('<%= status.toLowerCase().replace(/\s+/g, '-') %>')" 
+                    class="px-4 py-2 text-sm rounded-full transition-colors <%= idx === 0 ? 'bg-kz-primary text-white' : 'text-kz-muted hover:text-kz-text hover:bg-kz-card/50' %>">
+                <%= status %>
+            </button>
+        <% }); %>
+    </div>
+
+    <div id="watchlist-filter" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+        <% if (watchlist && watchlist.length > 0) { %>
+            <% watchlist.slice(0, 24).forEach(function(anime) { %>
+                <a href="/anime/<%= anime.malId || anime.id %>" class="block group">
+                    <div class="aspect-[2/3] bg-kz-card rounded-lg overflow-hidden">
+                        <img src="<%= anime.bannerImage || anime.coverImage %>" 
+                             alt="<%= anime.title %>" 
+                             class="w-full h-full object-cover transition-all group-hover:scale-105">
+                    </div>
+                    <div class="mt-2">
+                        <h3 class="text-sm font-medium text-kz-text truncate"><%= anime.title %></h3>
+                        <p class="text-xs text-kz-muted">Episode <%= anime.currentEpisode || 1 %>/<%= anime.totalEpisodes || '?' %></p>
+                    </div>
+                </a>
+            <% }); %>
+        <% } else { %>
+            <div class="col-span-full text-center py-12">
+                <p class="text-kz-muted text-lg">Your watchlist is empty</p>
+                <p class="text-kz-muted text-sm mt-2">Add anime to your watchlist by clicking the + button on anime pages</p>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<script>
+function filterWatchlist(status) {
+    var elements = document.querySelectorAll('#watchlist-filter a');
+    elements.forEach(function(el) {
+        el.style.display = 'block';
+    });
+    document.getElementById('watchlist-filter').style.display = 'block';
+}
+</script>
