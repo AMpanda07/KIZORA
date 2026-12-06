@@ -13,18 +13,11 @@
 2. **[2026-12-06] Lint warning: `missing dependency` in `useEffect` for prop-callbacks**
    Do instead: use `// eslint-disable-next-line react-hooks/exhaustive-deps` if the prop callback (like `onError`) is stable/optional, or prefer stable callback refs.
 
-## Aniraku-Style Features (v1.3)
-1. **Theater Mode (T key)**: Video player expands to full viewport width
-   Do instead: use `theaterMode` state in Video.jsx to expand player container
-
-2. **Lights Out Mode (L key)**: Dark background to pure black for immersive viewing
-   Do instead: use `lightsOut` state to set background to `#000` in theaterStyle
-
-3. **Icons must use lucide-react exports**: `Dices` not `Dice`, `Circle` not `Warning`
-   Do instead: check lucide-react exports before importing icons
-
-4. **JSX in .js files**: Use React.createElement() instead of JSX syntax
-   Do instead: convert JSX to `React.createElement()` calls in .js files
+## Aniraku-Style Features (v1.3) - ARCHIVED
+- Theater Mode (T): Implemented in `Video.jsx` with `theaterMode` state
+- Lights Out (L): Implemented in `Video.jsx` with `lightsOut` state
+- Keyboard shortcuts: All implemented in `Video.jsx`
+- See `design.md` for full documentation
 
 ## Shell & Command Reliability
 1. **[2026-12-06] npm install permissions issues on Windows**
