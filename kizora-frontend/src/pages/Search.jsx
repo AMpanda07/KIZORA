@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { animeService } from '../services/animeService';
 import { AnimeCard } from '../components/domain/AnimeCard';
@@ -19,36 +19,74 @@ export const Search = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Load genre options once
+  // AbortController ref for search cancellation
+  const searchAbortRef = useRef(null);
+
+  // Load genre options once (with AbortController for cleanup)
   useEffect(() => {
+    const controller = new AbortController();
     const loadGenres = async () => {
       try {
-        const genreList = await animeService.getGenres();
+        const genreList = await animeService.getGenres({ signal: controller.signal });
         setGenres(genreList || []);
       } catch (e) {
+        if (e.name === 'AbortError') return;
         console.warn('Failed to load genre filters', e);
         // Fallback genres
         setGenres(['Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror', 'Isekai', 'Mecha', 'Mystery', 'Romance', 'Sci-Fi', 'Slice of Life', 'Sports', 'Supernatural', 'Thriller']);
       }
     };
     loadGenres();
+    return () => controller.abort();
   }, []);
 
   // Execute search whenever query, genre, or type changes
+  // Debounced with AbortController for request cancellation
   useEffect(() => {
+    // Abort previous search request
+    if (searchAbortRef.current) {
+      searchAbortRef.current.abort();
+    }
+
+    const controller = new AbortController();
+    searchAbortRef.current = controller;
+
     const fetchResults = async () => {
+      // Don't search if all filters are empty (showing genre pills instead)
+      if (!query && !selectedGenre && !selectedType) {
+        setLoading(false);
+        setResults([]);
+        setError(null);
+        return;
+      }
+
       try {
         setLoading(true);
         setError(null);
-        const data = await animeService.searchAnime(query, selectedGenre, selectedType);
+        const data = await animeService.searchAnime(query, selectedGenre, selectedType, {
+          signal: controller.signal
+        });
         setResults(data || []);
       } catch (err) {
+        if (err.name === 'AbortError' || err.name === 'CanceledError') {
+          return;
+        }
         setError(err.message || 'Failed to search anime.');
       } finally {
         setLoading(false);
       }
     };
-    fetchResults();
+
+    // 300ms debounce
+    const timeoutId = setTimeout(() => {
+      fetchResults();
+    }, 300);
+
+    return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
+      searchAbortRef.current = null;
+    };
   }, [query, selectedGenre, selectedType]);
 
   const handleGenreChange = (e) => {

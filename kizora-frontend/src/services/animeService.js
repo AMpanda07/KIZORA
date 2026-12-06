@@ -56,17 +56,17 @@ export const animeService = {
     return data;
   },
 
-  async searchAnime(query, genre = null, type = null) {
-    const data = await fetchSearchResults(query, genre, type);
-    return data.map(mapAnimeForUI);
+  async searchAnime(query, genre = null, type = null, options = {}) {
+    const data = await fetchSearchResults(query, genre, type, options);
+    return data ? data.map(mapAnimeForUI) : [];
   },
 
-  async getSchedule(weekOffset = 0) {
-    return await fetchSchedule(weekOffset);
+  async getSchedule(weekOffset = 0, options = {}) {
+    return await fetchSchedule(weekOffset, options);
   },
 
-  async getGenres() {
-    return await fetchGenres();
+  async getGenres(options = {}) {
+    return await fetchGenres(options);
   },
   
   async getProfile() {

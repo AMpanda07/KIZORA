@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import {
   Home, Play, Download, Menu, X, Search, Calendar, Bookmark, User,
@@ -8,6 +8,7 @@ import { AnimeCard } from '../components/domain/AnimeCard';
 import { Skeleton } from '../components/common/Skeleton';
 import { KizoraNavbar } from '../components/layout/KizoraNavbar';
 import { GenrePill } from '../components/domain/GenrePill';
+import { fetchPopular, fetchTrendingAnime, fetchRecent, fetchGenres } from '../services/api';
 
 // Hero section with carousel for featured anime
 const HeroSection = ({ anime, loading, onSlideChange, currentSlide }) => {
@@ -92,6 +93,13 @@ const SectionHeader = ({ title, viewAllTo, viewAllLabel }) => {
   );
 };
 
+// Predefined fallback genres for dynamic loading
+const FALLBACK_GENRES = [
+  'Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror',
+  'Isekai', 'Mecha', 'Mystery', 'Romance', 'Sci-Fi', 'Slice of Life',
+  'Sports', 'Supernatural', 'Thriller'
+];
+
 // Main Home component
 export const HomeNew = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -100,42 +108,52 @@ export const HomeNew = () => {
   const [trendingData, setTrendingData] = useState([]);
   const [recentData, setRecentData] = useState([]);
   const [genres, setGenres] = useState([]);
-  const [loading, setLoading] = useState({ hero: true, trending: true, recent: true });
+  const [loading, setLoading] = useState({ hero: true, trending: true, recent: true, genres: true });
 
-  const API_BASE = import.meta.env.VITE_API_URL
-    ? import.meta.env.VITE_API_URL.replace('/api', '')
-    : 'http://localhost:5000';
-
+  // Batch fetch all required data in parallel for performance
   useEffect(() => {
     const fetchData = async () => {
-      try {
-        // Fetch hero carousel (popular)
-        const heroRes = await fetch(`${API_BASE}/api/provider/popular`);
-        const heroJson = await heroRes.json();
-        setHeroAnime(heroJson.slice(0, 8));
+      setLoading({ hero: true, trending: true, recent: true, genres: true });
 
-        // Fetch trending
-        const trendingRes = await fetch(`${API_BASE}/api/provider/trending`);
-        const trendingJson = await trendingRes.json();
-        setTrendingData(trendingJson.slice(0, 12));
+      // Batch requests using Promise.all for optimal performance
+      const [heroRes, trendingRes, recentRes, genreRes] = await Promise.allSettled([
+        fetchPopular(),
+        fetchTrendingAnime(),
+        fetchRecent(),
+        fetchGenres()
+      ]);
 
-        // Fetch recent
-        const recentRes = await fetch(`${API_BASE}/api/provider/recent`);
-        const recentJson = await recentRes.json();
-        setRecentData(recentJson.slice(0, 12));
-
-        // Fetch genres
-        const genreRes = await fetch(`${API_BASE}/api/provider/genres`);
-        const genreJson = await genreRes.json();
-        setGenres(Array.isArray(genreJson) ? genreJson : []);
-      } catch (e) {
-        console.error('Failed to fetch data:', e);
-      } finally {
-        setLoading({ hero: false, trending: false, recent: false });
+      // Process results with fallbacks
+      if (heroRes.status === 'fulfilled') {
+        setHeroAnime(heroRes.value.slice(0, 8));
+      } else {
+        console.warn('Failed to fetch hero data:', heroRes.reason);
       }
+
+      if (trendingRes.status === 'fulfilled') {
+        setTrendingData(trendingRes.value.slice(0, 12));
+      } else {
+        console.warn('Failed to fetch trending data:', trendingRes.reason);
+      }
+
+      if (recentRes.status === 'fulfilled') {
+        setRecentData(recentRes.value.slice(0, 12));
+      } else {
+        console.warn('Failed to fetch recent data:', recentRes.reason);
+      }
+
+      if (genreRes.status === 'fulfilled') {
+        setGenres(Array.isArray(genreRes.value) ? genreRes.value : FALLBACK_GENRES);
+      } else {
+        console.warn('Failed to fetch genres, using fallback');
+        setGenres(FALLBACK_GENRES);
+      }
+
+      setLoading({ hero: false, trending: false, recent: false, genres: false });
     };
+
     fetchData();
-  }, [API_BASE]);
+  }, []);
 
   // Auto-slide carousel
   useEffect(() => {
@@ -248,9 +266,9 @@ export const HomeNew = () => {
                   </div>
                 ))
               ) : (
-                trendingData.map((item, i) => (
-                  <Link key={item._id || item.malId || i} to={`/anime/${item._id || item.malId || i}`}>
-                    <AnimeCard key={item._id || item.malId || i} anime={item} />
+                trendingData.map((item) => (
+                  <Link key={item._id || item.malId || item.id} to={`/anime/${item._id || item.malId || item.id}`}>
+                    <AnimeCard anime={item} />
                   </Link>
                 ))
               )}
@@ -272,9 +290,9 @@ export const HomeNew = () => {
                   </div>
                 ))
               ) : (
-                recentData.map((item, i) => (
-                  <Link key={item._id || item.malId || i} to={`/anime/${item._id || item.malId || i}`}>
-                    <AnimeCard key={item._id || item.malId || i} anime={item} />
+                recentData.map((item) => (
+                  <Link key={item._id || item.malId || item.id} to={`/anime/${item._id || item.malId || item.id}`}>
+                    <AnimeCard anime={item} />
                   </Link>
                 ))
               )}
