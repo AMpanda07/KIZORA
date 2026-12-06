@@ -35,7 +35,7 @@ export const Schedule = () => {
       }
     };
     fetchSchedule();
-  }, [weekOffset]);
+  }, [weekOffset, selectedDay]);
 
   const handlePrevWeek = () => setWeekOffset(prev => prev - 1);
   const handleNextWeek = () => setWeekOffset(prev => prev + 1);

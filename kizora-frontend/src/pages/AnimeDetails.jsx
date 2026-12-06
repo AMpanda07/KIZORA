@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { Play, Star, BookmarkPlus, Calendar, ExternalLink, Film } from 'lucide-react';
+import { useParams } from 'react-router-dom';
+import { Play, Star, BookmarkPlus, Film } from 'lucide-react';
 import { animeService } from '../services/animeService';
 import { useWatchlist } from '../hooks/useStorage';
 import { EpisodeList } from '../components/domain/EpisodeList';

@@ -493,3 +493,70 @@ Services/
   - VirtualEpisodeList.jsx for large episode catalogs
   - EpisodeList.jsx for AnimeDetails page
   - Updated documentation
+
+---
+
+## Aniraku-Style Features (v1.3)
+
+### Theater Mode & Lights Out
+- **Theater Mode (T key)**: Expands video player to full viewport width, removes side margins
+- **Lights Out Mode (L key)**: Darkens background to pure black for immersive viewing
+- Both modes preserve keyboard navigation and screen reader focus
+
+### Keyboard Shortcuts
+| Key | Action | Aniraku Equivalent |
+|-----|--------|-------------------|
+| Space | Play/Pause | ✓ |
+| ArrowLeft | Rewind 5s | ✓ |
+| ArrowRight | Forward 5s | ✓ |
+| ArrowUp/Down | Volume | ✓ |
+| F | Toggle Fullscreen | ✓ |
+| T | Toggle Theater Mode | ✓ |
+| L | Toggle Lights Out | ✓ |
+| M | Toggle Mute | ✓ |
+| 0-9 | Jump to percentage | ✓ |
+
+### Language Pills (Sub/Dub)
+- Sub/Italic indicators for different audio tracks
+- Click to switch between available language options
+- Visual feedback for currently active language
+
+### Error Boundaries
+- Per-route ErrorBoundary components
+- Graceful fallback UI with retry options
+- Error logging for debugging
+
+### Accessibility Updates
+- Added `aria-hidden="true"` to decorative Play icons in AnimeCard
+- Play overlay in VideoPlayer now proper button with `role="button"` and keyboard interaction
+- Proper focus-visible styles for all interactive elements
+- Screen reader announcements for loading states
+
+---
+
+## CSS Variables Reference
+
+### Core Variables (index.css)
+```css
+--global-primary-bg:    #080A0F;      /* Deep space black */
+--global-secondary-bg:  #0D1017;      /* Slightly lighter for cards */
+--global-tertiary-bg:   #121620;      /* Main card/background */
+--global-border-color:  #1C2130;      /* Subtle borders */
+--primary-accent:       #8B5CF6;      /* Purple glow - Aniraku style */
+--primary-accent-tr:    rgba(139,92,246,0.2); /* Transparent purple */
+--global-text:          #F8FAFC;      /* Main text */
+--global-text-muted:    #94A3B8;      /* Muted text */
+--global-text-dim:      #6B7280;      /* Dimmed text */
+--global-div:           #1F2937;      /* Divider color */
+--danger:               #EF4444;      /* Error color */
+--success:              #10B981;      /* Success color */
+```
+
+### Aniraku-style Glass Effect
+```css
+/* Applied to cards, controls, and UI elements */
+backdrop-filter: blur(20px);
+background: rgba(15, 10, 30, 0.85);
+border: 1px solid rgba(124, 58, 237, 0.2);
+box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+```

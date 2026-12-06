@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const Carousel = ({ items, renderItem, slideWidth = 'w-64', showArrows = true, autoSlide = false, interval = 5000 }) => {
   const [currentSlide, setCurrentSlide] = React.useState(0);
-  const [isAutoSliding, setIsAutoSliding] = React.useState(false);
+  const [_isAutoSliding, setIsAutoSliding] = React.useState(false);
 
   React.useEffect(() => {
     if (autoSlide && items.length > 1) {

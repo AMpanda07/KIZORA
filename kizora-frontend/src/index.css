@@ -2,43 +2,396 @@
 @tailwind components;
 @tailwind utilities;
 
-@theme {
-  --color-kz-bg: #080A0F;
-  --color-kz-surface: #0D1017;
-  --color-kz-card: #121620;
-  --color-kz-border: #1C2130;
-  --color-kz-primary: #3B82F6;
-  --color-kz-secondary: #10B981;
-  --color-kz-danger: #EF4444;
-  --color-kz-text: #F8FAFC;
-  --color-kz-muted: #94A3B8;
+/* ─────────────────────────────────────────────────────────────────────────────
+   Aniraku-inspired Design System — CSS Custom Properties
+   All colors, spacing, radii, z-index, transitions defined here.
+   Components use these variables directly (no Tailwind kz-* classes).
+   ───────────────────────────────────────────────────────────────────────────── */
+:root {
+  /* ── Core Palette ── */
+  --global-primary-bg:       #0a0a0f;
+  --global-secondary-bg:     #11111a;
+  --global-tertiary-bg:      #181824;
+  --global-div:              #1e1e2e;
+  --global-div-tr:           #1e1e2ecc;
+  --global-border-color:     #2a2a3e;
+  --global-text:             #e4e4e7;
+  --global-text-muted:       #7b7b8a;
+  --global-text-dim:         #5a5a6a;
 
-  --font-sans: "Inter", "system-ui", "sans-serif";
+  /* ── Accent (Purple) ── */
+  --primary-accent:          #b5a8ff;
+  --primary-accent-dk:       #8b5cf6;
+  --primary-accent-dk-tr:    rgba(139, 92, 246, 0.25);
+  --primary-accent-tr:       rgba(181, 168, 255, 0.25);
+  --primary-accent-glow:     rgba(139, 92, 246, 0.6);
+
+  /* ── Semantic ── */
+  --success:                 #10b981;
+  --success-tr:              rgba(16, 185, 129, 0.2);
+  --warning:                 #f59e0b;
+  --warning-tr:              rgba(245, 158, 11, 0.2);
+  --danger:                  #ef4444;
+  --danger-tr:               rgba(239, 68, 68, 0.2);
+
+  /* ── Layout ── */
+  --global-border-radius:    12px;
+  --global-border-radius-sm: 8px;
+  --global-border-radius-lg: 16px;
+  --global-spacing:          1rem;
+  --global-spacing-lg:       1.5rem;
+
+  /* ── Z-Index Scale ── */
+  --z-index-dropdown:        50;
+  --z-index-navbar:          60;
+  --z-index-modal-backdrop:  100;
+  --z-index-modal:           101;
+  --z-index-toast:           200;
+  --z-index-tooltip:         300;
+
+  /* ── Shadows ── */
+  --shadow-sm:               0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md:               0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg:               0 8px 32px rgba(0,0,0,0.5);
+  --shadow-glow:             0 0 40px -8px var(--primary-accent-glow);
+
+  /* ── Transitions ── */
+  --transition-fast:         120ms ease-out;
+  --transition-base:         200ms ease-out;
+  --transition-slow:         300ms ease-out;
+
+  /* ── Episode List Max Height (desktop) ── */
+  --ep-list-max:             60vh;
+
+  /* ── Typography ── */
+  --font-sans:               "Inter", "system-ui", "sans-serif";
+  --font-mono:               "JetBrains Mono", "Fira Code", "monospace";
 }
 
-@layer base {
-  body {
-    background-color: var(--color-kz-bg);
-    color: var(--color-kz-text);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    margin: 0;
-    min-height: 100vh;
-  }
+/* ─────────────────────────────────────────────────────────────────────────────
+   Base Styles
+   ───────────────────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-/* Custom Scrollbar for a polished look */
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--global-primary-bg);
+  color: var(--global-text);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Focus Visible — Global Standard
+   ───────────────────────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: none;
+  ring: 2px solid var(--primary-accent);
+  ring-offset: 2px;
+  ring-offset-color: var(--global-primary-bg);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+  ring: none;
+}
+
+/* Apply focus ring utility to interactive elements */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary-accent), 0 0 0 4px var(--global-primary-bg);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Selection
+   ───────────────────────────────────────────────────────────────────────────── */
+::selection {
+  background: var(--primary-accent-tr);
+  color: var(--global-text);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Scrollbar — Dark, Thin, Accent Thumb
+   ───────────────────────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #080A0F;
+  background: var(--global-primary-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1C2130;
+  background: var(--global-border-color);
   border-radius: 4px;
+  border: 2px solid var(--global-primary-bg);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3B82F6;
+  background: var(--primary-accent-dk);
+}
+::-webkit-scrollbar-corner {
+  background: var(--global-primary-bg);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--global-border-color) var(--global-primary-bg);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Utility Classes (drop-in replacements for Tailwind kz-*)
+   ───────────────────────────────────────────────────────────────────────────── */
+.bg-primary      { background-color: var(--global-primary-bg); }
+.bg-secondary    { background-color: var(--global-secondary-bg); }
+.bg-tertiary     { background-color: var(--global-tertiary-bg); }
+.bg-div          { background-color: var(--global-div); }
+.bg-div-tr       { background-color: var(--global-div-tr); }
+.bg-card         { background-color: var(--global-tertiary-bg); }
+.bg-accent       { background-color: var(--primary-accent); }
+.bg-accent-dk    { background-color: var(--primary-accent-dk); }
+.bg-accent-tr    { background-color: var(--primary-accent-tr); }
+.bg-success-tr   { background-color: var(--success-tr); }
+.bg-warning-tr   { background-color: var(--warning-tr); }
+.bg-danger-tr    { background-color: var(--danger-tr); }
+
+.text-primary    { color: var(--global-text); }
+.text-muted      { color: var(--global-text-muted); }
+.text-dim        { color: var(--global-text-dim); }
+.text-accent     { color: var(--primary-accent); }
+.text-success    { color: var(--success); }
+.text-warning    { color: var(--warning); }
+.text-danger     { color: var(--danger); }
+
+.border-default  { border-color: var(--global-border-color); }
+.border-accent   { border-color: var(--primary-accent); }
+.border-accent-tr{ border-color: var(--primary-accent-tr); }
+
+.rounded-sm      { border-radius: var(--global-border-radius-sm); }
+.rounded         { border-radius: var(--global-border-radius); }
+.rounded-lg      { border-radius: var(--global-border-radius-lg); }
+.rounded-full    { border-radius: 9999px; }
+
+.shadow-sm       { box-shadow: var(--shadow-sm); }
+.shadow-md       { box-shadow: var(--shadow-md); }
+.shadow-lg       { box-shadow: var(--shadow-lg); }
+.shadow-glow     { box-shadow: var(--shadow-glow); }
+
+.transition-fast { transition: all var(--transition-fast); }
+.transition-base { transition: all var(--transition-base); }
+.transition-slow { transition: all var(--transition-slow); }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Animations
+   ───────────────────────────────────────────────────────────────────────────── */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.9); }
+  50%      { opacity: 1; transform: scale(1); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-spin       { animation: spin 1s linear infinite; }
+.animate-pulse      { animation: pulse 1.5s ease-in-out infinite; }
+.animate-fade-in    { animation: fadeIn var(--transition-base) forwards; }
+.animate-slide-up   { animation: slideUp var(--transition-base) forwards; }
+.animate-slide-down { animation: slideDown var(--transition-base) forwards; }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Glass / Backdrop Blur Utility
+   ───────────────────────────────────────────────────────────────────────────── */
+.glass {
+  background: rgba(24, 24, 36, 0.85);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--global-border-color);
+}
+
+.glass-strong {
+  background: rgba(15, 10, 30, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--primary-accent-tr);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Input & Form Base Styles
+   ───────────────────────────────────────────────────────────────────────────── */
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--global-text);
+  background: var(--global-secondary-bg);
+  border: 1px solid var(--global-border-color);
+  border-radius: var(--global-border-radius);
+  padding: 0.625rem 0.875rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--global-text-dim);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--primary-accent);
+  box-shadow: 0 0 0 1px var(--primary-accent);
+}
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Range Input (Volume, Seek)
+   ───────────────────────────────────────────────────────────────────────────── */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--global-border-color);
+  border-radius: 2px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--primary-accent);
+  border-radius: 50%;
+  margin-top: -5px;
+  box-shadow: 0 0 8px var(--primary-accent-glow);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 16px var(--primary-accent-glow);
+}
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: var(--global-border-color);
+  border-radius: 2px;
+  border: none;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--primary-accent);
+  border-radius: 50%;
+  border: none;
+  box-shadow: 0 0 8px var(--primary-accent-glow);
+}
+
+/* Progress bar with gradient fill (seek bar) */
+input[type="range"].seek-bar::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--primary-accent) var(--progress, 0%), var(--global-border-color) var(--progress, 0%));
+}
+input[type="range"].seek-bar::-moz-range-track {
+  background: linear-gradient(to right, var(--primary-accent) var(--progress, 0%), var(--global-border-color) var(--progress, 0%));
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Link Reset
+   ───────────────────────────────────────────────────────────────────────────── */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  color: var(--primary-accent);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Image Base
+   ───────────────────────────────────────────────────────────────────────────── */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Visually Hidden (Screen Reader Only)
+   ───────────────────────────────────────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Container Widths
+   ───────────────────────────────────────────────────────────────────────────── */
+.container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--global-spacing);
+}
+.container-wide {
+  max-width: 1900px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Safe Area (Mobile)
+   ───────────────────────────────────────────────────────────────────────────── */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Global Keyframes for Route Fallback (Suspense)
+   ───────────────────────────────────────────────────────────────────────────── */
+@keyframes routeFallbackPulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.85); }
+  50%      { opacity: 1; transform: scale(1); }
 }

@@ -6,15 +6,25 @@
 - Max 10 items per category.
 - Each item includes date + "Do instead".
 
-## OpenCode Configuration (Highest Priority)
-1. **[2026-12-06] `opencode.json` is the active CLI config, `opencode.jsonc` is ignored**
-   Do instead: edit `C:\Users\ayush\.config\opencode\opencode.json` directly for CLI MCP configurations.
+## Execution & Validation (Highest Priority)
+1. **[2026-12-06] Linting uses `oxlint` with specialized config**
+   Do instead: run `npx oxlint` in `kizora-frontend` directory; do not use `npm run lint` if the script is not configured correctly in `package.json`.
 
-2. **[2026-12-06] MCP servers require `npx -y` flag for non-interactive execution**
-   Do instead: use `["cmd.exe", "/d", "/c", "npx", "-y", "package@version", "command"]` format for MCP commands.
+2. **[2026-12-06] Lint warning: `missing dependency` in `useEffect` for prop-callbacks**
+   Do instead: use `// eslint-disable-next-line react-hooks/exhaustive-deps` if the prop callback (like `onError`) is stable/optional, or prefer stable callback refs.
 
-3. **[2026-12-06] `rea` npm package is unrelated to `rea-agents`**
-   Do instead: always use `rea-agents@6.8.0` (with hyphen) for the reverse-engineering MCP server.
+## Aniraku-Style Features (v1.3)
+1. **Theater Mode (T key)**: Video player expands to full viewport width
+   Do instead: use `theaterMode` state in Video.jsx to expand player container
+
+2. **Lights Out Mode (L key)**: Dark background to pure black for immersive viewing
+   Do instead: use `lightsOut` state to set background to `#000` in theaterStyle
+
+3. **Icons must use lucide-react exports**: `Dices` not `Dice`, `Circle` not `Warning`
+   Do instead: check lucide-react exports before importing icons
+
+4. **JSX in .js files**: Use React.createElement() instead of JSX syntax
+   Do instead: convert JSX to `React.createElement()` calls in .js files
 
 ## Shell & Command Reliability
 1. **[2026-12-06] npm install permissions issues on Windows**

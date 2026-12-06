@@ -167,7 +167,7 @@ export const fetchSearchResults = async (query, genre, type) => {
 /**
  * Fetch anime catalogue with filtering and pagination
  */
-export const fetchAnimeList = async ({ q, genre, type, page = 1, limit = 24 }) => {
+export const fetchAnimeList = async ({ q, genre, type, page = 1, _limit = 24 }) => {
   if (q || genre || type) {
     const results = await fetchSearchResults(q, genre, type);
     return {

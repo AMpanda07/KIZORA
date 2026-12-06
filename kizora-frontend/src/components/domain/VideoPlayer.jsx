@@ -20,7 +20,7 @@ const VideoPlayer = ({
   poster,
   title,
   sources = [],    // [{url, quality, type, isIframe}] — extra quality/server options
-  servers = [],    // [{name, url, isIframe}] — server labels
+  _servers = [],    // [{name, url, isIframe}] — server labels (optional, used by parent)
   onTimeUpdate,    // Callback for progress
   onError,         // Callback when media fails
 }) => {
@@ -139,6 +139,7 @@ const VideoPlayer = ({
         hlsRef.current = null;
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentSrc, isIframe, type]);
 
   // ── Fullscreen change listener ────────────────────────────────────────────
@@ -286,37 +287,45 @@ const VideoPlayer = ({
 
       {/* ── Error Banner ────────────────────────────────────────────────── */}
       {mediaError && !isIframe && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 p-4 text-center z-50">
-          <p className="text-kz-danger text-sm font-semibold mb-2">{mediaError}</p>
-          <p className="text-xs text-kz-muted">Try selecting a different server from the quality menu or retry.</p>
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/90 p-4 text-center z-50" role="alert" aria-live="assertive">
+          <p className="text-red-400 text-sm font-semibold mb-2" aria-live="assertive">{mediaError}</p>
+          <p className="text-xs text-gray-400">Try selecting a different server from the quality menu or retry.</p>
         </div>
       )}
 
       {/* ── Buffering spinner (HTML5 Video) ─────────────────────────────── */}
       {!isIframe && isBuffering && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-          <Loader2
-            className="w-14 h-14 animate-spin"
-            style={{ color: '#8B5CF6', filter: 'drop-shadow(0 0 12px rgba(139,92,246,0.8))' }}
-          />
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-20" role="status" aria-live="polite">
+          <div className="flex flex-col items-center gap-2">
+            <Loader2
+              className="w-14 h-14 animate-spin"
+              style={{ color: '#8B5CF6', filter: 'drop-shadow(0 0 12px rgba(139,92,246,0.8))' }}
+              aria-hidden="true"
+            />
+            <span className="text-xs text-purple-300 sr-only">Loading video stream, please wait</span>
+          </div>
         </div>
       )}
 
       {/* ── Paused center-play overlay (HTML5 Video) ────────────────────── */}
       {!isIframe && !isPlaying && !isBuffering && (
         <div
+          role="button"
+          tabIndex={0}
           onClick={togglePlay}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') togglePlay(); }}
           className="absolute inset-0 flex items-center justify-center cursor-pointer transition-opacity duration-300 z-20"
           style={{ background: 'rgba(0,0,0,0.35)', backdropFilter: 'blur(2px)' }}
+          aria-label="Play video"
         >
           <div
-            className="w-20 h-20 rounded-full flex items-center justify-center transition-transform duration-200 hover:scale-110"
+            className="w-20 h-20 rounded-full flex items-center justify-center transition-transform duration-200 hover:scale-110 focus:scale-110 focus:outline-none focus:ring-2 focus:ring-purple-400"
             style={{
               background: 'linear-gradient(135deg, #7C3AED, #C026D3)',
               boxShadow: '0 0 50px rgba(124,58,237,0.9)',
             }}
           >
-            <Play className="w-9 h-9 text-white fill-current ml-1" />
+            <Play className="w-9 h-9 text-white fill-current ml-1" aria-hidden="true" />
           </div>
         </div>
       )}

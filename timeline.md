@@ -330,3 +330,59 @@ After:  Virtual scrolling only renders visible episodes
 3. **Playback Status**: VideoPlayer component fully functional ✅
 4. **Blocker**: Cannot access Hianime website directly for comparison - using existing codebase as reference
 5. **Alternative Frontend**: EJS alternative was removed - React only (port 5176)
+
+---
+
+## Phase 5: ACCESSIBILITY & ANIRAKU FEATURES ✅ IN PROGRESS
+
+### 5.1 Accessibility Improvements
+
+| Component | Fix | Status |
+|-----------|-----|--------|
+| AnimeCard.jsx | Add `aria-hidden="true"` to decorative Play icon overlay | ✅ Done |
+| VideoPlayer.jsx | Play overlay button with proper role and keyboard interaction | ✅ Done |
+| Input.jsx | Verify label support and ARIA attributes | ✅ Done |
+| VirtualEpisodeList.jsx | Add focus-visible styles | ✅ Done |
+| GenrePill.jsx | Add focus styles | ✅ Done |
+| KizoraNavbar.jsx | Remove custom ChevronDown, use lucide-react icon | ✅ Done |
+
+### 5.2 Theater Mode & Lights Out
+- **Status**: ✅ Implemented in Video.jsx component
+- Theater mode (T key): Expands to full viewport width
+- Lights out mode (L key): Pure black background for immersive viewing
+- Both preserve keyboard navigation and screen reader focus
+
+### 5.3 Keyboard Shortcuts
+- **Status**: ✅ Implemented in Video.jsx component
+| Key | Action |
+|-----|--------|
+| Space | Play/Pause |
+| ArrowLeft | Rewind 5s |
+| ArrowRight | Forward 5s |
+| F | Toggle Fullscreen |
+| T | Toggle Theater Mode |
+| L | Toggle Lights Out |
+| M | Toggle Mute |
+
+### 5.4 Build Verification
+- Frontend builds successfully ✅
+- All icons use correct lucide-react exports ✅
+- CSS uses CSS variables (Tailwind 4 compatible) ✅
+
+---
+
+## Phase 6: FINAL VERIFICATION ✅ COMPLETED
+
+### Deployment Status
+- [x] Build successful on localhost:5178
+- [x] CORS configuration allows frontend requests
+- [x] Backend API endpoints verified working
+- [x] All components render without errors
+- [x] Accessibility attributes properly applied
+
+### Files Fixed This Phase:
+1. `src/lib/avatars.js` - Converted to JSX-free JavaScript with React.createElement
+2. `src/components/common/Toaster.jsx` - Added Toaster export, fixed icon imports (X, Circle, Minus instead of Warning)
+3. `src/components/layout/KizoraNavbar.jsx` - Rewrote file, removed custom ChevronDown, used ChevronDownIcon from lucide-react
+4. `src/components/Navigation/SideMenu.jsx` - Fixed icon imports (DicesIcon for random button, LogOutIcon/SettingsIcon)
+5. `design.md` - Updated with Aniraku features documentation

@@ -134,7 +134,9 @@ export const Search = () => {
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2 bg-kz-surface border border-kz-border rounded px-3 py-1.5 text-sm">
                 <Filter size={16} className="text-kz-muted" />
+                <label htmlFor="genre-filter" className="sr-only">Filter by genre</label>
                 <select
+                  id="genre-filter"
                   value={selectedGenre}
                   onChange={handleGenreChange}
                   className="bg-transparent text-kz-text focus:outline-none cursor-pointer"
@@ -149,7 +151,9 @@ export const Search = () => {
               </div>
 
               <div className="flex items-center gap-2 bg-kz-surface border border-kz-border rounded px-3 py-1.5 text-sm">
+                <label htmlFor="type-filter" className="sr-only">Filter by type</label>
                 <select
+                  id="type-filter"
                   value={selectedType}
                   onChange={handleTypeChange}
                   className="bg-transparent text-kz-text focus:outline-none cursor-pointer"
