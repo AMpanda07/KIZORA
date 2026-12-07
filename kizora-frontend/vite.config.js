@@ -2,11 +2,26 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import fs from 'fs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Plugin to copy static files during build
+function copyStaticFiles() {
+  return {
+    name: 'copy-static-files',
+    closeBundle() {
+      const srcCss = path.join(__dirname, 'src', 'kizora.css');
+      const destCss = path.join(__dirname, 'dist', 'kizora.css');
+      if (fs.existsSync(srcCss) && !fs.existsSync(destCss)) {
+        fs.copyFileSync(srcCss, destCss);
+      }
+    }
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), copyStaticFiles()],
   resolve: {
     alias: {
       '@': path.join(__dirname, './src'),

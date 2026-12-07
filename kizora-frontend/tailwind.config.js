@@ -19,6 +19,12 @@ export default {
     'animate-fade-in',
     'animate-slide-up',
     'animate-slide-down',
+    // Arbitrary value aspect ratios
+    { pattern: /^aspect-\[2\/3\]$/ },
+    { pattern: /^aspect-\[16\/9\]$/ },
+    { pattern: /^aspect-\[1\/1\]$/ },
+    { pattern: /^w-\d+$/ },
+    { pattern: /^h-\d+$/ },
   ],
   theme: {
     extend: {
