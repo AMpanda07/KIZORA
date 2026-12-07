@@ -27,12 +27,12 @@ export function AnimeCard({
         return 'text-green-400 bg-green-900/30 border-green-700/50';
       case 'releasing':
       case 'airing':
-        return 'text-purple-400 bg-purple-900/30 border-purple-700/50';
+        return 'text-[var(--color-primary-accent)] bg-purple-900/30 border-purple-700/50';
       case 'not yet released':
       case 'upcoming':
         return 'text-yellow-400 bg-yellow-900/30 border-yellow-700/50';
       default:
-        return 'text-gray-400 bg-gray-800/50 border-gray-600/50';
+        return 'text-[var(--color-global-text-muted)] bg-[var(--color-global-card)]/30 border-[var(--color-global-border-color)]/50';
     }
   };
 
@@ -84,7 +84,7 @@ export function AnimeCard({
 
         {/* Progress Bar */}
         {showProgress && progress > 0 && (
-          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-800/50">
+          <div className="absolute bottom-0 left-0 right-0 h-1 bg-[var(--color-global-border-color)]/50">
             <div
               className="h-full bg-[var(--color-primary-accent)] transition-all duration-300"
               style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}

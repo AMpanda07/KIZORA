@@ -29,7 +29,7 @@ export function EpisodeList({
       case 'playing':
         return 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-transparent';
       case 'watched':
-        return 'bg-green-500/20 text-green-400 border-green-700/50';
+        return 'bg-green-500/20 text-green-400 border-green-700/30';
       default:
         return 'bg-[var(--color-global-tertiary-bg)] text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-global-card)] border-[var(--color-global-border-color)]';
     }
