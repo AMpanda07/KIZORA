@@ -1,56 +1,50 @@
-import React from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
-const SettingsContext = React.createContext();
+const SettingsContext = createContext(null);
 
 const defaultSettings = {
-  theme: 'dark',
-  autoplayNext: true,
-  autoPlay: true,
-  defaultQuality: 'auto',
-  preferredProvider: 'auto',
-  compactCards: false,
-  reduceAnimations: false,
+  autoplay: true,
+  skipIntro: false,
+  videoQuality: 'auto',
+  subtitlesEnabled: true,
+  subtitleLanguage: 'en',
+  playbackSpeed: 1,
   theaterMode: false,
   lightsOut: false,
-  showSkipSeconds: 10,
-  showNotifications: true,
 };
 
-export const SettingsProvider = ({ children }) => {
-  const [settings, setSettings] = React.useState(() => {
-    try {
-      const saved = localStorage.getItem('kizora_settings');
-      return saved ? { ...defaultSettings, ...JSON.parse(saved) } : defaultSettings;
-    } catch {
-      return defaultSettings;
+export function SettingsProvider({ children }) {
+  const [settings, setSettings] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('kizora-settings');
+      return stored ? { ...defaultSettings, ...JSON.parse(stored) } : defaultSettings;
     }
+    return defaultSettings;
   });
 
-  React.useEffect(() => {
-    try {
-      localStorage.setItem('kizora_settings', JSON.stringify(settings));
-    } catch {}
+  useEffect(() => {
+    localStorage.setItem('kizora-settings', JSON.stringify(settings));
   }, [settings]);
 
-  const updateSetting = React.useCallback((key, value) => {
+  const updateSetting = (key, value) => {
     setSettings(prev => ({ ...prev, [key]: value }));
-  }, []);
+  };
 
-  const resetSettings = React.useCallback(() => {
+  const resetSettings = () => {
     setSettings(defaultSettings);
-  }, []);
+  };
 
   return (
     <SettingsContext.Provider value={{ settings, updateSetting, resetSettings }}>
       {children}
     </SettingsContext.Provider>
   );
-};
+}
 
-export const useSettings = () => {
-  const context = React.useContext(SettingsContext);
+export function useSettings() {
+  const context = useContext(SettingsContext);
   if (!context) {
-    throw new Error('useSettings must be used within SettingsProvider');
+    throw new Error('useSettings must be used within a SettingsProvider');
   }
   return context;
-};
+}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Loader2, X } from 'lucide-react';
+import { useToast } from '../../components/common/Toaster';
 
 export const DropSearch = ({
   placeholder = 'Search anime...',
@@ -13,10 +14,10 @@ export const DropSearch = ({
   const [isLoading, setIsLoading] = React.useState(false);
   const [showResults, setShowResults] = React.useState(false);
   const inputRef = React.useRef(null);
-
+  const toast = useToast();
   const navigate = useNavigate();
 
-  // Debounce API calls
+  // Debounce API calls with AbortController
   React.useEffect(() => {
     if (!query.trim()) {
       setResults([]);
@@ -30,7 +31,7 @@ export const DropSearch = ({
       try {
         const params = new URLSearchParams({ q: query });
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/provider/search?${params}`,
+          `/api/provider/search?${params}`,
           { signal: controller.signal }
         );
         const data = await response.json();
@@ -89,7 +90,7 @@ export const DropSearch = ({
   return (
     <div className={`relative ${className}`} ref={inputRef}>
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" aria-hidden="true" />
         <input
           type="text"
           value={query}
@@ -102,18 +103,22 @@ export const DropSearch = ({
           placeholder={placeholder}
           className="w-full pl-10 pr-10 py-2 rounded-lg bg-purple-900/30 border border-purple-700/50 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
           autoFocus={autoFocus}
+          aria-label="Search anime"
+          aria-autocomplete="list"
+          aria-controls="search-results"
+          aria-expanded={showResults && results.length > 0}
         />
         {query && (
           <button
             onClick={clearSearch}
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-white"
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-white transition-colors"
             aria-label="Clear search"
           >
             <X className="w-4 h-4" />
           </button>
         )}
         {isLoading && (
-          <div className="absolute right-12 top-1/2 -translate-y-1/2">
+          <div className="absolute right-12 top-1/2 -translate-y-1/2" aria-hidden="true">
             <Loader2 className="w-4 h-4 animate-spin text-purple-400" />
           </div>
         )}
@@ -121,10 +126,13 @@ export const DropSearch = ({
 
       {showResults && results.length > 0 && (
         <div
+          id="search-results"
           className="absolute top-full left-0 right-0 mt-1 bg-purple-900/95 backdrop-blur rounded-lg border border-purple-700/50 shadow-xl max-h-80 overflow-y-auto z-50"
           style={{ animation: 'fadeIn 200ms ease-out' }}
+          role="listbox"
+          aria-label="Search results"
         >
-          <div className="p-1" role="listbox" aria-label="Search results">
+          <div className="p-1">
             {results.map((anime, idx) => {
               const id = anime._id || anime.malId || anime.id || '';
               const title = anime.title || anime.title_english || 'Untitled';
@@ -165,7 +173,7 @@ export const DropSearch = ({
                 }}
                 className="w-full text-center text-sm text-purple-400 hover:text-purple-300 font-medium"
               >
-                See all results for "{query}"
+                See all results for &quot;{query}&quot;
               </button>
             </div>
           )}

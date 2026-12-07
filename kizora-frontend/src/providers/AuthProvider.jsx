@@ -1,42 +1,48 @@
-import React from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
-const AuthContext = React.createContext();
+const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = React.useState(null);
-  const [isLoading, setIsLoading] = React.useState(true);
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Check for existing auth token on mount
-  React.useEffect(() => {
-    const token = localStorage.getItem('kizora_auth_token');
-    if (token) {
-      // Validate token (would call API in real implementation)
-      setUser({ token, isAuthed: true });
+  useEffect(() => {
+    // Check for existing session
+    const storedUser = localStorage.getItem('kizora-user');
+    if (storedUser) {
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch {
+        localStorage.removeItem('kizora-user');
+      }
     }
     setIsLoading(false);
   }, []);
 
-  const login = React.useCallback((token) => {
-    localStorage.setItem('kizora_auth_token', token);
-    setUser({ token, isAuthed: true });
-  }, []);
+  const login = (userData) => {
+    const userObj = { ...userData, id: userData.id || userData._id };
+    setUser(userObj);
+    localStorage.setItem('kizora-user', JSON.stringify(userObj));
+  };
 
-  const logout = React.useCallback(() => {
-    localStorage.removeItem('kizora_auth_token');
+  const logout = () => {
     setUser(null);
-  }, []);
+    localStorage.removeItem('kizora-user');
+  };
+
+  const isAuthenticated = !!user;
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, isLoading }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
-};
+}
 
-export const useAuth = () => {
-  const context = React.useContext(AuthContext);
+export function useAuth() {
+  const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
+    throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
-};
+}

@@ -38,3 +38,19 @@ test_aniwatch.js
 scratch/
 
 frontend/analysis.md
+
+# Temp files
+temp_*.js
+temp_*.mjs
+test-api*
+vercel_*.js
+vercel_*.css
+
+# Agent sessions
+.agents/
+skills-lock.json
+skills.md
+
+# Build outputs
+*.css.map
+*.js.map

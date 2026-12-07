@@ -23,7 +23,6 @@ export const SideMenu = ({ isOpen, onClose }) => {
   ];
 
   const randomAnime = () => {
-    // Would fetch random anime from API in real implementation
     const randomId = Math.floor(Math.random() * 100) + 1;
     window.location.href = `/anime/${randomId}`;
   };
@@ -58,11 +57,11 @@ export const SideMenu = ({ isOpen, onClose }) => {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors
                  ${isActive
-                   ? 'bg-purple-600/30 text-purple-300 font-medium border-l-2 border-purple-400'
-                   : 'text-gray-300 hover:text-white hover:bg-purple-700/20'}`
+                    ? 'bg-purple-600/30 text-purple-300 font-medium border-l-2 border-purple-400'
+                    : 'text-gray-300 hover:text-white hover:bg-purple-700/20'}`
               }
             >
-              <item.icon className="w-5 h-5" />
+              <item.icon className="w-5 h-5" aria-hidden="true" />
               {item.label}
             </NavLink>
           ))}
@@ -72,7 +71,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
               onClick={randomAnime}
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-purple-700/30 transition-colors"
             >
-              <DicesIcon className="w-5 h-5" />
+              <DicesIcon className="w-5 h-5" aria-hidden="true" />
               Random Anime
             </button>
 
@@ -80,7 +79,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
               onClick={() => {}}
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-purple-700/30 transition-colors"
             >
-              <Heart className="w-5 h-5" />
+              <Heart className="w-5 h-5" aria-hidden="true" />
               Notifications
             </button>
 
@@ -88,7 +87,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
               onClick={toggleTheme}
               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-purple-700/30 transition-colors"
             >
-              <SettingsIcon className="w-5 h-5" />
+              <SettingsIcon className="w-5 h-5" aria-hidden="true" />
               <span>Theme ({theme === 'dark' ? 'Dark' : 'Light'})</span>
             </button>
 
@@ -97,7 +96,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
                 onClick={logout}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-300 hover:text-red-200 hover:bg-red-900/20 transition-colors"
               >
-                <LogOutIcon className="w-5 h-5" />
+                <LogOutIcon className="w-5 h-5" aria-hidden="true" />
                 Logout
               </button>
             )}

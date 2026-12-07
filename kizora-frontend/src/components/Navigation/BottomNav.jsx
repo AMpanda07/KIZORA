@@ -16,8 +16,8 @@ export const BottomNav = () => {
   return (
     <nav
       className="lg:hidden fixed bottom-0 left-0 right-0 h-16 z-50
-                 bg-[var(--global-tertiary-bg)] border-t border-[var(--global-border-color)]
-                 backdrop-blur supports-[backdrop-filter]:backdrop-blur"
+                 bg-[var(--color-global-tertiary-bg)] border-t border-[var(--color-global-border-color)]
+                 backdrop-blur supports-[backdrop-filter]:backdrop-blur pb-safe"
       aria-label="Bottom navigation"
     >
       <div className="grid h-full grid-cols-5">
@@ -29,12 +29,13 @@ export const BottomNav = () => {
               `flex flex-col items-center justify-center w-full h-full
                text-xs font-medium transition-colors
                ${isActive
-                 ? 'text-[var(--primary-accent)] bg-[var(--global-card)]/50'
-                 : 'text-[var(--global-text-muted)] hover:text-[var(--global-text)] hover:bg-[var(--global-card)]/30'}`
+                 ? 'text-[var(--color-primary-accent)] bg-[var(--color-global-card)]/50'
+                 : 'text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-global-card)]/30'}`
             }
+            aria-current={({ isActive }) => isActive ? 'page' : undefined}
           >
-            <item.icon className="w-5 h-5 mb-0.5" aria-hidden="true" />
-            <span className="truncate max-w-[60px]">{item.label}</span>
+            <item.icon className="w-6 h-6" aria-hidden="true" />
+            <span>{item.label}</span>
           </NavLink>
         ))}
       </div>

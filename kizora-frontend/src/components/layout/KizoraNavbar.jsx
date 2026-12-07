@@ -1,187 +1,172 @@
 import React from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import {
-  Menu, X, Home, Search as SearchIcon,
-  Calendar, Bookmark, User, Download,
-  Heart, Dices, Bell, ChevronDown as ChevronDownIcon
-} from 'lucide-react';
-import { DropSearch } from '../Navigation/DropSearch';
-import { SideMenu } from '../Navigation/SideMenu';
+import { NavLink, useLocation } from 'react-router-dom';
+import { Menu, Search, Sun, Moon, Bell, ChevronDown, User, LogOut } from 'lucide-react';
+import { SideMenu } from '../navigation/SideMenu';
+import { DropSearch } from '../navigation/DropSearch';
 import { useAuth } from '../../providers/AuthProvider';
 import { useTheme } from '../../providers/ThemeProvider';
-import { Avatar, defaultAvatar } from '../../lib/avatars';
 
 export const KizoraNavbar = () => {
-  const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [showSideMenu, setShowSideMenu] = React.useState(false);
-
-  const navigate = useNavigate();
-  const { user } = useAuth();
-  const { toggleTheme } = useTheme();
+  const [sideMenuOpen, setSideMenuOpen] = React.useState(false);
+  const [userMenuOpen, setUserMenuOpen] = React.useState(false);
+  const location = useLocation();
+  const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const navItems = [
-    { to: '/', icon: Home, label: 'Home' },
-    { to: '/search', icon: SearchIcon, label: 'Search' },
-    { to: '/schedule', icon: Calendar, label: 'Schedule' },
-    { to: '/watchlist', icon: Bookmark, label: 'Watchlist' },
-    { to: '/profile', icon: User, label: 'Profile' },
+    { to: '/', label: 'Home' },
+    { to: '/search', label: 'Search' },
+    { to: '/schedule', label: 'Schedule' },
+    { to: '/watchlist', label: 'Watchlist' },
   ];
-
-  const randomAnime = () => {
-    // Would fetch random anime from API in real implementation
-    const randomId = Math.floor(Math.random() * 100) + 1;
-    navigate(`/anime/${randomId}`);
-  };
 
   return (
     <>
-      {/* Side Menu Toggle (Mobile) */}
+      {/* Mobile menu button */}
       <button
-        onClick={() => setShowSideMenu(true)}
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-purple-900/80 border border-purple-700/50 hover:bg-purple-700/30"
+        className="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-purple-900/80 border border-purple-700/50 hover:bg-purple-700/30 transition-colors"
+        onClick={() => setSideMenuOpen(true)}
         aria-label="Open menu"
+        aria-expanded={sideMenuOpen}
       >
-        <Menu className="w-5 h-5" />
+        <Menu className="w-6 h-6 text-white" aria-hidden="true" />
       </button>
 
-      <SideMenu
-        isOpen={showSideMenu}
-        onClose={() => setShowSideMenu(false)}
-      />
+      {/* Side Menu */}
+      <SideMenu isOpen={sideMenuOpen} onClose={() => setSideMenuOpen(false)} />
 
-      {/* Desktop Navigation */}
+      {/* Desktop Navbar */}
       <nav className="hidden lg:flex lg:max-w-[1340px] 2xl:max-w-[1900px] mx-auto items-center justify-between px-6 py-3 bg-purple-900/95 backdrop-blur fixed w-full z-50">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2">
-          <img
-            src="/favicon.svg"
-            alt="KIZORA"
-            className="w-8 h-8"
-          />
-          <h1 className="text-xl font-bold text-white">KIZORA</h1>
-        </Link>
+        <NavLink to="/" className="flex items-center gap-2 font-bold text-xl text-white" aria-label="KIZORA Home">
+          <span className="bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">KIZORA</span>
+        </NavLink>
 
-        {/* Main Nav */}
-        <div className="flex items-center gap-1">
+        {/* Navigation Links */}
+        <div className="hidden md:flex items-center gap-1">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors
+                `px-4 py-2 rounded-lg text-sm font-medium transition-colors
                  ${isActive
-                   ? 'text-purple-400 bg-purple-800/30'
-                   : 'text-gray-300 hover:text-white hover:bg-purple-800/20'}`
+                    ? 'bg-purple-600/30 text-purple-300'
+                    : 'text-gray-300 hover:text-white hover:bg-purple-700/20'}`
               }
+              aria-current={({ isActive }) => isActive ? 'page' : undefined}
             >
-              <item.icon size={18} />
-              <span>{item.label}</span>
+              {item.label}
             </NavLink>
           ))}
         </div>
 
-        {/* Right Side Icons */}
-        <div className="flex items-center gap-4">
-          <button
-            onClick={randomAnime}
-            className="p-2 rounded-lg text-gray-300 hover:text-purple-400 transition-colors"
-            aria-label="Random anime"
-          >
-            <Dices className="w-5 h-5" />
-          </button>
+        {/* Search */}
+        <div className="flex-1 max-w-md mx-8 hidden md:block">
+          <DropSearch placeholder="Search anime..." autoFocus={false} />
+        </div>
 
-          <button
-            className="p-2 rounded-lg text-gray-300 hover:text-purple-400 transition-colors"
-            aria-label="Notifications"
-          >
-            <Bell className="w-5 h-5" />
-          </button>
-
-          <DropSearch className="hidden md:block" />
-
+        {/* Right Side Actions */}
+        <div className="flex items-center gap-2">
+          {/* Theme Toggle */}
           <button
             onClick={toggleTheme}
-            className="px-4 py-2 rounded-full bg-purple-600/30 text-purple-300 hover:bg-purple-600 transition-colors"
-            aria-label="Toggle theme"
+            className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-purple-700/30 transition-colors"
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
-            Theme
+            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </button>
 
-          <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-medium hover:brightness-110 transition-all active:scale-95">
-            <Download size={16} />
-            <span>Download</span>
+          {/* Notifications */}
+          <button className="p-2 rounded-lg text-gray-300 hover:text-white hover:bg-purple-700/30 transition-colors relative" aria-label="Notifications">
+            <Bell className="w-5 h-5" />
+            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" aria-hidden="true" />
           </button>
 
-          {user ? (
-            <Link
-              to="/profile"
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-purple-800/30 transition-colors"
+          {/* User Menu */}
+          <div className="relative">
+            <button
+              onClick={() => setUserMenuOpen(!userMenuOpen)}
+              className="flex items-center gap-2 p-1.5 rounded-lg text-gray-300 hover:text-white hover:bg-purple-700/30 transition-colors"
+              aria-expanded={userMenuOpen}
+              aria-haspopup="true"
+              aria-label="User menu"
             >
-              <Avatar src={user.avatar} size={32} />
-              <span className="hidden md:block text-sm font-medium">{user.email?.split('@')[0]}</span>
-              <ChevronDownIcon className="w-4 h-4" />
-            </Link>
-          ) : (
-            <Link
-              to="/profile"
-              className="px-4 py-2 rounded-full bg-purple-600/30 text-purple-300 hover:bg-purple-600 transition-colors"
-            >
-              Login
-            </Link>
-          )}
+              {user ? (
+                <>
+                  {user.avatar ? (
+                    <img src={user.avatar} alt="" className="w-8 h-8 rounded-full" />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-purple-600/30 flex items-center justify-center">
+                      <User className="w-4 h-4 text-purple-300" />
+                    </div>
+                  )}
+                  <span className="hidden sm:block font-medium">{user.name || 'User'}</span>
+                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                </>
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-purple-600/30 flex items-center justify-center">
+                  <User className="w-4 h-4 text-purple-300" />
+                </div>
+              )}
+            </button>
+
+            {userMenuOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setUserMenuOpen(false)}
+                  aria-hidden="true"
+                />
+                <div className="absolute right-0 mt-2 w-56 bg-purple-900/95 backdrop-blur rounded-lg border border-purple-700/50 shadow-xl py-2 z-50 animate-slide-down">
+                  {user ? (
+                    <>
+                      <div className="px-4 py-3 border-b border-purple-700/50">
+                        <p className="font-medium text-white truncate">{user.name}</p>
+                        <p className="text-xs text-gray-400 truncate">{user.email}</p>
+                      </div>
+                      <NavLink
+                        to="/profile"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2 text-gray-300 hover:text-white hover:bg-purple-700/20 transition-colors"
+                      >
+                        <User className="w-4 h-4" />
+                        Profile
+                      </NavLink>
+                      <NavLink
+                        to="/watchlist"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2 text-gray-300 hover:text-white hover:bg-purple-700/20 transition-colors"
+                      >
+                        <Bell className="w-4 h-4" />
+                        Watchlist
+                      </NavLink>
+                      <button
+                        onClick={logout}
+                        className="w-full flex items-center gap-3 px-4 py-2 text-red-300 hover:text-red-200 hover:bg-red-900/20 transition-colors"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        Logout
+                      </button>
+                    </>
+                  ) : (
+                    <div className="p-4 text-center">
+                      <p className="text-gray-300 mb-3">Sign in to access your watchlist</p>
+                      <button className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-medium py-2 rounded-lg hover:brightness-110 transition-all">
+                        Sign In
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </nav>
 
-      {/* Mobile Navigation */}
-      <div className="lg:hidden">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-purple-700/50 bg-purple-900/95">
-          <Link to="/" className="flex items-center gap-2">
-            <img src="/favicon.svg" alt="KIZORA" className="w-7 h-7" />
-            <span className="text-xl font-bold text-white">KIZORA</span>
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <DropSearch placeholder="Search..." className="hidden sm:block" />
-            <button
-              onClick={randomAnime}
-              className="p-2 rounded-lg text-gray-300 hover:text-purple-400"
-              aria-label="Random anime"
-            >
-              <Dices className="w-5 h-5" />
-            </button>
-            <button
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="p-2 text-white hover:text-purple-400"
-              aria-label="Toggle menu"
-            >
-              {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Menu Overlay */}
-        {mobileOpen && (
-          <div className="fixed inset-y-16 left-0 right-0 bg-purple-900/95 backdrop-blur z-40 overflow-y-auto">
-            <nav className="flex flex-col p-4 space-y-1">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors
-                     ${isActive
-                       ? 'bg-purple-600/30 text-purple-300'
-                       : 'text-gray-300 hover:text-white hover:bg-purple-700/20'}`
-                  }
-                >
-                  <item.icon size={20} />
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
-        )}
+      {/* Mobile Search Bar */}
+      <div className="lg:hidden fixed top-16 left-0 right-0 px-4 pb-4 bg-purple-900/95 backdrop-blur border-b border-purple-700/50 z-40">
+        <DropSearch placeholder="Search anime..." autoFocus={false} />
       </div>
     </>
   );
