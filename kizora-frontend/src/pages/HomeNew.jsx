@@ -19,7 +19,7 @@ import { useSettings } from '../hooks/useStorage';
 const HeroSection = ({ anime, loading, currentSlide, onSlideChange, onPrev, onNext }) => {
   if (loading) {
     return (
-      <div className="relative h-80 sm:h-96 mb-6 rounded-2xl overflow-hidden shadow-2xl bg-purple-800/30 border border-purple-700/50">
+      <div className="relative h-80 sm:h-96 mb-6 rounded-2xl overflow-hidden shadow-2xl bg-[var(--global-card)]/30 border border-[var(--global-border-color)]">
         <div className="flex items-center justify-center h-full">
           <Skeleton className="w-64 h-64 rounded-full" />
         </div>
@@ -29,8 +29,8 @@ const HeroSection = ({ anime, loading, currentSlide, onSlideChange, onPrev, onNe
 
   if (!anime || anime.length === 0) {
     return (
-      <div className="relative h-80 sm:h-96 mb-6 rounded-2xl overflow-hidden shadow-2xl bg-purple-800/30 border border-purple-700/50 flex items-center justify-center">
-        <p className="text-purple-300">No featured content available</p>
+      <div className="relative h-80 sm:h-96 mb-6 rounded-2xl overflow-hidden shadow-2xl bg-[var(--global-card)]/30 border border-[var(--global-border-color)] flex items-center justify-center">
+        <p className="text-[var(--global-text-muted)]">No featured content available</p>
       </div>
     );
   }
@@ -45,7 +45,7 @@ const HeroSection = ({ anime, loading, currentSlide, onSlideChange, onPrev, onNe
         className="w-full h-full object-cover transition-all duration-500"
         style={{ filter: 'brightness(0.6)' }}
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-purple-900 via-purple-900/70 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[var(--global-primary-bg)] via-[var(--global-primary-bg)]/70 to-transparent" />
 
       {/* Navigation buttons */}
       {anime.length > 1 && (
@@ -87,12 +87,12 @@ const HeroSection = ({ anime, loading, currentSlide, onSlideChange, onPrev, onNe
         <h2 className="text-2xl font-bold text-white mb-2 line-clamp-2">
           {current.title}
         </h2>
-        <p className="text-purple-200 text-sm mb-3 line-clamp-2">
+        <p className="text-[var(--global-text-muted)] text-sm mb-3 line-clamp-2">
           {current.synopsis || current.description || 'No description available'}
         </p>
         <Link
           to={`/anime/${current._id || current.malId || current.id}`}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-600 text-white font-medium hover:brightness-110 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-[var(--primary-accent)] to-[var(--primary-accent-dk)] text-white font-medium hover:brightness-110 transition-all"
         >
           Watch Now
         </Link>
@@ -104,9 +104,11 @@ const HeroSection = ({ anime, loading, currentSlide, onSlideChange, onPrev, onNe
 // Section header with "View All" link
 const SectionHeader = ({ title, viewAllTo, viewAllLabel }) => (
   <div className="flex justify-between items-center mb-4">
-    <h2 className="text-xl font-bold text-white">{title}</h2>
+    <h2 className="text-xl font-bold text-[var(--global-text)]">
+      {title}
+    </h2>
     {viewAllTo && viewAllLabel && (
-      <Link to={viewAllTo} className="text-purple-400 hover:underline text-sm font-medium">
+      <Link to={viewAllTo} className="text-[var(--primary-accent)] hover:underline text-sm font-medium">
         {viewAllLabel}
       </Link>
     )}
@@ -118,7 +120,7 @@ const AnimeRow = ({ items, loading, animeId }) => (
   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 2xl:grid-cols-6 gap-3">
     {loading ? (
       Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="aspect-[2/3] bg-purple-800/30 rounded-xl overflow-hidden" />
+        <div key={i} className="aspect-[2/3] bg-[var(--global-card)]/30 rounded-xl overflow-hidden" />
       ))
     ) : (
       items.map(item => (
@@ -209,7 +211,7 @@ export const HomeNew = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-purple-900 text-white">
+    <div className="min-h-screen bg-[var(--global-primary-bg)] text-[var(--global-text)]">
       <KizoraNavbar />
 
       <div className="pb-20 lg:pb-0 pt-16">
@@ -226,7 +228,7 @@ export const HomeNew = () => {
         {/* Mobile Menu Button */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden absolute top-4 right-4 z-40 p-3 rounded-full bg-purple-800/50 hover:bg-purple-700/30 border border-purple-700/50"
+          className="lg:hidden absolute top-4 right-4 z-40 p-3 rounded-full bg-[var(--global-tertiary-bg)]/70 hover:bg-[var(--primary-accent-dk)]/30 border border-[var(--global-border-color)]"
           aria-label="Toggle menu"
         >
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -236,10 +238,10 @@ export const HomeNew = () => {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="fixed inset-0 bg-purple-900/95 z-50 lg:hidden p-4 overflow-y-auto">
+          <div className="fixed inset-0 bg-[var(--global-primary-bg)]/95 z-50 lg:hidden p-4 overflow-y-auto">
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute top-4 right-4 p-2 text-white hover:text-purple-400"
+              className="absolute top-4 right-4 p-2 text-[var(--global-text)] hover:text-[var(--primary-accent)]"
               aria-label="Close menu"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -255,8 +257,8 @@ export const HomeNew = () => {
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors
                      ${isActive
-                       ? 'bg-purple-600/30 text-purple-300'
-                       : 'text-purple-300 hover:text-white hover:bg-purple-800/30'}`
+                       ? 'bg-[var(--primary-accent-dk)]/30 text-[var(--global-text)]'
+                       : 'text-[var(--global-text-muted)] hover:text-[var(--global-text)] hover:bg-[var(--global-card)]/30'}`
                   }
                 >
                   <item.icon size={20} />
@@ -271,7 +273,7 @@ export const HomeNew = () => {
         <div className="space-y-8 px-4 lg:px-0">
           {/* Genres Section */}
           <section>
-            <h2 className="text-2xl font-bold mb-4 text-white">Browse by Genre</h2>
+            <h2 className="text-2xl font-bold mb-4 text-[var(--global-text)]">Browse by Genre</h2>
             <div className="flex flex-wrap gap-2">
               {genres.length > 0 ? (
                 genres.slice(0, 10).map(genre => (

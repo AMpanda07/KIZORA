@@ -47,7 +47,7 @@ export const AnimeDetails = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-kz-bg text-kz-text">
+      <div className="min-h-screen bg-[var(--global-primary-bg)] text-[var(--global-text)]">
         <KizoraNavbar />
         <div className="pt-16 lg:pt-20 pb-20 lg:pb-0">
           <ErrorState 
@@ -61,7 +61,7 @@ export const AnimeDetails = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-kz-bg text-kz-text">
+      <div className="min-h-screen bg-[var(--global-primary-bg)] text-[var(--global-text)]">
         <KizoraNavbar />
         <div className="pt-16 lg:pt-20 pb-20 lg:pb-0">
           <div className="space-y-8">
@@ -83,7 +83,7 @@ export const AnimeDetails = () => {
 
   if (!anime) {
     return (
-      <div className="min-h-screen bg-kz-bg text-kz-text">
+      <div className="min-h-screen bg-[var(--global-primary-bg)] text-[var(--global-text)]">
         <KizoraNavbar />
         <div className="pt-16 lg:pt-20 pb-20 lg:pb-0">
           <div className="px-4 lg:px-0">
@@ -101,7 +101,7 @@ export const AnimeDetails = () => {
   const totalEpisodes = anime.totalEpisodes || anime.episodes || episodes?.length || 24;
 
   return (
-    <div className="min-h-screen bg-kz-bg text-kz-text">
+    <div className="min-h-screen bg-[var(--global-primary-bg)] text-[var(--global-text)]">
       <KizoraNavbar />
 
       <div className="pt-16 lg:pt-20 pb-20 lg:pb-0">
@@ -113,8 +113,9 @@ export const AnimeDetails = () => {
               alt={`${anime.title} banner`}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-kz-bg via-kz-bg/70 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[var(--global-primary-bg)] via-[var(--global-primary-bg)]/70 to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-transparent" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 lg:gap-8">
@@ -127,13 +128,13 @@ export const AnimeDetails = () => {
                     alt={anime.title}
                     className="w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--global-primary-bg)]/60 to-transparent" />
                 </div>
 
                 <div className="space-y-3">
                   <Button
                     onClick={handleWatchNow}
-                    className="w-full bg-gradient-to-r from-kz-primary to-blue-600 hover:brightness-110 font-bold py-2.5"
+                    className="w-full bg-gradient-to-r from-[var(--primary-accent)] to-[var(--primary-accent-dk)] hover:brightness-110 font-bold py-2.5"
                   >
                     <Play size={18} className="mr-2 fill-current" />
                     Watch Episodes
@@ -141,7 +142,7 @@ export const AnimeDetails = () => {
 
                   <Button
                     variant={inWatchlist ? "secondary" : "outline"}
-                    className={`w-full ${inWatchlist ? 'border-kz-primary text-kz-primary' : ''}`}
+                    className={`w-full ${inWatchlist ? 'border-[var(--primary-accent)] text-[var(--primary-accent)]' : ''}`}
                     onClick={() => toggleWatchlist(anime)}
                   >
                     <BookmarkPlus size={18} className="mr-2" />
@@ -151,28 +152,28 @@ export const AnimeDetails = () => {
 
                 {/* Info Cards */}
                 <div className="space-y-3">
-                  <div className="bg-kz-card/50 border border-kz-border rounded-lg p-3">
-                    <div className="text-xs text-kz-muted mb-2">Score</div>
-                    <div className="flex items-center font-bold text-kz-secondary text-lg">
+                  <div className="bg-[var(--global-card)]/50 border border-[var(--global-border-color)] rounded-lg p-3">
+                    <div className="text-xs text-[var(--global-text-muted)] mb-2">Score</div>
+                    <div className="flex items-center font-bold text-[var(--primary-accent)] text-lg">
                       <Star size={16} className="mr-1" />
                       {anime.score || '-'}
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-kz-card/50 border border-kz-border rounded-lg p-3 text-center">
-                      <div className="text-xs text-kz-muted mb-1">Episodes</div>
-                      <div className="font-bold text-kz-text">{totalEpisodes}</div>
+                    <div className="bg-[var(--global-card)]/50 border border-[var(--global-border-color)] rounded-lg p-3">
+                      <div className="text-xs text-[var(--global-text-muted)] mb-1">Episodes</div>
+                      <div className="font-bold text-[var(--global-text)]">{totalEpisodes}</div>
                     </div>
-                    <div className="bg-kz-card/50 border border-kz-border rounded-lg p-3 text-center">
-                      <div className="text-xs text-kz-muted mb-1">Status</div>
-                      <div className="font-bold text-kz-primary text-sm">{anime.status || 'Ongoing'}</div>
+                    <div className="bg-[var(--global-card)]/50 border border-[var(--global-border-color)] rounded-lg p-3 text-center">
+                      <div className="text-xs text-[var(--global-text-muted)] mb-1">Status</div>
+                      <div className="font-bold text-[var(--primary-accent)] text-sm">{anime.status || 'Ongoing'}</div>
                     </div>
                   </div>
 
-                  <div className="bg-kz-card/50 border border-kz-border rounded-lg p-3">
-                    <div className="text-xs text-kz-muted mb-2">Type</div>
-                    <div className="font-medium text-kz-text">{(anime.type || 'TV').toUpperCase()}</div>
+                  <div className="bg-[var(--global-card)]/50 border border-[var(--global-border-color)] rounded-lg p-3">
+                    <div className="text-xs text-[var(--global-text-muted)] mb-2">Type</div>
+                    <div className="font-medium text-[var(--global-text)]">{(anime.type || 'TV').toUpperCase()}</div>
                   </div>
                 </div>
               </div>
@@ -186,7 +187,7 @@ export const AnimeDetails = () => {
                 </h1>
                 
                 {anime.japaneseTitle && (
-                  <p className="text-sm text-kz-muted mb-4 italic">
+                  <p className="text-sm text-[var(--global-text-muted)] mb-4 italic">
                     {anime.japaneseTitle}
                   </p>
                 )}
@@ -199,9 +200,9 @@ export const AnimeDetails = () => {
                 </div>
 
                 {/* Synopsis */}
-                <div className="bg-kz-card/30 border border-kz-border/50 rounded-xl p-4 mb-6">
-                  <h3 className="font-bold text-kz-text mb-2">Synopsis</h3>
-                  <p className="text-sm text-kz-muted leading-relaxed">
+                <div className="bg-[var(--global-card)]/30 border border-[var(--global-border-color)]/50 rounded-xl p-4 mb-6">
+                  <h3 className="font-bold text-[var(--global-text)] mb-2">Synopsis</h3>
+                  <p className="text-sm text-[var(--global-text-muted)] leading-relaxed">
                     {anime.synopsis || anime.description || 'No synopsis available.'}
                   </p>
                 </div>
@@ -209,21 +210,21 @@ export const AnimeDetails = () => {
                 {/* Details */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm mb-6">
                   {anime.releaseYear && (
-                    <div className="bg-kz-card/30 border border-kz-border/50 rounded-lg p-3">
-                      <div className="text-xs text-kz-muted mb-1">Release Year</div>
-                      <div className="font-medium text-kz-text">{anime.releaseYear || anime.year || 'TBA'}</div>
+                    <div className="bg-[var(--global-card)]/30 border border-[var(--global-border-color)]/50 rounded-lg p-3">
+                      <div className="text-xs text-[var(--global-text-muted)] mb-1">Release Year</div>
+                      <div className="font-medium text-[var(--global-text)]">{anime.releaseYear || anime.year || 'TBA'}</div>
                     </div>
                   )}
                   {anime.duration && (
-                    <div className="bg-kz-card/30 border border-kz-border/50 rounded-lg p-3">
-                      <div className="text-xs text-kz-muted mb-1">Duration</div>
-                      <div className="font-medium text-kz-text">{anime.duration}</div>
+                    <div className="bg-[var(--global-card)]/30 border border-[var(--global-border-color)]/50 rounded-lg p-3">
+                      <div className="text-xs text-[var(--global-text-muted)] mb-1">Duration</div>
+                      <div className="font-medium text-[var(--global-text)]">{anime.duration}</div>
                     </div>
                   )}
                   {anime.rating && (
-                    <div className="bg-kz-card/30 border border-kz-border/50 rounded-lg p-3">
-                      <div className="text-xs text-kz-muted mb-1">Rating</div>
-                      <div className="font-medium text-kz-text">{anime.rating}</div>
+                    <div className="bg-[var(--global-card)]/30 border border-[var(--global-border-color)]/50 rounded-lg p-3">
+                      <div className="text-xs text-[var(--global-text-muted)] mb-1">Rating</div>
+                      <div className="font-medium text-[var(--global-text)]">{anime.rating}</div>
                     </div>
                   )}
                 </div>
@@ -231,10 +232,10 @@ export const AnimeDetails = () => {
 
               {/* Season Selector */}
               {anime.seasons && anime.seasons.length > 1 && (
-                <div className="bg-kz-card/30 border border-kz-border/50 rounded-xl p-4 mb-6">
-                  <h3 className="font-bold text-kz-text mb-3">Related Seasons</h3>
+                <div className="bg-[var(--global-card)]/30 border border-[var(--global-border-color)]/50 rounded-xl p-4 mb-6">
+                  <h3 className="font-bold text-[var(--global-text)] mb-3">Related Seasons</h3>
                   <select
-                    className="w-full bg-kz-bg border border-kz-border rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-kz-primary"
+                    className="w-full bg-[var(--global-primary-bg)] border border-[var(--global-border-color)] rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-[var(--primary-accent)]"
                     defaultValue={anime.seasons.find(s => s.isCurrent)?._id || anime.id}
                     onChange={(e) => {
                       if (e.target.value && e.target.value !== String(anime.id)) {
@@ -243,7 +244,7 @@ export const AnimeDetails = () => {
                     }}
                   >
                     {anime.seasons.map((season) => (
-                      <option key={season._id} value={season._id} className="bg-kz-bg">
+                      <option key={season._id} value={season._id} className="bg-[var(--global-primary-bg)]">
                         {season.title} {season.relation && `(${season.relation.replace('_', ' ')})`}
                       </option>
                     ))}
@@ -255,7 +256,7 @@ export const AnimeDetails = () => {
               {/* Episodes Section */}
               <div>
                 <h2 className="text-2xl font-bold mb-4 flex items-center gap-3">
-                  <Film className="text-kz-primary" size={24} />
+                  <Film className="text-[var(--primary-accent)]" size={24} />
                   Episodes ({totalEpisodes})
                 </h2>
                 <EpisodeList 

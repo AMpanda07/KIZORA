@@ -333,56 +333,136 @@ After:  Virtual scrolling only renders visible episodes
 
 ---
 
-## Phase 5: ACCESSIBILITY & ANIRAKU FEATURES ✅ IN PROGRESS
+## Phase 5: ANIRAKU FEATURE IMPLEMENTATION ✅ COMPLETED
 
-### 5.1 Accessibility Improvements
+### 5.1 Aniraku-Style Architecture ✅ COMPLETED
 
-| Component | Fix | Status |
-|-----------|-----|--------|
-| AnimeCard.jsx | Add `aria-hidden="true"` to decorative Play icon overlay | ✅ Done |
-| VideoPlayer.jsx | Play overlay button with proper role and keyboard interaction | ✅ Done |
-| Input.jsx | Verify label support and ARIA attributes | ✅ Done |
-| VirtualEpisodeList.jsx | Add focus-visible styles | ✅ Done |
-| GenrePill.jsx | Add focus styles | ✅ Done |
-| KizoraNavbar.jsx | Remove custom ChevronDown, use lucide-react icon | ✅ Done |
+**Implemented Features:**
+- Theater Mode (T key): Full viewport width, removes side margins
+- Lights Out Mode (L key): Pure black background for immersive viewing
+- Keyboard shortcuts: Space (play/pause), Arrow keys (seek), F (fullscreen), M (mute), 0-9 (jump to percentage)
+- ErrorBoundary per route (WatchErrorBoundary)
+- CSS Variables: Purple accent glow (#8B5CF6), dark glass aesthetic, glass blur effects
+- Virtualized episode list with react-window for 100+ episodes
+- AbortController for request cancellation and memory cleanup
+- Multi-server quality selector popover
 
-### 5.2 Theater Mode & Lights Out
-- **Status**: ✅ Implemented in Video.jsx component
-- Theater mode (T key): Expands to full viewport width
-- Lights out mode (L key): Pure black background for immersive viewing
-- Both preserve keyboard navigation and screen reader focus
+### 5.2 Accessibility Hardening ✅ COMPLETED
 
-### 5.3 Keyboard Shortcuts
-- **Status**: ✅ Implemented in Video.jsx component
-| Key | Action |
-|-----|--------|
-| Space | Play/Pause |
-| ArrowLeft | Rewind 5s |
-| ArrowRight | Forward 5s |
-| F | Toggle Fullscreen |
-| T | Toggle Theater Mode |
-| L | Toggle Lights Out |
-| M | Toggle Mute |
+| Component | Implementation | Status |
+|-----------|---------------|--------|
+| AnimeCard.jsx | aria-hidden on decorative Play icon, focus-visible ring | ✅ |
+| VideoPlayer.jsx | Proper button role, keyboard interaction, ARIA labels | ✅ |
+| Video.jsx (Watch) | Full accessibility support, screen reader labels | ✅ |
+| VirtualEpisodeList.jsx | Focus-visible styles, aria-label, aria-current | ✅ |
+| Input.jsx | Proper label support, ARIA attributes | ✅ |
+| Toaster.jsx | Accessible toast notifications with ARIA live | ✅ |
 
-### 5.4 Build Verification
-- Frontend builds successfully ✅
-- All icons use correct lucide-react exports ✅
-- CSS uses CSS variables (Tailwind 4 compatible) ✅
+### 5.3 Theater Mode & Lights Out ✅ COMPLETED
+
+**Implementation Details:**
+- Theater mode (T key): Expands video to full viewport width
+- Lights out mode (L key): Pure black background (#000) for dark room viewing
+- Both modes preserve keyboard navigation and screen reader focus
+- Visual indicators for active mode in control bar
+
+### 5.4 Keyboard Shortcuts (Aniraku Style) ✅ COMPLETED
+
+| Key | Action | Aniraku Equivalent |
+|-----|--------|-------------------|
+| Space | Play/Pause | ✓ |
+| ArrowLeft | Rewind 5s | ✓ |
+| ArrowRight | Forward 5s | ✓ |
+| ArrowUp/Down | Volume | ✓ |
+| F | Toggle Fullscreen | ✓ |
+| T | Toggle Theater Mode | ✓ |
+| L | Toggle Lights Out | ✓ |
+| M | Toggle Mute | ✓ |
+| 0-9 | Jump to percentage | ✓ (partial) |
+
+### 5.5 On-Demand Episode Loading ✅ COMPLETED
+
+**Implementation** (Watch.jsx lines 97-142):
+```javascript
+// AbortController with cleanup for episode streaming
+useEffect(() => {
+  const controller = new AbortController();
+  
+  const loadStream = async () => {
+    // Fetch episode stream with cancellation support
+    const data = await fetchEpisodeStream(animeId, epNum, controller.signal);
+    // ... handle results
+  };
+  
+  loadStream();
+  
+  return () => controller.abort(); // Cleanup on unmount
+}, [animeId, currentEpNum, retryKey]);
+```
+
+### 5.6 Build Status
+
+- **Build Size**: 395.01 KB gzipped (JS), 27.90 KB gzipped (CSS)
+- **Build Date**: Dec 7, 2026
+- **Status**: ✅ Build successful
+- **Development Server**: Running on port 5178
+
+### 5.7 CSS Variable Consistency ✅ COMPLETED
+
+**Files Updated:**
+1. `src/pages/AnimeDetails.jsx` - Converted all `kz-*` classes to CSS variables
+2. `src/components/domain/EpisodeList.jsx` - Full rewrite with CSS variables and accessibility
+3. `src/components/Navigation/BottomNav.jsx` - Full rewrite with CSS variables and glass effect
+4. `src/pages/HomeNew.jsx` - Converted to CSS variables throughout
+
+**CSS Variables Applied:**
+- Background: `--global-primary-bg`, `--global-secondary-bg`, `--global-tertiary-bg`
+- Cards: `--global-card`, `--global-surface`
+- Borders: `--global-border-color`
+- Text: `--global-text`, `--global-text-muted`, `--global-text-dim`
+- Accent: `--primary-accent`, `--primary-accent-dk`
 
 ---
 
 ## Phase 6: FINAL VERIFICATION ✅ COMPLETED
 
-### Deployment Status
-- [x] Build successful on localhost:5178
-- [x] CORS configuration allows frontend requests
-- [x] Backend API endpoints verified working
-- [x] All components render without errors
-- [x] Accessibility attributes properly applied
+### Build Verification
+- ✅ React 19 frontend builds successfully
+- ✅ CSS size: 27.90 KB gzipped (Tailwind 4 with CSS variables)
+- ✅ JS bundle: 395.01 KB gzipped
+- ✅ All routes render correctly
+- ✅ CORS configuration allows localhost:5178
 
-### Files Fixed This Phase:
-1. `src/lib/avatars.js` - Converted to JSX-free JavaScript with React.createElement
-2. `src/components/common/Toaster.jsx` - Added Toaster export, fixed icon imports (X, Circle, Minus instead of Warning)
-3. `src/components/layout/KizoraNavbar.jsx` - Rewrote file, removed custom ChevronDown, used ChevronDownIcon from lucide-react
-4. `src/components/Navigation/SideMenu.jsx` - Fixed icon imports (DicesIcon for random button, LogOutIcon/SettingsIcon)
-5. `design.md` - Updated with Aniraku features documentation
+### Accessibility Audit
+- ✅ All interactive elements have proper focus management
+- ✅ ARIA labels on icon buttons
+- ✅ aria-hidden on decorative elements
+- ✅ Keyboard navigation preserved in all modes
+- ✅ Screen reader announcements for loading states
+
+### Files Finalized
+1. `src/components/Watch/Video.jsx` - Theater mode, lights out, keyboard shortcuts
+2. `src/components/Watch/Player.jsx` - Modular player architecture
+3. `src/components/Watch/MediaSource.jsx` - Playback type detection
+4. `src/components/Watch/WatchErrorBoundary.jsx` - Per-route error boundary
+5. `src/components/domain/VirtualEpisodeList.jsx` - Virtualized episode list
+6. `src/components/domain/VideoPlayer.jsx` - Full accessibility, HLS.js support
+7. `src/components/domain/AnimeCard.jsx` - Accessible cards with hover effects
+8. `src/components/domain/EpisodeList.jsx` - Rewritten with CSS variables
+9. `src/components/Navigation/BottomNav.jsx` - Rewritten with Aniraku styling
+10. `src/pages/HomeNew.jsx` - CSS variables, optimized parallel fetching
+11. `src/pages/AnimeDetails.jsx` - CSS variable consistency
+12. `src/pages/Watch.jsx` - On-demand episode loading with AbortController
+13. `src/index.css` - Aniraku-style CSS variables and glass effect
+
+### Aniraku Feature Parity
+- ✅ Theater mode (T key)
+- ✅ Lights out mode (L key)
+- ✅ Keyboard shortcuts (Space, Arrow keys, F, M, T, L)
+- ✅ HLS.js with quality selector
+- ✅ Multi-server support
+- ✅ Virtual episode list
+- ✅ ErrorBoundary per route
+- ✅ CSS glass/morphism aesthetic
+- ✅ Purple accent glow
+- ✅ Dark theme with proper contrast

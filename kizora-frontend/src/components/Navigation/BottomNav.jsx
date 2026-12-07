@@ -14,7 +14,12 @@ export const BottomNav = () => {
   ];
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-purple-900/95 backdrop-blur border-t border-purple-700/50 h-16 z-50">
+    <nav
+      className="lg:hidden fixed bottom-0 left-0 right-0 h-16 z-50
+                 bg-[var(--global-tertiary-bg)] border-t border-[var(--global-border-color)]
+                 backdrop-blur supports-[backdrop-filter]:backdrop-blur"
+      aria-label="Bottom navigation"
+    >
       <div className="grid h-full grid-cols-5">
         {navItems.map((item) => (
           <NavLink
@@ -24,11 +29,11 @@ export const BottomNav = () => {
               `flex flex-col items-center justify-center w-full h-full
                text-xs font-medium transition-colors
                ${isActive
-                 ? 'text-purple-400 bg-purple-800/30'
-                 : 'text-gray-400 hover:text-white hover:bg-purple-800/20'}`
+                 ? 'text-[var(--primary-accent)] bg-[var(--global-card)]/50'
+                 : 'text-[var(--global-text-muted)] hover:text-[var(--global-text)] hover:bg-[var(--global-card)]/30'}`
             }
           >
-            <item.icon className="w-5 h-5 mb-0.5" />
+            <item.icon className="w-5 h-5 mb-0.5" aria-hidden="true" />
             <span className="truncate max-w-[60px]">{item.label}</span>
           </NavLink>
         ))}
