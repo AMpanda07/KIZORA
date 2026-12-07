@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   KIZORA — Aniraku-Style Design System (Purple Accent Theme)
+   KIZORA — Modern Clean Design System (Purple Accent Theme)
    ───────────────────────────────────────────────────────────────────────────── */
 
 @theme {
   /* ── Core Palette ── */
   --color-global-primary-bg:       #0a0a0f;
   --color-global-secondary-bg:     #11111a;
-  --color-global-tertiary-bg:      #181824;
-  --color-global-div:              #1e1e2e;
-  --color-global-div-tr:           #1e1e2ecc;
-  --color-global-border-color:     #2a2a3e;
-  --color-global-text:             #e4e4e7;
-  --color-global-text-muted:       #7b7b8a;
-  --color-global-text-dim:         #5a5a6a;
-  --color-global-surface:          #181824;
-  --color-global-card:             #181824;
+  --color-global-tertiary-bg:      #16161f;
+  --color-global-div:              #1e1e28;
+  --color-global-div-tr:           #1e1e28cc;
+  --color-global-border-color:     #2a2a35;
+  --color-global-text:             #f0f0f5;
+  --color-global-text-muted:       #a0a0b0;
+  --color-global-text-dim:         #707080;
+  --color-global-surface:          #16161f;
+  --color-global-card:             #1a1a24;
   --color-global-primary:          var(--primary-accent);
   --color-primary-accent:          #b5a8ff;
   --color-primary-accent-dk:       #8b5cf6;
@@ -33,9 +33,12 @@
   /* ── Spacing & Sizing ── */
   --spacing-global:                1rem;
   --spacing-global-lg:             1.5rem;
-  --radius-global:                 12px;
+  --spacing-global-xs:             0.5rem;
+  --spacing-global-sm:             0.75rem;
+  --radius-global:                 10px;
   --radius-global-sm:              8px;
-  --radius-global-lg:              16px;
+  --radius-global-lg:              14px;
+  --radius-full:                   9999px;
   --ep-list-max:                   60vh;
 
   /* ── Z-Index Scale ── */
@@ -47,15 +50,19 @@
   --z-index-tooltip:               300;
 
   /* ── Shadows ── */
-  --shadow-sm:                     0 1px 2px #0000004d;
-  --shadow-md:                     0 4px 12px #0006;
-  --shadow-lg:                     0 8px 32px #00000080;
-  --shadow-glow:                   0 0 40px -8px var(--color-primary-accent-glow);
+  --shadow-xs:                     0 1px 2px #00000020;
+  --shadow-sm:                     0 2px 8px #00000030;
+  --shadow-md:                     0 4px 16px #00000040;
+  --shadow-lg:                     0 8px 32px #00000060;
+  --shadow-xl:                     0 12px 48px #00000050;
+  --shadow-glow:                   0 0 32px -8px var(--color-primary-accent-glow);
+  --shadow-inner:                  inset 0 1px 2px #00000020;
 
   /* ── Transitions ── */
-  --transition-fast:               .12s ease-out;
-  --transition-base:               .2s ease-out;
-  --transition-slow:               .3s ease-out;
+  --transition-micro:              .08s ease-out;
+  --transition-fast:               .15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base:               .25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow:               .35s cubic-bezier(0.4, 0, 0.2, 1);
 
   /* ── Typography ── */
   --font-sans:                     "Inter", "system-ui", "sans-serif";
@@ -84,9 +91,10 @@ body {
   min-height: 100vh;
   color: var(--color-global-text);
   font-family: var(--font-sans);
-  letter-spacing: -.01em;
+  letter-spacing: -0.01em;
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.6;
+  font-weight: 400;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -180,13 +188,10 @@ textarea:focus-visible,
 .bg-tertiary     { background-color: var(--color-global-tertiary-bg); }
 .bg-div          { background-color: var(--color-global-div); }
 .bg-div-tr       { background-color: var(--color-global-div-tr); }
-.bg-card         { background-color: var(--color-global-tertiary-bg); }
+.bg-card         { background-color: var(--color-global-card); }
 .bg-accent       { background-color: var(--color-primary-accent); }
 .bg-accent-dk    { background-color: var(--color-primary-accent-dk); }
 .bg-accent-tr    { background-color: var(--color-primary-accent-tr); }
-.bg-success-tr   { background-color: var(--color-success-tr); }
-.bg-warning-tr   { background-color: var(--color-warning-tr); }
-.bg-danger-tr    { background-color: var(--color-danger-tr); }
 
 .text-primary    { color: var(--color-global-text); }
 .text-muted      { color: var(--color-global-text-muted); }
@@ -196,26 +201,42 @@ textarea:focus-visible,
 .text-warning    { color: var(--color-warning); }
 .text-danger     { color: var(--color-danger); }
 
-.border-default    { border-color: var(--color-global-border-color); }
-.border-accent     { border-color: var(--color-primary-accent); }
-.border-accent-tr  { border-color: var(--color-primary-accent-tr); }
+.border-default  { border-color: var(--color-global-border-color); }
+.border-accent   { border-color: var(--color-primary-accent); }
+.border-accent-tr { border-color: var(--color-primary-accent-tr); }
 
 /* ── Border radius ── */
-.rounded-sm { border-radius: var(--radius-global-sm); }
-.rounded    { border-radius: var(--radius-global); }
-.rounded-lg { border-radius: var(--radius-global-lg); }
-.rounded-full { border-radius: 9999px; }
+.rounded-sm  { border-radius: 8px; }
+.rounded     { border-radius: 10px; }
+.rounded-lg   { border-radius: 14px; }
+.rounded-full { border-radius: 50px; }
+.rounded-pill { border-radius: 9999px; }
 
 /* ── Shadows ── */
-.shadow-sm { box-shadow: var(--shadow-sm); }
-.shadow-md { box-shadow: var(--shadow-md); }
-.shadow-lg { box-shadow: var(--shadow-lg); }
-.shadow-glow { box-shadow: var(--shadow-glow); }
+.shadow-xs   { box-shadow: 0 1px 2px rgba(0,0,0,0.10); }
+.shadow-sm   { box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.shadow-md   { box-shadow: 0 4px 16px rgba(0,0,0,0.20); }
+.shadow-lg   { box-shadow: 0 8px 32px rgba(0,0,0,0.25); }
+.shadow-xl   { box-shadow: 0 12px 48px rgba(0,0,0,0.20); }
+.shadow-glow   { box-shadow: 0 0 32px -8px var(--color-primary-accent-glow); }
+.shadow-inner  { box-shadow: inset 0 1px 2px rgba(0,0,0,0.10); }
+.shadow-solid   { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.20), 0 2px 4px -1px rgba(0,0,0,0.10); }
+.shadow-outline { box-shadow: 0 0 0 1px rgba(0,0,0,0.30); }
 
 /* ── Transitions ── */
-.transition-fast { transition: all var(--transition-fast); }
-.transition-base { transition: all var(--transition-base); }
-.transition-slow { transition: all var(--transition-slow); }
+.transition-none   { transition: none; }
+.transition-all    { transition: all var(--transition-base); }
+.transition-micro  { transition: all var(--transition-micro); }
+.transition-fast   { transition: all var(--transition-fast); }
+.transition-base   { transition: all var(--transition-base); }
+.transition-slow   { transition: all var(--transition-slow); }
+
+/* ── Easing Functions ── */
+.ease-in     { transition-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+.ease-out    { transition-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+.ease-in-out { transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+.ease-bounce { transition-timing-function: cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+.ease-back    { transition-timing-function: cubic-bezier(0.68, -0.55, 0.34, 1.55); }
 
 /* ── Animations ── */
 @keyframes spin {
@@ -230,34 +251,56 @@ textarea:focus-visible,
   0% { opacity: 0; }
   to { opacity: 1; }
 }
+@keyframes fadeInUp {
+  0% { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInDown {
+  0% { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @keyframes slideUp {
-  0% { opacity: 0; transform: translateY(8px); }
+  0% { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes slideDown {
-  0% { opacity: 0; transform: translateY(-8px); }
+  0% { opacity: 0; transform: translateY(-16px); }
   to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scaleIn {
+  0% { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 .animate-spin       { animation: 1s linear infinite spin; }
 .animate-pulse      { animation: 1.5s ease-in-out infinite pulse; }
 .animate-fade-in    { animation: fadeIn var(--transition-base) forwards; }
+.animate-fade-inUp  { animation: fadeInUp var(--transition-base) forwards; }
+.animate-fade-inDn  { animation: fadeInDown var(--transition-base) forwards; }
 .animate-slide-up   { animation: slideUp var(--transition-base) forwards; }
 .animate-slide-down { animation: slideDown var(--transition-base) forwards; }
+.animate-scale-in   { animation: scaleIn var(--transition-base) forwards; }
 
 /* ── Glassmorphism ── */
 .glass {
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
-  border: 1px solid var(--color-global-border-color);
-  background: #181824d9;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(26, 26, 36, 0.75);
 }
 
 .glass-strong {
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--color-primary-accent-tr);
-  background: #0f0a1eeb;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(181, 168, 255, 0.15);
+  background: rgba(26, 26, 36, 0.85);
+}
+
+.glass-accent {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(181, 168, 255, 0.25);
+  background: rgba(26, 26, 36, 0.9);
 }
 
 /* ── Form Elements ── */
@@ -269,22 +312,17 @@ textarea {
   color: var(--color-global-text);
   background: var(--color-global-secondary-bg);
   border: 1px solid var(--color-global-border-color);
-  border-radius: var(--radius-global);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-  padding: .625rem .875rem;
+  border-radius: 8px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+  padding: 0.625rem 0.875rem;
 }
 
-input::placeholder,
-textarea::placeholder {
-  color: var(--color-global-text-dim);
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--color-primary-accent);
-  box-shadow: 0 0 0 1px var(--color-primary-accent);
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: none;
+  border-color: var(--color-primary-accent);
+  box-shadow: 0 0 0 1px var(--color-global-primary-bg), 0 0 0 3px var(--color-primary-accent-tr);
 }
 
 input:disabled,
