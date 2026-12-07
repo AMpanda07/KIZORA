@@ -10,11 +10,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function copyStaticFiles() {
   return {
     name: 'copy-static-files',
-    closeBundle() {
+    writeBundle() {
       const srcCss = path.join(__dirname, 'src', 'kizora.css');
       const destCss = path.join(__dirname, 'dist', 'kizora.css');
       if (fs.existsSync(srcCss) && !fs.existsSync(destCss)) {
         fs.copyFileSync(srcCss, destCss);
+        console.log('Copied kizora.css to dist/');
       }
     }
   };

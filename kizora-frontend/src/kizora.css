@@ -23,6 +23,18 @@
   --color-danger: #ef4444;
   --color-danger-tr: #ef444433;
   --transition-base: .25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Purple palette (Tailwind purple) - Aniraku-style dark glass theme */
+  --color-purple-50: #faf5ff;
+  --color-purple-100: #f3e8ff;
+  --color-purple-200: #e9d5ff;
+  --color-purple-300: #d8b4fe;
+  --color-purple-400: #c084fc;
+  --color-purple-500: #a855f7;
+  --color-purple-600: #9337d3;
+  --color-purple-700: #7e22ce;
+  --color-purple-800: #6b21a8;
+  --color-purple-900: #5b21a6;
 }
 
 html {
@@ -251,3 +263,25 @@ body {
 #loading-overlay.hidden {
   display: none;
 }
+
+/* Tailwind-style purple palette utilities for CSS-only rendering */
+.bg-purple-50 { background-color: var(--color-purple-50); }
+.bg-purple-100 { background-color: var(--color-purple-100); }
+.bg-purple-200 { background-color: var(--color-purple-200); }
+.bg-purple-300 { background-color: var(--color-purple-300); }
+.bg-purple-400 { background-color: var(--color-purple-400); }
+.bg-purple-500 { background-color: var(--color-purple-500); }
+.bg-purple-600 { background-color: var(--color-purple-600); }
+.bg-purple-700 { background-color: var(--color-purple-700); }
+.bg-purple-800 { background-color: var(--color-purple-800); }
+.bg-purple-900 { background-color: var(--color-purple-900); }
+
+.text-purple-50 { color: var(--color-purple-50); }
+.text-purple-600 { color: var(--color-purple-600); }
+.text-purple-700 { color: var(--color-purple-700); }
+.text-purple-800 { color: var(--color-purple-800); }
+.text-purple-900 { color: var(--color-purple-900); }
+.text-purple-300 { color: var(--color-purple-300); }
+.text-purple-400 { color: var(--color-purple-400); }
+.text-purple-200 { color: var(--color-purple-200); }
+.text-purple-500 { color: var(--color-purple-500); }

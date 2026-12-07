@@ -13,6 +13,23 @@ export default {
     { pattern: /^from-purple-\d+$/ },
     { pattern: /^to-indigo-\d+$/ },
     { pattern: /^fill-current$/ },
+    // Purple palette utilities (Aniraku-style dark glass theme)
+    { pattern: /^bg-purple-\d+$/ },
+    { pattern: /^text-purple-\d+$/ },
+    { pattern: /^border-purple-\d+$/ },
+    { pattern: /^divide-purple-\d+$/ },
+    { pattern: /^ring-purple-\d+$/ },
+    // Other color utilities used dynamically
+    { pattern: /^text-yellow-\d+$/ },
+    { pattern: /^bg-yellow-\d+$/ },
+    { pattern: /^border-yellow-\d+$/ },
+    { pattern: /^bg-green-\d+$/ },
+    { pattern: /^text-green-\d+$/ },
+    { pattern: /^bg-red-\d+$/ },
+    { pattern: /^text-red-\d+$/ },
+    { pattern: /^bg-gray-\d+$/ },
+    { pattern: /^text-gray-\d+$/ },
+    { pattern: /^border-gray-\d+$/ },
     // Utility classes used dynamically
     'animate-spin',
     'animate-pulse',
