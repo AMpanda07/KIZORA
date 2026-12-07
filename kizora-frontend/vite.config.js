@@ -11,7 +11,7 @@ function copyStaticFiles() {
   return {
     name: 'copy-static-files',
     writeBundle() {
-      const srcCss = path.join(__dirname, 'src', 'kizora.css');
+      const srcCss = path.join(__dirname, 'public', 'kizora.css');
       const destCss = path.join(__dirname, 'dist', 'kizora.css');
       if (fs.existsSync(srcCss) && fs.existsSync(path.join(__dirname, 'dist'))) {
         fs.copyFileSync(srcCss, destCss);
