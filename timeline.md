@@ -2,7 +2,11 @@
 
 ## Executive Summary
 
-KIZORA is a Hianime-style anime streaming platform with a fully functional frontend and backend. Current build status: **Complete**. All pages render correctly and API integration verified. React frontend running on port 5176.
+KIZORA is a Hianime-style anime streaming platform with a fully functional frontend and backend. Current build status: **Complete**. All pages render correctly and API integration verified. React frontend running on port **5178**.
+
+**Current Servers Running:**
+- Frontend: http://localhost:5178/
+- Backend API: http://localhost:5000/
 
 ## Phase 1: AUDIT & FOUNDATION COMPLETE ✅
 
