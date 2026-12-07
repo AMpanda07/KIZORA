@@ -35,6 +35,7 @@
   --color-purple-700: #7e22ce;
   --color-purple-800: #6b21a8;
   --color-purple-900: #5b21a6;
+  --color-purple-950: #3730a3;
 }
 
 html {
@@ -275,6 +276,7 @@ body {
 .bg-purple-700 { background-color: var(--color-purple-700); }
 .bg-purple-800 { background-color: var(--color-purple-800); }
 .bg-purple-900 { background-color: var(--color-purple-900); }
+.bg-purple-950 { background-color: var(--color-purple-950); }
 
 .text-purple-50 { color: var(--color-purple-50); }
 .text-purple-600 { color: var(--color-purple-600); }
