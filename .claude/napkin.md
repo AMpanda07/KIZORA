@@ -13,6 +13,12 @@
 2. **[2026-12-06] Lint warning: `missing dependency` in `useEffect` for prop-callbacks**
    Do instead: use `// eslint-disable-next-line react-hooks/exhaustive-deps` if the prop callback (like `onError`) is stable/optional, or prefer stable callback refs.
 
+8. **[2026-12-08] CSS styling requires both Tailwind build AND static kizora.css**
+   Do instead: put `kizora.css` in `public/` directory (not `src/`) so it's served as static file in both dev and build; link it in `index.html` for HTML-only rendering fallback.
+
+9. **[2026-12-08] Purple color utilities must be in Tailwind safelist for CSS purge**
+   Do instead: add `{ pattern: /^bg-purple-\d+$/ }` and `{ pattern: /^text-purple-\d+$/ }` to safelist, and define CSS variables in `kizora.css` for CSS-only rendering.
+
 ## Aniraku-Style Features (v1.3) - ARCHIVED
 - Theater Mode (T): Implemented in `Video.jsx` with `theaterMode` state
 - Lights Out (L): Implemented in `Video.jsx` with `lightsOut` state
@@ -25,6 +31,9 @@
 
 2. **[2026-12-06] PowerShell pipe syntax differs from Unix**
    Do instead: use `Find-Object` instead of `|` when piping fails, or escape pipes properly.
+
+3. **[2026-12-08] Shell `&&` operator fails in PowerShell**
+   Do instead: run commands separately without `&&`; use semicolons or separate commands.
 
 ## Domain Behavior Guardrails
 1. **[2026-12-06] Skills are bundled in Desktop app, not published to npm**
