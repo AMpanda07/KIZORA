@@ -25,7 +25,10 @@ app.use(helmet({
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:5176',
+  'http://localhost:5178',
   'http://127.0.0.1:5173',
+  'http://127.0.0.1:5176',
+  'http://127.0.0.1:5178',
   'https://kizora-zeta.vercel.app'
 ];
 if (process.env.FRONTEND_URL) {
