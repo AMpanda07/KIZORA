@@ -18,6 +18,9 @@
   --global-text:             #e4e4e7;
   --global-text-muted:       #7b7b8a;
   --global-text-dim:         #5a5a6a;
+  --global-surface:          #181824;
+  --global-card:             #181824;
+  --global-primary:          var(--primary-accent);
 
   /* ── Accent (Purple) ── */
   --primary-accent:          #b5a8ff;
@@ -159,6 +162,27 @@ textarea:focus-visible,
 /* ─────────────────────────────────────────────────────────────────────────────
    Utility Classes (drop-in replacements for Tailwind kz-*)
    ───────────────────────────────────────────────────────────────────────────── */
+/* ─────────────────────────────────────────────────────────────────────────────
+    Utility Classes (drop-in replacements for Tailwind kz-*)
+    ───────────────────────────────────────────────────────────────────────────── */
+.bg-kz-bg          { background-color: var(--global-primary-bg); }
+.bg-kz-bg-tr       { background-color: var(--global-div-tr); }
+.bg-kz-surface     { background-color: var(--global-surface); }
+.bg-kz-card        { background-color: var(--global-card); }
+.bg-kz-primary     { background-color: var(--primary-accent); }
+.bg-kz-secondary   { background-color: var(--global-secondary-bg); }
+.bg-kz-accent-tr   { background-color: var(--primary-accent-tr); }
+
+.text-kz-text      { color: var(--global-text); }
+.text-kz-muted     { color: var(--global-text-muted); }
+.text-kz-dim       { color: var(--global-text-dim); }
+.text-kz-primary   { color: var(--primary-accent); }
+.text-kz-secondary { color: var(--global-secondary-bg); }
+
+.border-kz-border    { border-color: var(--global-border-color); }
+.border-kz-primary   { border-color: var(--primary-accent); }
+.border-kz-accent-tr { border-color: var(--primary-accent-tr); }
+
 .bg-primary      { background-color: var(--global-primary-bg); }
 .bg-secondary    { background-color: var(--global-secondary-bg); }
 .bg-tertiary     { background-color: var(--global-tertiary-bg); }
