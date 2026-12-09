@@ -62,6 +62,15 @@
   ```
 - **Result**: All API endpoints now working via Vercel proxy (tested: popular, trending, spotlight, search, health)
 
+#### AniList Rate-Limit Retry Fix (2026-12-10 Evening)
+- **Problem**: Spotlight (429) and Schedule (500) endpoints failing intermittently - AniList rate limits requests with no retry logic
+- **Solution**: Created shared `kizora-backend/src/utils/anilistClient.js`:
+  - `anilistPost()` helper with automatic 429 retry (2 retries, respects `Retry-After` header, clamped to 10s max)
+  - Refactored all 3 AniList call sites to use it: `provider.routes.js`, `schedule.controller.js`, `utils/metadata.js`
+- **Frontend**: Fixed `useAnime` hook wrapping backend error payloads as `[data]` anime cards - now throws proper errors
+- **Result**: spotlight (6 items), schedule (7 days), popular, trending, search, info, genres - all HTTP 200
+- **Deploy note**: `kizora` Vercel project is a monorepo (Root Directory = `kizora-frontend`), must deploy from repo root; separate `kizora-frontend` project also exists on Vercel
+
 ---
 
 ## 2026-12-06 - Backend API Fix, Directory Cleanup & Maintenance
