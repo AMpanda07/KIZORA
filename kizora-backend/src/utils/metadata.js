@@ -1,8 +1,8 @@
 const axios = require('axios');
+const { anilistPost, USER_AGENT } = require('./anilistClient');
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const TIMEOUT = 6000;
-const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -52,19 +52,7 @@ const fetchAniListInfo = async (anilistId) => {
       }
     }
   `;
-  const response = await axios.post('https://graphql.anilist.co', {
-    query,
-    variables: { id: parseInt(anilistId) }
-  }, { 
-    timeout: TIMEOUT,
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'User-Agent': USER_AGENT,
-      'Origin': 'https://anilist.co',
-      'Referer': 'https://anilist.co/'
-    }
-  });
+  const response = await anilistPost(query, { id: parseInt(anilistId) }, { timeout: TIMEOUT });
   
   const media = response.data?.data?.Media;
   if (!media) throw new Error('AniList returned no data for ID: ' + anilistId);

@@ -3,10 +3,9 @@ const axios = require('axios');
 const { cacheMiddleware } = require('../middleware/cache');
 const { getAnimeInfoWithFallback } = require('../utils/metadata');
 const { getLiveStreamSources, invalidateStreamCache, getAvailableServers } = require('../controllers/stream.controller');
+const { anilistPost, USER_AGENT } = require('../utils/anilistClient');
 
 const router = express.Router();
-
-const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
 // Normalize AniList media to KIZORA anime format
 const normalizeAnime = (item) => {
@@ -51,16 +50,7 @@ const fetchAniListCatalog = async (sort = 'POPULARITY_DESC', perPage = 12, searc
   `;
   const vars = { perPage, sort: [sort], search: search || null };
 
-  const res = await axios.post('https://graphql.anilist.co', { query, variables: vars }, {
-    timeout: 15000,
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'User-Agent': USER_AGENT,
-      'Origin': 'https://anilist.co',
-      'Referer': 'https://anilist.co/'
-    }
-  });
+  const res = await anilistPost(query, vars);
 
   return (res.data?.data?.Page?.media || []).map(normalizeAnime);
 };

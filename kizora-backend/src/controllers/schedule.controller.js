@@ -1,7 +1,4 @@
-const axios = require('axios');
-
-const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
-const TIMEOUT = 8000;
+const { anilistPost } = require('../utils/anilistClient');
 
 // Simple in-memory cache for schedule data (15 minutes TTL)
 const scheduleCache = new Map();
@@ -79,24 +76,12 @@ const fetchAniListAiringSchedule = async (startSec, endSec) => {
   let hasNext = true;
 
   while (hasNext && page <= 3) { // fetch max 3 pages (150 items)
-    const response = await axios.post('https://graphql.anilist.co', {
-      query,
-      variables: {
-        airingAt_greater: startSec,
-        airingAt_lesser: endSec,
-        page,
-        perPage: 50
-      }
-    }, {
-      timeout: TIMEOUT,
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        'User-Agent': USER_AGENT,
-        'Origin': 'https://anilist.co',
-        'Referer': 'https://anilist.co/'
-      }
-    });
+    const response = await anilistPost(query, {
+      airingAt_greater: startSec,
+      airingAt_lesser: endSec,
+      page,
+      perPage: 50
+    }, { timeout: 8000 });
 
     const pageData = response.data?.data?.Page;
     const items = pageData?.airingSchedules || [];

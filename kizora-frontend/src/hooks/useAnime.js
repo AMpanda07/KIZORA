@@ -32,9 +32,13 @@ export function useAnime(endpoint, options = {}) {
         }
 
         const data = await response.json();
-        
+
         if (!isCancelled) {
-          setAnime(Array.isArray(data) ? data : [data]);
+          // Guard: backend may return a 200 with an error payload object
+          if (data && typeof data === 'object' && !Array.isArray(data) && data.error) {
+            throw new Error(data.message || data.error || 'API error');
+          }
+          setAnime(Array.isArray(data) ? data : (data ? [data] : []));
         }
       } catch (err) {
         if (!isCancelled) {
