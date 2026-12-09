@@ -43,6 +43,11 @@
 - Added proper HTTP error checking with status codes
 - Better user feedback on stream loading failures
 
+#### Deployment Update (2026-12-10 Evening)
+- **Frontend deployed to Vercel**: https://kizora-zeta.vercel.app (HTTP 200)
+- **Backend API verified**: https://kizora-9eku.onrender.com/api/provider/health (HTTP 200)
+- Both deployments successful and live
+
 ---
 
 ## 2026-12-06 - Backend API Fix, Directory Cleanup & Maintenance
