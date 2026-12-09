@@ -48,6 +48,11 @@
 - **Backend API verified**: https://kizora-9eku.onrender.com/api/provider/health (HTTP 200)
 - Both deployments successful and live
 
+#### CSS Fix (2026-12-10 Evening)
+- **Problem**: Tailwind CSS not loading in production - `src/index.css` (imports Tailwind) was not imported in `main.jsx`
+- **Solution**: Added `import './index.css'` to `src/main.jsx`
+- **Result**: CSS bundle now generated (61KB) and loaded correctly on production
+
 ---
 
 ## 2026-12-06 - Backend API Fix, Directory Cleanup & Maintenance
