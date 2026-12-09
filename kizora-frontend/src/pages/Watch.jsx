@@ -1,9 +1,10 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, Pause, Volume2, VolumeX, Maximize, Settings, ArrowLeft, SkipForward, RotateCcw, List, Moon } from 'lucide-react';
+import { Play, Pause, Volume2, VolumeX, Maximize, Settings, ArrowLeft, SkipForward, RotateCcw, List, Moon, RefreshCw } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { useSettings } from '../providers/SettingsProvider';
 import { PageSpinner } from '../components/common/Spinner';
+import { ErrorState } from '../components/common/ErrorState';
 
 export function Watch() {
   const { animeId, episodeId } = useParams();
@@ -15,6 +16,8 @@ export function Watch() {
   const [currentEpisode, setCurrentEpisode] = React.useState(null);
   const [videoUrl, setVideoUrl] = React.useState('');
   const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState(null);
+  const [retryKey, setRetryKey] = React.useState(0);
   const [isPlaying, setIsPlaying] = React.useState(true);
   const [isMuted, setIsMuted] = React.useState(false);
   const [showEpisodesDrawer, setShowEpisodesDrawer] = React.useState(false);
@@ -39,11 +42,13 @@ export function Watch() {
   React.useEffect(() => {
     const fetchWatchData = async () => {
       setLoading(true);
+      setError(null);
       try {
         const apiUrl = '/api/provider';
 
         // Fetch anime details
         const animeRes = await fetch(`${apiUrl}/info/${animeId}`);
+        if (!animeRes.ok) throw new Error(`Failed to fetch anime: ${animeRes.status}`);
         const animeData = await animeRes.json();
         setAnime(animeData);
 
@@ -59,11 +64,12 @@ export function Watch() {
         // Fetch stream sources - need animeId and episode number
         const epNum = currentEpisode?.number || currentEpisode?.id || episodeId || 1;
         const streamRes = await fetch(`${apiUrl}/stream/${animeId}/${epNum}`);
+        if (!streamRes.ok) throw new Error(`Failed to fetch stream: ${streamRes.status}`);
         const streamData = await streamRes.json();
         setVideoUrl(streamData.url || streamData.sources?.[0]?.url || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
       } catch (err) {
         console.error('Failed to fetch watch data:', err);
-        setVideoUrl('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
+        setError(err);
       } finally {
         setLoading(false);
       }
@@ -72,10 +78,25 @@ export function Watch() {
     if (animeId && episodeId) {
       fetchWatchData();
     }
-  }, [animeId, episodeId]);
+  }, [animeId, episodeId, retryKey]);
 
   if (loading) {
     return <PageSpinner message="Loading video player..." />;
+  }
+
+  if (error) {
+    return (
+      <div className="relative min-h-[calc(100vh-5rem)] flex items-center justify-center p-4">
+        <ErrorState
+          title="Unable to Load Episode"
+          message={error.message || 'An error occurred while loading the video player.'}
+          onRetry={() => setRetryKey(k => k + 1)}
+          showReset
+          onReset={() => navigate(`/anime/${animeId}`)}
+          variant="default"
+        />
+      </div>
+    );
   }
 
   const handleSelectEpisode = (ep) => {
