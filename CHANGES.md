@@ -1,4 +1,12 @@
-# KIZORA Changes Log
+# KIZORA Daily Development Changelog
+
+## [2026-12-10] - Setup: CHANGES.md Documentation
+
+### Initial Setup
+- Created `CHANGES.md` for daily development tracking
+- Documented all previous fixes since 2026-12-06
+
+---
 
 ## 2026-12-06 - Backend API Fix, Directory Cleanup & Maintenance
 
