@@ -2,11 +2,14 @@
 
 ## 2026-12-10 - Development Day 1: useAnime Hook & HomeNew Enhancement
 
-### Commits Made (3 commits)
+### Commits Made (6 commits)
 
 1. **Commit a84beae** - `docs: add CHANGES.md update with useAnime hook documentation`
 2. **Commit 7eb24eb** - `feat: add useAnime hook for anime data fetching`
 3. **Commit 32103d6** - `refactor: update HomeNew.jsx with useAnime hook and KIZORA branding`
+4. **Commit 8771f28** - `docs: add commit details to CHANGES.md for historical tracking`
+5. **Commit 955df6f** - `feat: add loading state to Watchlist with PageSpinner component`
+6. **Commit 8234417** - `feat: add ErrorState component and improve Watch.jsx error handling`
 
 ### Work Summary
 
@@ -22,6 +25,23 @@
 - Improved KIZORA branding with gradient logo banner
 - Better code organization with useMemo for data transformation
 - Removed redundant local state and fetch logic
+
+#### Enhanced `Watchlist.jsx` with Loading State
+- Added `PageSpinner` import for loading indicator
+- Implemented async loading with proper state management
+- Better UX with loading feedback before showing content
+
+#### New `ErrorState.jsx` Component (NEW FILE)
+- Created accessible error display component with proper ARIA attributes
+- Supports variants (default, warning, info) with appropriate styling
+- Includes retry and reset actions with proper labels
+- Proper heading structure (h1 for main title) for accessibility
+
+#### Improved `Watch.jsx` Error Handling
+- Added `ErrorState` integration for graceful error display
+- Replaced hard reload with state-based retry mechanism (retryKey pattern)
+- Added proper HTTP error checking with status codes
+- Better user feedback on stream loading failures
 
 ---
 
