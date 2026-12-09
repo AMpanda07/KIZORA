@@ -53,6 +53,15 @@
 - **Solution**: Added `import './index.css'` to `src/main.jsx`
 - **Result**: CSS bundle now generated (61KB) and loaded correctly on production
 
+#### API Proxy Fix (2026-12-10 Evening)
+- **Problem**: Frontend couldn't fetch API data - Vercel wasn't proxying `/api/*` requests to Render backend
+- **Error**: "Unexpected token '<'" - HTML error page returned instead of JSON
+- **Solution**: Added API rewrite rule to `vercel.json`:
+  ```json
+  { "source": "/api/(.*)", "destination": "https://kizora-9eku.onrender.com/api/$1" }
+  ```
+- **Result**: All API endpoints now working via Vercel proxy (tested: popular, trending, spotlight, search, health)
+
 ---
 
 ## 2026-12-06 - Backend API Fix, Directory Cleanup & Maintenance
