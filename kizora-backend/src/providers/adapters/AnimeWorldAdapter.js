@@ -43,7 +43,9 @@ class AnimeWorldAdapter extends BaseAdapter {
     }
 
     // Known AniList ID -> slug mappings
+    // Format: 'anilist-id': 'animeworld-slug'
     const knownMappings = {
+      // Top tier popular anime
       '16498': 'attack-on-titan',
       '21': 'one-piece',
       '38000': 'demon-slayer',
@@ -57,6 +59,55 @@ class AnimeWorldAdapter extends BaseAdapter {
       '33354': 'my-hero-academia',
       '47881': 'mushoku-tensei',
       '51778': 'attack-on-titan-final-season',
+      
+      // Shonen classics
+      '11061': 'hunter-x-hunter-2011',
+      '28977': 'one-punch-man',
+      '30276': 'one-punch-man-season-2',
+      '41467': 'jojo-bizarre-adventure',
+      '16498': 'attack-on-titan',
+      
+      // Popular ongoing
+      '31964': 'black-clover',
+      '32281': 'boruto-naruto-next-generations',
+      '33095': 'my-hero-academia-season-2',
+      '36474': 'my-hero-academia-season-3',
+      '40028': 'my-hero-academia-season-4',
+      '50623': 'my-hero-academia-season-5',
+      '46348': 'my-hero-academia-season-6',
+      
+      // Recent hits
+      '51277': 'bleach-thousand-year-blood-war',
+      '40948': 'cyberpunk-edgerunners',
+      '45641': 'chainsaw-man',
+      '48583': 'spy-x-family',
+      '48583': 'spy-x-family',
+      
+      // Classics
+      '5114': 'fullmetal-alchemist-brotherhood',
+      '9253': 'steins-gate',
+      '38000': 'demon-slayer',
+      '40748': 'chainsaw-man',
+      '47881': 'mushoku-tensei',
+      
+      // Isekai
+      '47881': 'mushoku-tensei',
+      '51778': 'attack-on-titan-final-season',
+      '45641': 'chainsaw-man',
+      
+      // Sports
+      '27969': 'haikyuu',
+      '28977': 'one-punch-man',
+      
+      // Romance/Drama
+      '11751': 'your-lie-in-april',
+      '17577': 'clannad-after-story',
+      '9969': 'toradora',
+      
+      // Seinen
+      '33354': 'my-hero-academia',
+      '28891': 'tokyo-ghoul',
+      '16498': 'attack-on-titan',
     };
 
     if (!slug || slug === 'anime') {
