@@ -1,9 +1,10 @@
 import React from 'react';
+import { Spinner } from './Spinner';
 
 export function Skeleton({ className = '', style, ...props }) {
   return (
     <div
-      className={`animate-pulse bg-[var(--color-global-border-color)]/50 rounded-lg ${className}`}
+      className={`shimmer rounded-lg ${className}`}
       style={style}
       {...props}
       aria-hidden="true"
@@ -13,7 +14,7 @@ export function Skeleton({ className = '', style, ...props }) {
 
 export function AnimeCardSkeleton() {
   return (
-    <div className="group relative flex flex-col bg-[var(--color-global-card)]/30 rounded-xl overflow-hidden border border-[var(--color-global-border-color)]/50">
+    <div className="relative flex flex-col bg-white/[.04] rounded-xl overflow-hidden border border-white/[.06] backdrop-blur-sm">
       <Skeleton className="aspect-[2/3] w-full" />
       <div className="p-3 space-y-2">
         <Skeleton className="h-4 w-3/4 rounded" />

@@ -271,6 +271,10 @@ textarea:focus-visible,
   0% { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }
 }
+@keyframes slideInRight {
+  0% { opacity: .4; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
 
 .animate-spin       { animation: 1s linear infinite spin; }
 .animate-pulse      { animation: 1.5s ease-in-out infinite pulse; }
@@ -280,6 +284,14 @@ textarea:focus-visible,
 .animate-slide-up   { animation: slideUp var(--transition-base) forwards; }
 .animate-slide-down { animation: slideDown var(--transition-base) forwards; }
 .animate-scale-in   { animation: scaleIn var(--transition-base) forwards; }
+.animate-slide-in-right { animation: slideInRight var(--transition-slow) forwards; }
+.animate-ping-slow {
+  animation: pingSlow 2.4s cubic-bezier(0, 0, .2, 1) infinite;
+}
+@keyframes pingSlow {
+  0%   { transform: scale(1); opacity: .7; }
+  80%, 100% { transform: scale(1.55); opacity: 0; }
+}
 
 /* ── Glassmorphism ── */
 .glass {
@@ -434,4 +446,303 @@ img {
 @keyframes routeFallbackPulse {
   0%, to { opacity: .3; transform: scale(.85); }
   50% { opacity: 1; transform: scale(1); }
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+   KIZORA IMMERSIVE UI SYSTEM v2
+   Patterns adapted from Aceternity UI (spotlight), Motion-Primitives (reveals),
+   SmoothUI / Skiper UI (glass pills), Arc / Spline (ambient scenes)
+   ═════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Fluid Typography (responsive at every breakpoint) ── */
+.text-display-xl {
+  font-size: clamp(2.4rem, 6.5vw, 4.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+.text-display-lg {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+.text-display-md {
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.text-display-sm {
+  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+.text-lead {
+  font-size: clamp(0.95rem, 1.4vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--color-global-text-muted);
+}
+
+/* ── Immersive Ambient Scene (fixed, behind everything) ── */
+.ambient-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 120% 70% at 50% -10%, rgba(139, 92, 246, 0.14), transparent 60%),
+    var(--color-global-primary-bg);
+}
+
+.ambient-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .5;
+  will-change: transform;
+}
+
+.ambient-blob-a {
+  width: 44vw; height: 44vw; min-width: 340px; min-height: 340px;
+  top: -12%; left: -8%;
+  background: radial-gradient(circle at 35% 35%, rgba(124, 58, 237, .55), transparent 70%);
+  animation: drift-a 26s ease-in-out infinite;
+}
+.ambient-blob-b {
+  width: 38vw; height: 38vw; min-width: 300px; min-height: 300px;
+  top: 22%; right: -12%;
+  background: radial-gradient(circle at 60% 40%, rgba(168, 85, 247, .38), rgba(59, 130, 246, .18) 55%, transparent 75%);
+  animation: drift-b 32s ease-in-out infinite;
+}
+.ambient-blob-c {
+  width: 30vw; height: 30vw; min-width: 260px; min-height: 260px;
+  bottom: -14%; left: 28%;
+  background: radial-gradient(circle at 50% 50%, rgba(236, 72, 153, .22), transparent 70%);
+  animation: drift-c 38s ease-in-out infinite;
+}
+
+@keyframes drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(7vw, 5vh) scale(1.12); }
+  66%      { transform: translate(-3vw, 9vh) scale(.94); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  40%      { transform: translate(-6vw, 10vh) scale(1.08); }
+  75%      { transform: translate(2vw, -6vh) scale(.96); }
+}
+@keyframes drift-c {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(-8vw, -8vh) scale(1.15); }
+}
+
+.ambient-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(181, 168, 255, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(181, 168, 255, .045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, black 25%, transparent 78%);
+  mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, black 25%, transparent 78%);
+}
+
+.ambient-noise {
+  position: absolute;
+  inset: 0;
+  opacity: .32;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 640px) {
+  .ambient-blob { filter: blur(60px); opacity: .38; }
+}
+
+/* ── Spotlight Card (Aceternity-style mouse-tracked glow) ── */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(
+    520px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(181, 168, 255, .14),
+    rgba(139, 92, 246, .05) 45%,
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity .45s ease;
+  pointer-events: none;
+}
+.spotlight-card:hover::before { opacity: 1; }
+
+/* Gradient ring that draws on hover (border-beam style) */
+.beam-card {
+  position: relative;
+}
+.beam-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(181,168,255,.7), rgba(236,184,255,.25) 40%, transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity .4s ease;
+  pointer-events: none;
+}
+.beam-card:hover::after { opacity: 1; }
+
+/* ── Shimmer Skeleton ── */
+.shimmer {
+  background: linear-gradient(100deg,
+    var(--color-global-tertiary-bg) 20%,
+    var(--color-global-border-color) 40%,
+    var(--color-global-tertiary-bg) 60%);
+  background-size: 220% 100%;
+  animation: shimmer-sweep 1.6s linear infinite;
+}
+@keyframes shimmer-sweep {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+/* ── Shimmering Gradient Text (KIZORA wordmark) ── */
+.text-shimmer {
+  background: linear-gradient(110deg,
+    var(--color-global-text) 25%,
+    var(--color-primary-accent) 42%,
+    #ecb8ff 50%,
+    var(--color-primary-accent) 58%,
+    var(--color-global-text) 75%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shimmer 7s linear infinite;
+}
+@keyframes text-shimmer {
+  to { background-position: -220% center; }
+}
+
+/* ── Floating / breathing elements ── */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+.animate-float      { animation: float-y 7s ease-in-out infinite; }
+.animate-float-slow { animation: float-y 10s ease-in-out infinite; }
+.animate-float-fast { animation: float-y 5s ease-in-out infinite; }
+
+/* ── Live pulse dot (real-time indicator) ── */
+.live-dot {
+  position: relative;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-success);
+  opacity: 0;
+  animation: live-ripple 2s ease-out infinite;
+}
+@keyframes live-ripple {
+  0%   { transform: scale(.6); opacity: .9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* ── Horizontal Rail (snap scroll, hidden scrollbar) ── */
+.rail {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: .25rem;
+}
+.rail::-webkit-scrollbar { display: none; }
+.rail > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+/* ── Marquee Ticker ── */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee-track:hover { animation-play-state: paused; }
+
+/* ── Refined Glass Tiers ── */
+.glass-nav {
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  background: linear-gradient(180deg, rgba(14, 14, 22, .82), rgba(14, 14, 22, .68));
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+
+.glass-panel {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  background: linear-gradient(160deg, rgba(30, 30, 44, .62), rgba(17, 17, 26, .55));
+  border: 1px solid rgba(255, 255, 255, .07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .05),
+    0 8px 32px rgba(0, 0, 0, .35);
+}
+
+.glass-pill {
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  background: rgba(20, 20, 30, .72);
+  border: 1px solid rgba(255, 255, 255, .09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .07),
+    0 12px 40px rgba(0, 0, 0, .45);
+}
+
+/* ── Card lift micro-interaction (linked cards lift 2px) ── */
+.lift {
+  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
+}
+.lift:hover { transform: translateY(-2px); }
+.lift:active { transform: translateY(0) scale(.99); }
+
+/* ── Reduced motion: honor user preference ── */
+@media (prefers-reduced-motion: reduce) {
+  .ambient-blob,
+  .animate-float,
+  .animate-float-slow,
+  .animate-float-fast,
+  .text-shimmer,
+  .shimmer,
+  .marquee-track,
+  .live-dot::after {
+    animation: none !important;
+  }
+  html { scroll-behavior: auto; }
+  .lift:hover { transform: none; }
 }
