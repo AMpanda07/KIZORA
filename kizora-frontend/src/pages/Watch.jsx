@@ -56,17 +56,21 @@ export function Watch() {
         const animeData = await animeRes.json();
         setAnime(animeData);
 
-        const eps = animeData?.episodes || [
-          { id: '1', number: 1, title: 'Episode 1' },
-          { id: '2', number: 2, title: 'Episode 2' },
-        ];
+        // API returns totalEpisodes (not an episodes array) - generate the list
+        const total = parseInt(animeData?.totalEpisodes, 10) || 12;
+        const eps = Array.from({ length: total }, (_, i) => ({
+          id: String(i + 1),
+          number: i + 1,
+          title: `Episode ${i + 1}`,
+        }));
         setEpisodes(eps);
 
-        const activeEp = eps.find(ep => (ep.id || ep._id || ep.number)?.toString() === episodeId) || eps[0];
+        const activeEp =
+          eps.find(ep => (ep.id || ep.number)?.toString() === episodeId?.toString()) || eps[0];
         setCurrentEpisode(activeEp);
 
         // Fetch stream sources - need animeId and episode number
-        const epNum = currentEpisode?.number || currentEpisode?.id || episodeId || 1;
+        const epNum = activeEp?.number || episodeId || 1;
         const streamRes = await fetch(`${apiUrl}/stream/${animeId}/${epNum}`);
         if (!streamRes.ok) throw new Error(`Failed to fetch stream: ${streamRes.status}`);
         const streamData = await streamRes.json();
