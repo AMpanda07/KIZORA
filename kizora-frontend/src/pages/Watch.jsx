@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, Pause, Volume2, VolumeX, Maximize, Settings, ArrowLeft, SkipForward, RotateCcw, List, Moon, RefreshCw } from 'lucide-react';
+import { Play, Moon, List, ArrowLeft, Tv } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { useSettings } from '../providers/SettingsProvider';
 import { PageSpinner } from '../components/common/Spinner';
@@ -18,8 +18,6 @@ export function Watch() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
   const [retryKey, setRetryKey] = React.useState(0);
-  const [isPlaying, setIsPlaying] = React.useState(true);
-  const [isMuted, setIsMuted] = React.useState(false);
   const [showEpisodesDrawer, setShowEpisodesDrawer] = React.useState(false);
 
   // Extract video URL and iframe info from stream data
@@ -119,19 +117,19 @@ export function Watch() {
 
   return (
     <div className={`relative min-h-[calc(100vh-5rem)] ${settings.lightsOut ? 'bg-black text-white' : ''}`}>
-      {/* Background Glow for Theater Mode */}
-      {settings.theaterMode && (
-        <div className="absolute inset-0 bg-gradient-to-r from-purple-900/40 via-purple-800/20 to-transparent pointer-events-none" />
+      {/* Ambient glow behind the player */}
+      {!settings.lightsOut && (
+        <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-[80%] h-72 bg-violet-600/15 blur-[120px] rounded-full pointer-events-none" aria-hidden="true" />
       )}
-      
+
       {/* Top Navbar / Back */}
-      <div className="relative flex items-center justify-between mb-4 px-2">
+      <div className="relative flex items-center justify-between mb-4 px-2 gap-2">
         <button
           onClick={() => navigate(`/anime/${animeId}`)}
-          className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors bg-purple-900/20 px-3 py-2 rounded-xl hover:bg-purple-700/30"
+          className="flex items-center gap-2 text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] transition-colors glass-pill px-3 py-2 rounded-full"
         >
-          <ArrowLeft className="w-5 h-5" />
-          <span className="hidden sm:inline">{anime?.title || 'Back to Anime'}</span>
+          <ArrowLeft className="w-4 h-4" />
+          <span className="hidden sm:inline max-w-[220px] truncate">{anime?.title || 'Back to Anime'}</span>
           <span className="sm:hidden">Back</span>
         </button>
 
@@ -139,48 +137,48 @@ export function Watch() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => updateSetting('theaterMode', !settings.theaterMode)}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
               settings.theaterMode
-                ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)] shadow-glow'
-                : 'bg-purple-900/30 text-gray-300 border-purple-700/50 hover:bg-purple-700/30 hover:text-white'
+                ? 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] border-[var(--color-primary-accent-tr)] shadow-glow'
+                : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-transparent'
             }`}
             title="Toggle Theater Mode (Press 'T')"
           >
-            <span className="hidden sm:inline">Theater Mode {settings.theaterMode ? 'ON' : 'OFF'}</span>
-            <span className="sm:hidden font-bold">{settings.theaterMode ? 'T' : 'T'}</span>
+            <Tv className="w-4 h-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Theater</span>
           </button>
 
           <button
             onClick={() => updateSetting('lightsOut', !settings.lightsOut)}
-            className={`p-2 rounded-lg border transition-all ${
+            className={`p-2 rounded-full border transition-all ${
               settings.lightsOut
-                ? 'bg-purple-600 text-white border-purple-500'
-                : 'bg-purple-900/30 text-gray-300 border-purple-700/50 hover:bg-purple-700/30 hover:text-white'
+                ? 'bg-violet-600/40 text-white border-violet-500/50 shadow-glow'
+                : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-transparent'
             }`}
             title="Toggle Lights Out (Press 'L')"
           >
-            <Moon className="w-5 h-5" />
+            <Moon className="w-4 h-4" />
           </button>
-          
+
           <button
             onClick={() => updateSetting('autoplay', !settings.autoplay)}
-            className={`p-2 rounded-lg border transition-all ${
+            className={`p-2 rounded-full border transition-all ${
               settings.autoplay
-                ? 'bg-green-600/30 text-green-400 border-green-500/50'
-                : 'bg-purple-900/30 text-gray-300 border-purple-700/50 hover:bg-purple-700/30 hover:text-white'
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-transparent'
             }`}
             title="Toggle Autoplay"
           >
-            <Play className="w-5 h-5" />
+            <Play className="w-4 h-4" />
           </button>
         </div>
       </div>
 
       {/* Main Player & Episodes Grid */}
-      <div className={`grid grid-cols-1 ${settings.theaterMode ? 'lg:grid-cols-1' : 'lg:grid-cols-4'} gap-6`}>
+      <div className={`relative grid grid-cols-1 ${settings.theaterMode ? 'lg:grid-cols-1' : 'lg:grid-cols-4'} gap-6`}>
         {/* Video Player Section - renders iframe or video element */}
         <div className={settings.theaterMode ? 'lg:col-span-1' : 'lg:col-span-3 space-y-4'}>
-          <div className="relative aspect-video bg-black rounded-2xl overflow-hidden border border-purple-700/50 shadow-2xl">
+          <div className="relative aspect-video bg-black rounded-2xl overflow-hidden border border-white/10 shadow-2xl ring-1 ring-white/5">
             {videoUrl ? (
               isIframe ? (
                 // Render iframe embed for streaming services
@@ -208,26 +206,30 @@ export function Watch() {
                 />
               )
             ) : (
-              <div className="absolute inset-0 flex items-center justify-center text-gray-400">
+              <div className="absolute inset-0 flex items-center justify-center text-[var(--color-global-text-dim)]">
                 <p className="text-lg">No video stream available</p>
               </div>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 glass p-4 rounded-xl border border-[var(--color-global-border-color)]">
-            <div>
-              <h1 className="text-xl font-bold text-white">
-                {anime?.title} - Episode {currentEpisode?.number || episodeId}
+          <div className="flex flex-wrap items-center justify-between gap-4 glass-panel p-4 rounded-2xl">
+            <div className="min-w-0">
+              <h1 className="text-display-md text-[var(--color-global-text)] truncate">
+                {anime?.title}
               </h1>
-              {currentEpisode?.title && (
-                <p className="text-sm text-gray-400">{currentEpisode?.title}</p>
-              )}
+              <p className="text-sm text-[var(--color-global-text-dim)] flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[var(--color-primary-accent)]">
+                  <span className="live-dot" aria-hidden="true" />
+                  Episode {currentEpisode?.number || episodeId}
+                </span>
+                {currentEpisode?.title && <span className="truncate">· {currentEpisode.title}</span>}
+              </p>
             </div>
 
             {/* Server Switcher - show when multiple servers available */}
             {streamData?.servers?.length > 1 && (
               <div className="flex items-center gap-2">
-                <span className="text-sm text-gray-400 hidden sm:inline">Server:</span>
+                <span className="text-sm text-[var(--color-global-text-dim)] hidden sm:inline">Server:</span>
                 <div className="flex gap-1.5 flex-wrap">
                   {streamData.servers.map((server, idx) => (
                     <button
@@ -235,10 +237,10 @@ export function Watch() {
                       onClick={() => {
                         setStreamData(prev => ({ ...prev, url: server.url }));
                       }}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
                         videoUrl === server.url
-                          ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)]'
-                          : 'bg-purple-900/30 text-gray-300 border-purple-700/50 hover:bg-purple-700/30 hover:text-white'
+                          ? 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] border-[var(--color-primary-accent-tr)]'
+                          : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-transparent'
                       }`}
                       title={`Switch to ${server.name}`}
                     >
@@ -251,9 +253,9 @@ export function Watch() {
 
             <button
               onClick={() => setShowEpisodesDrawer(!showEpisodesDrawer)}
-              className="lg:hidden flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-medium hover:scale-105 transition-transform"
+              className="lg:hidden flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] text-sm font-semibold shadow-glow hover:brightness-110 active:scale-95 transition-all"
             >
-              <List className="w-5 h-5" />
+              <List className="w-4 h-4" />
               Episodes
             </button>
           </div>
@@ -262,11 +264,11 @@ export function Watch() {
         {/* Sidebar Episodes List */}
         {!settings.theaterMode && (
           <div className="hidden lg:block space-y-4">
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <List className="w-5 h-5 text-purple-400" />
+            <h3 className="text-lg font-bold text-[var(--color-global-text)] flex items-center gap-2">
+              <List className="w-5 h-5 text-[var(--color-primary-accent)]" aria-hidden="true" />
               Episodes ({episodes.length})
             </h3>
-            <div className="glass rounded-2xl border border-[var(--color-global-border-color)] p-4 max-h-[600px] overflow-y-auto">
+            <div className="glass-panel rounded-2xl p-4 max-h-[600px] overflow-y-auto">
               <EpisodeSelector
                 episodes={episodes}
                 currentEpisodeId={currentEpisode?.id || episodeId}
@@ -279,13 +281,14 @@ export function Watch() {
 
       {/* Mobile Episodes Drawer */}
       {showEpisodesDrawer && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur flex justify-end">
-          <div className="w-full max-w-sm glass p-6 h-full overflow-y-auto border-l border-purple-700/50">
+        <div className="lg:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end animate-fade-in">
+          <div className="w-full max-w-sm glass-panel p-6 h-full overflow-y-auto animate-slide-in-right">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-white">Episodes</h3>
+              <h3 className="text-lg font-bold text-[var(--color-global-text)]">Episodes</h3>
               <button
                 onClick={() => setShowEpisodesDrawer(false)}
-                className="p-1 text-gray-400 hover:text-white"
+                className="p-1.5 rounded-full text-[var(--color-global-text-dim)] hover:text-[var(--color-global-text)] hover:bg-white/5 transition-colors"
+                aria-label="Close episodes"
               >
                 ✕
               </button>

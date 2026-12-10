@@ -1,9 +1,10 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, Bookmark, Star, Clock, Calendar, ArrowLeft, Share2, Heart, Film, Info } from 'lucide-react';
+import { Play, Bookmark, Star, Film, Info, ArrowLeft, Clock3 } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { AnimeCardGrid } from '../components/domain/AnimeCard';
 import { PageSpinner } from '../components/common/Spinner';
+import { Reveal } from '../components/common/Reveal';
 
 export function AnimeDetails() {
   const { id } = useParams();
@@ -98,98 +99,106 @@ export function AnimeDetails() {
       {/* Back Button */}
       <button
         onClick={() => navigate(-1)}
-        className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors"
+        className="flex items-center gap-2 text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] transition-colors glass-pill px-3 py-2 rounded-full text-sm"
       >
-        <ArrowLeft className="w-5 h-5" />
+        <ArrowLeft className="w-4 h-4" />
         Back
       </button>
 
       {/* Hero Banner Section */}
-      <div className="relative rounded-2xl overflow-hidden bg-purple-950/40 border border-purple-700/50">
-        <div className="absolute inset-0 h-64 md:h-96 overflow-hidden">
-          <img
-            src={bannerImage}
-            alt=""
-            className="w-full h-full object-cover filter blur-sm opacity-30 transform scale-105"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-global-primary-bg)] via-[var(--color-global-primary-bg)]/80 to-transparent" />
-        </div>
-
-        <div className="relative p-6 md:p-10 flex flex-col md:flex-row gap-8 items-start">
-          <div className="w-48 sm:w-60 flex-shrink-0 mx-auto md:mx-0 rounded-xl overflow-hidden shadow-2xl border border-purple-700/50 aspect-[2/3]">
-            <img src={coverImage} alt={title} className="w-full h-full object-cover" />
+      <Reveal>
+        <div className="relative rounded-3xl overflow-hidden glass-panel">
+          <div className="absolute inset-0 h-64 md:h-96 overflow-hidden">
+            <img
+              src={bannerImage}
+              alt=""
+              className="w-full h-full object-cover blur-md scale-110 opacity-30"
+              aria-hidden="true"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-global-primary-bg)] via-[rgba(10,10,15,.6)] to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-violet-600/10 to-transparent" />
           </div>
 
-          <div className="flex-1 space-y-4">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-full text-xs font-medium bg-purple-900/60 text-purple-300 border border-purple-700/50">
-                  {status}
-                </span>
-                <span className="flex items-center gap-1 text-purple-400 font-medium text-sm">
-                  <Star className="w-4 h-4 fill-current" />
-                  {score}
-                </span>
-                <span className="text-gray-400 text-sm">• {totalEpisodes} Episodes</span>
-              </div>
-              <h1 className="text-3xl md:text-5xl font-bold text-white tracking-tight">{title}</h1>
+          <div className="relative p-6 md:p-10 flex flex-col md:flex-row gap-8 items-start">
+            <div className="w-44 sm:w-52 flex-shrink-0 mx-auto md:mx-0 rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10 aspect-[2/3] animate-float-slow">
+              <img src={coverImage} alt={title} className="w-full h-full object-cover" />
             </div>
 
-            {genres.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {genres.map((genre, idx) => (
-                  <span
-                    key={idx}
-                    className="px-3 py-1 text-xs font-medium rounded-lg bg-purple-900/30 text-purple-300 border border-purple-700/50"
-                  >
-                    {genre}
+            <div className="flex-1 space-y-4 min-w-0">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] border border-[var(--color-primary-accent-tr)] backdrop-blur-md">
+                    {status}
                   </span>
-                ))}
+                  <span className="flex items-center gap-1 text-amber-300 font-semibold text-sm">
+                    <Star className="w-4 h-4 fill-current" aria-hidden="true" />
+                    {score}
+                  </span>
+                  <span className="flex items-center gap-1 text-[var(--color-global-text-muted)] text-sm">
+                    <Clock3 className="w-3.5 h-3.5" aria-hidden="true" />
+                    {totalEpisodes} Episodes
+                  </span>
+                </div>
+                <h1 className="text-display-lg text-[var(--color-global-text)]">{title}</h1>
               </div>
-            )}
 
-            <p className="text-gray-300 text-sm md:text-base leading-relaxed line-clamp-4">
-              {description.replace(/<[^>]*>/g, '')}
-            </p>
+              {genres.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {genres.map((genre, idx) => (
+                    <span
+                      key={idx}
+                      className="px-3 py-1 text-xs font-medium rounded-full glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] transition-colors"
+                    >
+                      {genre}
+                    </span>
+                  ))}
+                </div>
+              )}
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <button
-                onClick={handlePlayFirst}
-                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-bold shadow-glow hover:brightness-110 transition-all active:scale-95"
-              >
-                <Play className="w-5 h-5 fill-current" />
-                Play Episode 1
-              </button>
+              <p className="text-lead line-clamp-4">
+                {description.replace(/<[^>]*>/g, '')}
+              </p>
 
-              <button
-                onClick={() => setIsWatchlisted(!isWatchlisted)}
-                className={`flex items-center gap-2 px-5 py-3 rounded-xl border transition-all ${
-                  isWatchlisted
-                    ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/50'
-                    : 'bg-purple-900/30 text-gray-300 hover:text-white border-purple-700/50 hover:bg-purple-700/30'
-                }`}
-              >
-                <Bookmark className={`w-5 h-5 ${isWatchlisted ? 'fill-current' : ''}`} />
-                {isWatchlisted ? 'In Watchlist' : 'Add to Watchlist'}
-              </button>
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  onClick={handlePlayFirst}
+                  className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-bold shadow-glow hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
+                >
+                  <Play className="w-5 h-5 fill-current" aria-hidden="true" />
+                  Play Episode 1
+                </button>
+
+                <button
+                  onClick={() => setIsWatchlisted(!isWatchlisted)}
+                  className={`flex items-center gap-2 px-5 py-3 rounded-full border transition-all ${
+                    isWatchlisted
+                      ? 'bg-amber-400/15 text-amber-300 border-amber-400/30 shadow-glow'
+                      : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-transparent hover:border-[var(--color-primary-accent-tr)]'
+                  }`}
+                >
+                  <Bookmark className={`w-5 h-5 ${isWatchlisted ? 'fill-current' : ''}`} aria-hidden="true" />
+                  {isWatchlisted ? 'In Watchlist' : 'Add to Watchlist'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </Reveal>
 
       {/* Episodes & Details Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Episodes List (2 cols) */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              <Film className="w-6 h-6 text-purple-400" />
+            <h2 className="text-display-md flex items-center gap-2">
+              <span className="w-1 h-7 bg-gradient-to-b from-[var(--color-primary-accent)] to-fuchsia-400 rounded-full" aria-hidden="true" />
+              <Film className="w-5 h-5 text-[var(--color-primary-accent)]" aria-hidden="true" />
               Episodes
             </h2>
-            <span className="text-sm text-gray-400">{episodes.length} episodes available</span>
+            <span className="text-sm text-[var(--color-global-text-dim)]">{episodes.length} episodes available</span>
           </div>
 
-          <div className="bg-[var(--color-global-card)] rounded-2xl border border-[var(--color-global-border-color)] p-4">
+          <div className="glass-panel rounded-2xl p-4">
             <EpisodeSelector
               episodes={episodes}
               onSelect={handleSelectEpisode}
@@ -200,28 +209,28 @@ export function AnimeDetails() {
 
         {/* Sidebar Info */}
         <div className="space-y-6">
-          <div className="bg-[var(--color-global-card)] rounded-2xl border border-[var(--color-global-border-color)] p-6 space-y-4">
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <Info className="w-5 h-5 text-purple-400" />
+          <div className="glass-panel rounded-2xl p-6 space-y-4">
+            <h3 className="text-lg font-bold text-[var(--color-global-text)] flex items-center gap-2">
+              <Info className="w-5 h-5 text-[var(--color-primary-accent)]" aria-hidden="true" />
               Information
             </h3>
 
             <div className="space-y-3 text-sm">
-              <div className="flex justify-between py-1 border-b border-purple-900/40">
-                <span className="text-gray-400">Format</span>
-                <span className="font-medium text-white">{anime.format || 'TV'}</span>
+              <div className="flex justify-between py-1.5 border-b border-white/5">
+                <span className="text-[var(--color-global-text-dim)]">Format</span>
+                <span className="font-medium text-[var(--color-global-text)]">{anime.format || 'TV'}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-purple-900/40">
-                <span className="text-gray-400">Status</span>
-                <span className="font-medium text-white">{status}</span>
+              <div className="flex justify-between py-1.5 border-b border-white/5">
+                <span className="text-[var(--color-global-text-dim)]">Status</span>
+                <span className="font-medium text-[var(--color-global-text)]">{status}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-purple-900/40">
-                <span className="text-gray-400">Episodes</span>
-                <span className="font-medium text-white">{totalEpisodes}</span>
+              <div className="flex justify-between py-1.5 border-b border-white/5">
+                <span className="text-[var(--color-global-text-dim)]">Episodes</span>
+                <span className="font-medium text-[var(--color-global-text)]">{totalEpisodes}</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-purple-900/40">
-                <span className="text-gray-400">Average Score</span>
-                <span className="font-medium text-purple-400">{score}</span>
+              <div className="flex justify-between py-1.5">
+                <span className="text-[var(--color-global-text-dim)]">Average Score</span>
+                <span className="font-medium text-[var(--color-primary-accent)]">{score}</span>
               </div>
             </div>
           </div>
@@ -230,10 +239,10 @@ export function AnimeDetails() {
 
       {/* Recommendations */}
       {recommendations.length > 0 && (
-        <div className="space-y-4 pt-4">
-          <h2 className="text-2xl font-bold text-white">Recommended Anime</h2>
+        <Reveal className="space-y-4 pt-4">
+          <h2 className="text-display-md">Recommended Anime</h2>
           <AnimeCardGrid animeList={recommendations} />
-        </div>
+        </Reveal>
       )}
     </div>
   );

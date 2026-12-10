@@ -33,7 +33,8 @@ export default defineConfig({
     open: false,
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        // Local backend by default; set KIZORA_API_TARGET to test against a remote API
+        target: process.env.KIZORA_API_TARGET || 'http://localhost:5000',
         changeOrigin: true,
         secure: false,
       },

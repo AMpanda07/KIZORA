@@ -1,21 +1,23 @@
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search as SearchIcon } from 'lucide-react';
+import { Search as SearchIcon, Copy, Check } from 'lucide-react';
 import { DropSearch } from '../components/navigation/DropSearch';
 import { AnimeCardGrid } from '../components/domain/AnimeCard';
 import { GridSkeleton } from '../components/common/Skeleton';
+import { Reveal } from '../components/common/Reveal';
 
 export function Search() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
   const [results, setResults] = React.useState([]);
   const [isLoading, setIsLoading] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
 
   React.useEffect(() => {
     if (!query.trim()) {
       setResults([]);
       setIsLoading(false);
-      return;
+      return undefined;
     }
 
     const controller = new AbortController();
@@ -42,61 +44,94 @@ export function Search() {
     return () => controller.abort();
   }, [query]);
 
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(query);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* clipboard unavailable — ignore */
+    }
+  };
+
   return (
     <div className="space-y-8">
       {/* Hero Search Section */}
-      <div className="text-center space-y-6">
-        <h1 className="text-4xl md:text-5xl font-bold text-white">
-          Find Your Anime
-        </h1>
-        <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-          Search through thousands of anime titles, genres, and keywords to discover your next favorite series.
-        </p>
-        <div className="max-w-2xl mx-auto">
-          <DropSearch
-            placeholder="Search anime title, genre, or character..."
-            autoFocus={true}
-            className="w-full"
-          />
+      <Reveal>
+        <div className="relative text-center space-y-6 py-6">
+          {/* Ambient glow */}
+          <div className="absolute left-1/2 top-0 -translate-x-1/2 w-[28rem] h-64 bg-violet-600/15 blur-[110px] rounded-full pointer-events-none" aria-hidden="true" />
+          <h1 className="relative text-display-xl">
+            Find Your <span className="text-shimmer">Anime</span>
+          </h1>
+          <p className="relative text-lead max-w-2xl mx-auto">
+            Search through thousands of anime titles, genres, and keywords to discover your next favorite series.
+          </p>
+          <div className="relative max-w-2xl mx-auto">
+            <DropSearch
+              placeholder="Search anime title, genre, or character..."
+              autoFocus={true}
+              className="w-full"
+            />
+          </div>
         </div>
-      </div>
+      </Reveal>
 
       {/* Results Section */}
       {isLoading ? (
-        <div className="glass rounded-3xl p-6 border border-[var(--color-global-border-color)]">
+        <div className="glass-panel rounded-3xl p-6">
           <GridSkeleton count={12} />
         </div>
       ) : results.length > 0 ? (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <p className="text-gray-400">Found {results.length} results for &quot;<span className="text-[var(--color-primary-accent)]">{query}</span>&quot;</p>
+        <Reveal className="space-y-6">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-[var(--color-global-text-muted)]">
+              Found <span className="text-[var(--color-global-text)] font-semibold tabular-nums">{results.length}</span> results for&nbsp;
+              &quot;<span className="text-[var(--color-primary-accent)]">{query}</span>&quot;
+            </p>
             <button
-              onClick={() => navigator.clipboard.writeText(query)}
-              className="px-3 py-1.5 rounded-lg bg-purple-900/30 text-gray-300 hover:text-white text-sm transition-colors border border-purple-700/50"
+              onClick={handleCopy}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] text-sm transition-colors"
               title="Copy search query"
             >
-              Copy Query
+              {copied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                  Copy Query
+                </>
+              )}
             </button>
           </div>
           <AnimeCardGrid animeList={results} />
-        </div>
+        </Reveal>
       ) : query ? (
-        <div className="glass rounded-3xl p-12 text-center border border-[var(--color-global-border-color)]">
-          <div className="w-16 h-16 bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-            <SearchIcon className="w-8 h-8 text-purple-400" />
+        <Reveal>
+          <div className="glass-panel rounded-3xl p-12 text-center">
+            <div className="w-16 h-16 glass-pill rounded-full flex items-center justify-center mx-auto mb-4">
+              <SearchIcon className="w-8 h-8 text-[var(--color-primary-accent)]" aria-hidden="true" />
+            </div>
+            <p className="text-display-md text-[var(--color-global-text)] mb-2">No results found for &quot;{query}&quot;</p>
+            <p className="text-lead">Try searching for a different title or genre</p>
           </div>
-          <p className="text-xl text-gray-400 mb-2">No results found for &quot;{query}&quot;</p>
-          <p className="text-gray-500">Try searching for a different title or genre</p>
-        </div>
+        </Reveal>
       ) : (
-        <div className="glass rounded-3xl p-12 text-center border border-[var(--color-global-border-color)]">
-          <div className="w-16 h-16 bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-            <SearchIcon className="w-8 h-8 text-purple-400" />
+        <Reveal>
+          <div className="glass-panel rounded-3xl p-12 text-center">
+            <div className="w-16 h-16 glass-pill rounded-full flex items-center justify-center mx-auto mb-4">
+              <SearchIcon className="w-8 h-8 text-[var(--color-primary-accent)]" aria-hidden="true" />
+            </div>
+            <p className="text-display-md text-[var(--color-global-text)] mb-2">Type something to search anime</p>
+            <p className="text-lead">Examples: Naruto, Studio Ghibli, Action, Slice of Life</p>
           </div>
-          <p className="text-xl text-gray-400 mb-2">Type something to search anime</p>
-          <p className="text-gray-500">Examples: Naruto, Studio Ghibli, Action, Slice of Life</p>
-        </div>
+        </Reveal>
       )}
     </div>
   );
 }
+
+export default Search;

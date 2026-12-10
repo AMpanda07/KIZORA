@@ -1,11 +1,9 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
 import { Play, Clock, Check } from 'lucide-react';
 
 export function EpisodeList({
   episodes = [],
   currentEpisodeId,
-  animeId,
   onEpisodeClick,
   className = '',
   variant = 'default', // 'default' | 'compact'
@@ -27,11 +25,11 @@ export function EpisodeList({
   const getStatusStyles = (status) => {
     switch (status) {
       case 'playing':
-        return 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-transparent';
+        return 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] border-[var(--color-primary-accent-tr)] shadow-glow';
       case 'watched':
-        return 'bg-green-500/20 text-green-400 border-green-700/30';
+        return 'bg-emerald-500/10 text-emerald-300/90 border-emerald-500/20';
       default:
-        return 'bg-[var(--color-global-tertiary-bg)] text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-global-card)] border-[var(--color-global-border-color)]';
+        return 'bg-white/[.03] text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/[.07] border-white/[.06]';
     }
   };
 
@@ -48,22 +46,22 @@ export function EpisodeList({
         return (
           <div
             key={epId || index}
-            className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-200 border ${
+            className={`flex items-center gap-3 rounded-xl transition-all duration-200 border backdrop-blur-sm ${
               variant === 'compact' ? 'px-2 py-2' : 'px-3 py-3'
-            } ${getStatusStyles(status)} ${isCurrent ? 'shadow-glow' : ''}`}
+            } ${getStatusStyles(status)}`}
             role="listitem"
             aria-current={isCurrent ? 'true' : undefined}
           >
             {/* Episode Number */}
             <div className="flex-shrink-0 w-10 text-center">
-              <span className={`text-sm font-mono font-medium ${isCurrent ? 'text-[var(--color-primary-accent)]' : ''}`}>
+              <span className={`text-sm font-mono font-medium tabular-nums ${isCurrent ? 'text-[var(--color-primary-accent)]' : ''}`}>
                 {epNum.toString().padStart(2, '0')}
               </span>
             </div>
 
             {/* Episode Info */}
             <div className="flex-1 min-w-0">
-              <p className={`font-medium truncate ${isCurrent ? 'text-[var(--color-primary-accent)]' : 'text-white'}`}>
+              <p className={`font-medium truncate ${isCurrent ? 'text-[var(--color-primary-accent)]' : 'text-[var(--color-global-text)]'}`}>
                 {epTitle}
               </p>
               {episode.duration && (
@@ -80,7 +78,7 @@ export function EpisodeList({
             {/* Status / Action */}
             <div className="flex items-center gap-2">
               {isWatched && !isCurrent && (
-                <Check className="w-5 h-5 text-green-400" aria-label="Watched" />
+                <Check className="w-5 h-5 text-emerald-400" aria-label="Watched" />
               )}
               {isCurrent && (
                 <Play className="w-5 h-5 text-[var(--color-primary-accent)] animate-pulse" aria-label="Currently playing" />
@@ -113,7 +111,7 @@ export function EpisodeSelector({
 
   return (
     <div className={`${className}`}>
-      <div className="space-y-1 max-h-[400px] overflow-y-auto pr-1">
+      <div className="space-y-1 max-h-[400px] overflow-y-auto pr-1 scrollbar-none">
         {visibleEpisodes.map((episode, index) => {
           const epNum = episode.number || episode.episode || index + 1;
           const epTitle = episode.title || `Episode ${epNum}`;
@@ -124,19 +122,24 @@ export function EpisodeSelector({
             <button
               key={epId || index}
               onClick={() => onSelect?.(episode)}
-              className={`w-full flex items-center gap-3 p-2.5 rounded-lg text-left transition-all duration-200 border ${
+              className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all duration-200 border ${
                 isCurrent
-                  ? 'bg-[var(--color-primary-accent)]/20 text-[var(--color-primary-accent)] border-[var(--color-primary-accent)]'
-                  : 'text-[var(--color-global-text-muted)] hover:text-white hover:bg-[var(--color-global-card)] hover:border-[var(--color-primary-accent)]/30'
+                  ? 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] border-[var(--color-primary-accent-tr)] shadow-glow'
+                  : 'text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/[.06] hover:border-[var(--color-primary-accent-tr)] border-transparent'
               }`}
               aria-current={isCurrent ? 'true' : undefined}
               aria-label={`Episode ${epNum}: ${epTitle}`}
             >
-              <span className="w-8 text-center font-mono text-sm font-medium flex-shrink-0">
+              <span className="w-8 text-center font-mono text-sm font-medium tabular-nums flex-shrink-0">
                 {epNum.toString().padStart(2, '0')}
               </span>
               <span className="flex-1 truncate font-medium">{epTitle}</span>
-              {isCurrent && <span className="text-xs font-medium px-2 py-0.5 rounded bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)]">Now</span>}
+              {isCurrent && (
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
+                  Now
+                </span>
+              )}
             </button>
           );
         })}
@@ -145,7 +148,7 @@ export function EpisodeSelector({
       {episodes.length > maxVisible && !showAll && (
         <button
           onClick={() => setShowAll(true)}
-          className="mt-3 w-full text-center text-sm text-[var(--color-primary-accent)] hover:text-[var(--color-primary-accent-dk)] font-medium py-2"
+          className="mt-3 w-full text-center text-sm text-[var(--color-primary-accent)] hover:brightness-110 font-medium py-2 rounded-xl hover:bg-white/5 transition-colors"
         >
           Show all {episodes.length} episodes
         </button>

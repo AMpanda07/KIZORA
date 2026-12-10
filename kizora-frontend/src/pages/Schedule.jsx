@@ -1,21 +1,25 @@
 import React from 'react';
-import { Calendar as CalendarIcon, Clock } from 'lucide-react';
+import { Calendar as CalendarIcon, Clock, Zap } from 'lucide-react';
 import { AnimeCardGrid } from '../components/domain/AnimeCard';
 import { GridSkeleton } from '../components/common/Skeleton';
+import { Reveal } from '../components/common/Reveal';
+
+const DAY_IDS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 export function Schedule() {
-  const [selectedDay, setSelectedDay] = React.useState('monday');
+  const todayId = React.useMemo(() => DAY_IDS[new Date().getDay()], []);
+  const [selectedDay, setSelectedDay] = React.useState(todayId);
   const [scheduleData, setScheduleData] = React.useState({});
   const [isLoading, setIsLoading] = React.useState(true);
 
   const days = [
-    { id: 'monday', label: 'Monday' },
-    { id: 'tuesday', label: 'Tuesday' },
-    { id: 'wednesday', label: 'Wednesday' },
-    { id: 'thursday', label: 'Thursday' },
-    { id: 'friday', label: 'Friday' },
-    { id: 'saturday', label: 'Saturday' },
-    { id: 'sunday', label: 'Sunday' },
+    { id: 'monday', label: 'Monday', short: 'Mon' },
+    { id: 'tuesday', label: 'Tuesday', short: 'Tue' },
+    { id: 'wednesday', label: 'Wednesday', short: 'Wed' },
+    { id: 'thursday', label: 'Thursday', short: 'Thu' },
+    { id: 'friday', label: 'Friday', short: 'Fri' },
+    { id: 'saturday', label: 'Saturday', short: 'Sat' },
+    { id: 'sunday', label: 'Sunday', short: 'Sun' },
   ];
 
   React.useEffect(() => {
@@ -36,80 +40,108 @@ export function Schedule() {
   }, []);
 
   const currentAnimeList = scheduleData[selectedDay] || [];
+  const selectedLabel = days.find((d) => d.id === selectedDay)?.label || selectedDay;
 
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl md:text-5xl font-bold text-white flex items-center gap-4">
-          <div className="w-1 h-12 bg-[var(--color-primary-accent)] rounded-full" />
-          <span className="flex items-center gap-2">
-            <CalendarIcon className="w-8 h-8 text-purple-400" />
+      <Reveal>
+        <div className="flex flex-col gap-2">
+          <h1 className="text-display-lg flex items-center gap-3">
+            <span className="w-1 h-10 bg-gradient-to-b from-[var(--color-primary-accent)] to-fuchsia-400 rounded-full shadow-glow" aria-hidden="true" />
+            <CalendarIcon className="w-7 h-7 text-[var(--color-primary-accent)]" aria-hidden="true" />
             Release Schedule
-          </span>
-        </h1>
-        <p className="text-lg text-gray-400 max-w-2xl">Track your favorite ongoing anime release days and never miss an episode.</p>
-      </div>
+          </h1>
+          <p className="text-lead max-w-2xl">
+            Track your favorite ongoing anime release days and never miss an episode.
+          </p>
+        </div>
+      </Reveal>
 
       {/* Days Tabs */}
-      <div className="glass rounded-2xl p-4 border border-[var(--color-global-border-color)]">
-        <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-none">
-          {days.map((day) => (
-            <button
-              key={day.id}
-              onClick={() => setSelectedDay(day.id)}
-              className={`px-4 py-2 rounded-xl font-medium whitespace-nowrap transition-all duration-200 ${
-                selectedDay === day.id
-                  ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] shadow-lg shadow-[var(--color-primary-accent)]/30'
-                  : 'bg-transparent text-gray-300 hover:text-white hover:bg-purple-700/30 border border-purple-700/30'
-              }`}
-            >
-              {day.label}
-            </button>
-          ))}
+      <Reveal delay={80}>
+        <div className="glass-panel rounded-2xl p-3">
+          <div className="flex overflow-x-auto gap-1.5 scrollbar-none" role="tablist" aria-label="Days of the week">
+            {days.map((day) => {
+              const isSelected = selectedDay === day.id;
+              const isToday = day.id === todayId;
+              return (
+                <button
+                  key={day.id}
+                  onClick={() => setSelectedDay(day.id)}
+                  role="tab"
+                  aria-selected={isSelected}
+                  className={`relative px-4 py-2 rounded-xl font-medium text-sm whitespace-nowrap transition-all duration-200 border ${
+                    isSelected
+                      ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-transparent shadow-glow'
+                      : 'bg-white/[.03] text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/[.07] border-white/[.05]'
+                  }`}
+                >
+                  <span className="hidden sm:inline">{day.label}</span>
+                  <span className="sm:hidden">{day.short}</span>
+                  {isToday && (
+                    <span
+                      className={`absolute -top-1.5 -right-1.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide ${
+                        isSelected
+                          ? 'bg-white text-[var(--color-primary-accent)]'
+                          : 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)]'
+                      }`}
+                    >
+                      <Zap className="w-2 h-2 fill-current" aria-hidden="true" />
+                      Today
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      </Reveal>
 
       {/* Schedule Content */}
       {isLoading ? (
-        <div className="glass rounded-3xl p-6 border border-[var(--color-global-border-color)]">
+        <div className="glass-panel rounded-3xl p-6">
           <GridSkeleton count={6} />
         </div>
       ) : currentAnimeList.length > 0 ? (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-white">
-              New Releases: <span className="text-purple-400">{currentAnimeList.length}</span> episodes
-            </h2>
-            <button
-              onClick={() => {/* Add to favorites */}}
-              className="px-4 py-2 rounded-xl bg-purple-700/30 text-gray-300 hover:text-white text-sm transition-colors border border-purple-700/50"
-            >
-              Add All to Watchlist
-            </button>
+        <Reveal delay={120}>
+          <div className="space-y-6">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="text-display-md">
+                New Releases: <span className="text-[var(--color-primary-accent)] tabular-nums">{currentAnimeList.length}</span> episodes
+              </h2>
+              <span className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full glass-pill text-xs text-[var(--color-global-text-muted)]">
+                <span className="live-dot" aria-hidden="true" />
+                {selectedLabel}
+              </span>
+            </div>
+            <AnimeCardGrid animeList={currentAnimeList} />
           </div>
-          <AnimeCardGrid animeList={currentAnimeList} />
-        </div>
+        </Reveal>
       ) : (
-        <div className="glass rounded-3xl p-12 text-center border border-[var(--color-global-border-color)]">
-          <div className="w-20 h-20 bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Clock className="w-10 h-10 text-purple-400" />
+        <Reveal delay={120}>
+          <div className="glass-panel rounded-3xl p-12 text-center">
+            <div className="w-20 h-20 glass-pill rounded-full flex items-center justify-center mx-auto mb-6">
+              <Clock className="w-10 h-10 text-[var(--color-primary-accent)]" aria-hidden="true" />
+            </div>
+            <h3 className="text-display-md mb-3 text-[var(--color-global-text)]">No releases scheduled for {selectedLabel}</h3>
+            <p className="text-lead mb-6">Check back later or pick another day</p>
+            <div className="flex gap-2 justify-center flex-wrap">
+              {days.filter((d) => d.id !== selectedDay).map((otherDay) => (
+                <button
+                  key={otherDay.id}
+                  onClick={() => setSelectedDay(otherDay.id)}
+                  className="px-3 py-1.5 rounded-full glass-pill text-sm text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] hover:border-[var(--color-primary-accent-tr)] transition-colors"
+                >
+                  {otherDay.short}
+                </button>
+              ))}
+            </div>
           </div>
-          <h3 className="text-2xl font-bold text-white mb-3">No releases scheduled for {selectedDay}</h3>
-          <p className="text-gray-400 mb-4">Check back later or pick another day</p>
-          <div className="flex gap-2 justify-center flex-wrap">
-            {days.slice(1).map((otherDay) => (
-              <button
-                key={otherDay.id}
-                onClick={() => setSelectedDay(otherDay.id)}
-                className="px-3 py-1.5 rounded-lg bg-purple-900/30 text-gray-300 hover:text-white text-sm transition-colors border border-purple-700/50"
-              >
-                {otherDay.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        </Reveal>
       )}
     </div>
   );
 }
+
+export default Schedule;

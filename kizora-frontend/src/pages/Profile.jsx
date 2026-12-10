@@ -1,5 +1,5 @@
 import React from 'react';
-import { User, Settings, Shield, LogOut, Bell, Heart, Moon, Sun, Monitor, Check, Star, Play, Pause, RotateCcw } from 'lucide-react';
+import { User, Settings, Shield, LogOut, Star, Play, Pause, RotateCcw, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../providers/AuthProvider';
 import { useTheme } from '../providers/ThemeProvider';
 import { useSettings } from '../providers/SettingsProvider';
@@ -25,19 +25,19 @@ export function Profile() {
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Profile Header */}
-      <div className="glass rounded-3xl border border-[var(--color-global-border-color)] p-6 md:p-8 flex flex-col md:flex-row items-center gap-6">
-        <div className="w-24 h-24 rounded-full bg-purple-600/30 border-2 border-purple-400 flex items-center justify-center text-3xl font-bold text-purple-300">
+      <div className="glass-panel rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6">
+        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-500/40 to-indigo-500/30 ring-2 ring-[var(--color-primary-accent-tr)] flex items-center justify-center text-3xl font-bold text-[var(--color-primary-accent)] shadow-glow">
           {user?.name ? user.name[0].toUpperCase() : <User className="w-12 h-12" />}
         </div>
 
         <div className="flex-1 text-center md:text-left space-y-3">
-          <h1 className="text-2xl md:text-3xl font-bold text-white">{user?.name || 'Anime Fan'}</h1>
-          <p className="text-gray-400 text-sm flex items-center justify-center md:justify-start gap-2">
+          <h1 className="text-display-md text-[var(--color-global-text)]">{user?.name || 'Anime Fan'}</h1>
+          <p className="text-[var(--color-global-text-muted)] text-sm flex items-center justify-center md:justify-start gap-2">
             <Shield className="w-4 h-4" />
             {user?.email || 'fan@kizora.app'}
           </p>
           <div className="flex flex-wrap justify-center md:justify-start gap-2 pt-2">
-            <span className="px-3 py-1 text-xs font-medium rounded-full bg-yellow-500/20 text-yellow-400 border border-yellow-500/50">
+            <span className="px-3 py-1 text-xs font-semibold rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 backdrop-blur-md">
               <Star className="w-3 h-3 inline mr-1" />
               VIP Member
             </span>
@@ -47,7 +47,7 @@ export function Profile() {
         <div className="flex flex-col sm:flex-row items-center gap-3">
           <button
             onClick={() => setIsEditing(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-700/30 text-purple-300 border border-purple-700/50 hover:bg-purple-600/40 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-full glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] transition-colors"
           >
             <Settings className="w-4 h-4" />
             Edit Profile
@@ -55,7 +55,7 @@ export function Profile() {
           {user && (
             <button
               onClick={logout}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-900/20 text-red-300 border border-red-700/50 hover:bg-red-900/40 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-full text-red-300/90 hover:text-red-200 hover:bg-red-500/10 border border-transparent transition-colors"
             >
               <LogOut className="w-4 h-4" />
               Logout
@@ -66,29 +66,29 @@ export function Profile() {
 
       {/* Profile Edit Modal */}
       {isEditing && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur flex items-center justify-center p-4">
-          <div className="glass rounded-3xl p-6 w-full max-w-md border border-[var(--color-global-border-color)]">
-            <h3 className="text-xl font-bold text-white mb-4">Edit Profile</h3>
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="glass-panel rounded-3xl p-6 w-full max-w-md animate-scale-in">
+            <h3 className="text-display-md text-[var(--color-global-text)] mb-4">Edit Profile</h3>
             <form onSubmit={handleSaveProfile} className="space-y-4">
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Display Name</label>
+                <label className="block text-sm text-[var(--color-global-text-muted)] mb-1">Display Name</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-purple-900/30 text-white border border-purple-700/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-accent)]"
+                  className="w-full px-3 py-2 rounded-xl bg-white/[.05] text-[var(--color-global-text)] border border-white/[.08] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-accent-tr)] transition-all"
                   disabled={!isEditing}
                   placeholder="Enter your name"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Email Address</label>
+                <label className="block text-sm text-[var(--color-global-text-muted)] mb-1">Email Address</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-purple-900/30 text-white border border-purple-700/50 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-accent)]"
+                  className="w-full px-3 py-2 rounded-xl bg-white/[.05] text-[var(--color-global-text)] border border-white/[.08] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-accent-tr)] transition-all"
                   disabled={!isEditing}
                   placeholder="Enter your email"
                 />
@@ -98,13 +98,13 @@ export function Profile() {
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}
-                  className="px-4 py-2 rounded-xl bg-gray-800/30 text-gray-300 hover:text-white border border-gray-700/50 transition-colors"
+                  className="px-4 py-2 rounded-full glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-medium hover:scale-105 transition-transform shadow-glow"
+                  className="px-4 py-2 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-semibold hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95 shadow-glow"
                 >
                   Save Changes
                 </button>
@@ -117,39 +117,39 @@ export function Profile() {
       {/* Settings Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Account Details Card */}
-        <div className="glass rounded-3xl border border-[var(--color-global-border-color)] p-6 space-y-4">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-purple-700/30 pb-3">
-            <User className="w-5 h-5 text-purple-400" />
+        <div className="glass-panel rounded-3xl p-6 space-y-4">
+          <h2 className="text-display-sm text-[var(--color-global-text)] flex items-center gap-2 border-b border-white/5 pb-3">
+            <User className="w-5 h-5 text-[var(--color-primary-accent)]" />
             Account Details
           </h2>
 
           <div className="space-y-4">
             <div>
-              <p className="text-xs text-gray-400 mb-1">Display Name</p>
-              <p className="text-white font-medium">{name || 'Anime Fan'}</p>
+              <p className="text-xs text-[var(--color-global-text-dim)] mb-1">Display Name</p>
+              <p className="text-[var(--color-global-text)] font-medium">{name || 'Anime Fan'}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-400 mb-1">Email Address</p>
-              <p className="text-white font-medium">{email || 'fan@kizora.app'}</p>
+              <p className="text-xs text-[var(--color-global-text-dim)] mb-1">Email Address</p>
+              <p className="text-[var(--color-global-text)] font-medium">{email || 'fan@kizora.app'}</p>
             </div>
           </div>
         </div>
 
         {/* Playback & Preferences Card */}
-        <div className="glass rounded-3xl border border-[var(--color-global-border-color)] p-6 space-y-4">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-purple-700/30 pb-3">
-            <Settings className="w-5 h-5 text-purple-400" />
+        <div className="glass-panel rounded-3xl p-6 space-y-4">
+          <h2 className="text-display-sm text-[var(--color-global-text)] flex items-center gap-2 border-b border-white/5 pb-3">
+            <Settings className="w-5 h-5 text-[var(--color-primary-accent)]" />
             Playback Preferences
           </h2>
 
           <div className="space-y-4">
-            <div className="flex items-center justify-between p-3 rounded-xl bg-purple-900/20 border border-purple-700/30">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-white/[.04] border border-white/[.06]">
               <div>
-                <p className="font-medium text-white flex items-center gap-2">
-                  {settings.autoplay ? <Play className="w-4 h-4 text-purple-400" /> : <Pause className="w-4 h-4 text-purple-400" />}
+                <p className="font-medium text-[var(--color-global-text)] flex items-center gap-2">
+                  {settings.autoplay ? <Play className="w-4 h-4 text-[var(--color-primary-accent)]" /> : <Pause className="w-4 h-4 text-[var(--color-primary-accent)]" />}
                   Autoplay Episodes
                 </p>
-                <p className="text-xs text-gray-400">Automatically play the next episode</p>
+                <p className="text-xs text-[var(--color-global-text-dim)]">Automatically play the next episode</p>
               </div>
               <input
                 type="checkbox"
@@ -159,13 +159,13 @@ export function Profile() {
               />
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-purple-900/20 border border-purple-700/30">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-white/[.04] border border-white/[.06]">
               <div>
-                <p className="font-medium text-white flex items-center gap-2">
-                  <RotateCcw className="w-4 h-4 text-purple-400" />
+                <p className="font-medium text-[var(--color-global-text)] flex items-center gap-2">
+                  <RotateCcw className="w-4 h-4 text-[var(--color-primary-accent)]" />
                   Skip Intro
                 </p>
-                <p className="text-xs text-gray-400">Automatically skip anime openings</p>
+                <p className="text-xs text-[var(--color-global-text-dim)]">Automatically skip anime openings</p>
               </div>
               <input
                 type="checkbox"
@@ -175,17 +175,17 @@ export function Profile() {
               />
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-purple-900/20 border border-purple-700/30">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-white/[.04] border border-white/[.06]">
               <div>
-                <p className="font-medium text-white flex items-center gap-2">
-                  {theme === 'dark' ? <Moon className="w-4 h-4 text-purple-400" /> : <Sun className="w-4 h-4 text-purple-400" />}
+                <p className="font-medium text-[var(--color-global-text)] flex items-center gap-2">
+                  {theme === 'dark' ? <Moon className="w-4 h-4 text-[var(--color-primary-accent)]" /> : <Sun className="w-4 h-4 text-[var(--color-primary-accent)]" />}
                   {theme === 'dark' ? 'Dark Theme' : 'Light Theme'}
                 </p>
-                <p className="text-xs text-gray-400">Toggle visual theme</p>
+                <p className="text-xs text-[var(--color-global-text-dim)]">Toggle visual theme</p>
               </div>
               <button
                 onClick={toggleTheme}
-                className="p-2 rounded-lg bg-purple-700/30 text-purple-300 border border-purple-700/50 hover:bg-purple-600/40 transition-colors"
+                className="p-2 rounded-full glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] transition-colors"
               >
                 {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
               </button>
