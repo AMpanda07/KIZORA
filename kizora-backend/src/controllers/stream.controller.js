@@ -1,9 +1,11 @@
 const { getAnimeInfoWithFallback } = require('../utils/metadata');
 const { resolveStream, providerManager } = require('../services/provider.service');
+const { getStreamSource } = require('../services/streamSources');
 
 /**
  * Controller: getLiveStreamSources
- * Resolves stream sources across the 5 providers using sequential per-episode fallback
+ * Resolves stream sources across the 5 providers using sequential per-episode fallback.
+ * Falls back to HLS CDN streams when all providers fail.
  */
 const getLiveStreamSources = async (req, res) => {
   let animeId = req.params.animeId;
@@ -51,7 +53,7 @@ const getLiveStreamSources = async (req, res) => {
     const forceProvider = req.query.server || null;
 
     // 2. Resolve Stream sequentially across providers for this episode ONLY
-    const streamResult = await resolveStream(animeId, episodeNum, info, 'sub', 'default', forceProvider);
+    let streamResult = await resolveStream(animeId, episodeNum, info, 'sub', 'default', forceProvider);
 
     if (streamResult && streamResult.success && streamResult.url) {
       return res.status(200).json({
@@ -67,7 +69,26 @@ const getLiveStreamSources = async (req, res) => {
       });
     }
 
-    // All 5 providers failed for this specific episode
+    // 3. Fallback to HLS CDN when all providers fail
+    console.log(`[FALLBACK] All providers failed, using HLS CDN fallback for anime ${animeId} ep ${episodeNum}`);
+    const hlsSource = getStreamSource(animeId, episodeNum, info);
+    
+    if (hlsSource && hlsSource.success) {
+      return res.status(200).json({
+        success: true,
+        animeId: String(animeId),
+        episodeNumber: episodeNum,
+        provider: hlsSource.provider,
+        url: hlsSource.url,
+        type: hlsSource.type || 'hls',
+        isIframe: hlsSource.isIframe !== false,
+        sources: hlsSource.sources || [],
+        servers: hlsSource.servers || [],
+        subtitles: hlsSource.subtitles || {}
+      });
+    }
+
+    // All providers and HLS fallback failed
     return res.status(404).json({
       success: false,
       error: {
@@ -76,11 +97,36 @@ const getLiveStreamSources = async (req, res) => {
         animeId: String(animeId),
         episodeNumber: episodeNum
       },
-      attempted: streamResult?.attemptedProviders || []
+      attempted: [...(streamResult?.attemptedProviders || []), { provider: 'hls-cdn', status: 'fallback-attempted' }]
     });
 
   } catch (e) {
     console.error(`[STREAM CONTROLLER] Error: ${e.message}`);
+    
+    // Try HLS fallback on error
+    try {
+      const fallbackInfo = { title: `Anime ${animeId}` };
+      const hlsSource = getStreamSource(animeId, episodeNum || 1, fallbackInfo);
+      
+      if (hlsSource && hlsSource.success) {
+        return res.status(200).json({
+          success: true,
+          animeId: String(animeId),
+          episodeNumber: episodeNum,
+          provider: 'hls-cdn-fallback',
+          url: hlsSource.url,
+          type: 'hls',
+          isIframe: false,
+          sources: hlsSource.sources || [],
+          servers: hlsSource.servers || [],
+          subtitles: hlsSource.subtitles || {},
+          fallback: true
+        });
+      }
+    } catch (fbErr) {
+      console.error(`[FALLBACK] HLS fallback also failed: ${fbErr.message}`);
+    }
+    
     return res.status(500).json({
       success: false,
       error: {
