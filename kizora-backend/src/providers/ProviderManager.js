@@ -3,15 +3,17 @@ const FetchStreamAdapter = require('./adapters/FetchStreamAdapter');
 const AnimeWorldIndiaAdapter = require('./adapters/AnimeWorldIndiaAdapter');
 const NekosiaAdapter = require('./adapters/NekosiaAdapter');
 const AnimeStreamingBoostAdapter = require('./adapters/AnimeStreamingBoostAdapter');
+const AnimeWorldAdapter = require('./adapters/AnimeWorldAdapter');
 
 class ProviderManager {
   constructor() {
     this.adapters = [
-      new AniwixiAdapter(),             // Priority 1
-      new FetchStreamAdapter(),         // Priority 2
-      new AnimeWorldIndiaAdapter(),     // Priority 3
-      new NekosiaAdapter(),             // Priority 4
-      new AnimeStreamingBoostAdapter()  // Priority 5
+      new AnimeWorldAdapter(),          // Priority 1 - WORKING provider (animeworld-api.vercel.app)
+      new AniwixiAdapter(),             // Priority 2
+      new FetchStreamAdapter(),         // Priority 3
+      new AnimeWorldIndiaAdapter(),     // Priority 4
+      new NekosiaAdapter(),             // Priority 5
+      new AnimeStreamingBoostAdapter()  // Priority 6
     ];
 
     // In-flight promise deduplication
