@@ -2,17 +2,15 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   Home, Search, Calendar, Bookmark, User,
-  Heart, Dices, Settings, LogOut, ChevronDown,
+  Heart,
   LogOut as LogOutIcon, Settings as SettingsIcon, Dices as DicesIcon
 } from 'lucide-react';
 import { useAuth } from '../../providers/AuthProvider';
 import { useTheme } from '../../providers/ThemeProvider';
-import { useSettings } from '../../providers/SettingsProvider';
 
 export const SideMenu = ({ isOpen, onClose }) => {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const { settings } = useSettings();
 
   const menuItems = [
     { to: '/', icon: Home, label: 'Home' },
@@ -41,9 +39,9 @@ export const SideMenu = ({ isOpen, onClose }) => {
       {/* Side Panel */}
       <aside
         className={`
-          fixed top-16 left-0 h-[calc(100vh-4rem)] z-50
-          bg-purple-900/95 backdrop-blur rounded-r-2xl border-r border-purple-700/50
-          transform transition-transform duration-300
+          fixed top-0 left-0 h-full z-50 w-64
+          glass-panel rounded-r-3xl
+          transform transition-transform duration-300 ease-out
           ${isOpen ? 'translate-x-0' : '-translate-x-full'}
         `}
         aria-hidden={!isOpen}
@@ -55,21 +53,20 @@ export const SideMenu = ({ isOpen, onClose }) => {
               to={item.to}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors
+                `flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors
                  ${isActive
-                    ? 'bg-purple-600/30 text-purple-300 font-medium border-l-2 border-purple-400'
-                    : 'text-gray-300 hover:text-white hover:bg-purple-700/20'}`
-              }
+                    ? 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] font-medium'
+                    : 'text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/5'}`}
             >
               <item.icon className="w-5 h-5" aria-hidden="true" />
               {item.label}
             </NavLink>
           ))}
 
-          <div className="border-t border-purple-700/30 pt-3 mt-3">
+          <div className="border-t border-white/5 pt-3 mt-3">
             <button
               onClick={randomAnime}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-purple-700/30 transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/5 transition-colors"
             >
               <DicesIcon className="w-5 h-5" aria-hidden="true" />
               Random Anime
@@ -77,7 +74,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
 
             <button
               onClick={() => {}}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-purple-700/30 transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/5 transition-colors"
             >
               <Heart className="w-5 h-5" aria-hidden="true" />
               Notifications
@@ -85,7 +82,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
 
             <button
               onClick={toggleTheme}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-purple-700/30 transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/5 transition-colors"
             >
               <SettingsIcon className="w-5 h-5" aria-hidden="true" />
               <span>Theme ({theme === 'dark' ? 'Dark' : 'Light'})</span>
@@ -94,7 +91,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
             {user && (
               <button
                 onClick={logout}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-300 hover:text-red-200 hover:bg-red-900/20 transition-colors"
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-300/90 hover:text-red-200 hover:bg-red-500/10 transition-colors"
               >
                 <LogOutIcon className="w-5 h-5" aria-hidden="true" />
                 Logout
