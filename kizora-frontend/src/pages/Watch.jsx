@@ -14,13 +14,17 @@ export function Watch() {
   const [anime, setAnime] = React.useState(null);
   const [episodes, setEpisodes] = React.useState([]);
   const [currentEpisode, setCurrentEpisode] = React.useState(null);
-  const [videoUrl, setVideoUrl] = React.useState('');
+  const [streamData, setStreamData] = React.useState(null); // Full stream info including iframes
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
   const [retryKey, setRetryKey] = React.useState(0);
   const [isPlaying, setIsPlaying] = React.useState(true);
   const [isMuted, setIsMuted] = React.useState(false);
   const [showEpisodesDrawer, setShowEpisodesDrawer] = React.useState(false);
+
+  // Extract video URL and iframe info from stream data
+  const videoUrl = streamData?.url;
+  const isIframe = streamData?.isIframe !== false;
 
   // Keyboard shortcuts (theater mode 't', lights out 'l', play/pause ' ')
   React.useEffect(() => {
@@ -66,7 +70,12 @@ export function Watch() {
         const streamRes = await fetch(`${apiUrl}/stream/${animeId}/${epNum}`);
         if (!streamRes.ok) throw new Error(`Failed to fetch stream: ${streamRes.status}`);
         const streamData = await streamRes.json();
-        setVideoUrl(streamData.url || streamData.sources?.[0]?.url || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
+        
+        if (!streamData.success) {
+          throw new Error(streamData.error?.message || 'No stream available');
+        }
+        
+        setStreamData(streamData);
       } catch (err) {
         console.error('Failed to fetch watch data:', err);
         setError(err);
@@ -165,22 +174,35 @@ export function Watch() {
 
       {/* Main Player & Episodes Grid */}
       <div className={`grid grid-cols-1 ${settings.theaterMode ? 'lg:grid-cols-1' : 'lg:grid-cols-4'} gap-6`}>
-        {/* Video Player Section */}
+        {/* Video Player Section - renders iframe or video element */}
         <div className={settings.theaterMode ? 'lg:col-span-1' : 'lg:col-span-3 space-y-4'}>
           <div className="relative aspect-video bg-black rounded-2xl overflow-hidden border border-purple-700/50 shadow-2xl">
             {videoUrl ? (
-              <video
-                src={videoUrl}
-                controls
-                autoPlay={settings.autoplay}
-                className="w-full h-full object-contain"
-                poster={anime?.coverImage}
-                onCanPlay={() => console.log('Video loaded and can play')}
-                onError={(e) => {
-                  console.error('Video error:', e);
-                  setVideoUrl('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4');
-                }}
-              />
+              isIframe ? (
+                // Render iframe embed for streaming services
+                <iframe
+                  key={retryKey} // Force re-mount on retry
+                  src={videoUrl}
+                  title={`${anime?.title || 'Anime'} - Episode ${currentEpisode?.number || episodeId}`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  className="w-full h-full"
+                />
+              ) : (
+                // Render video element for direct video URLs
+                <video
+                  src={videoUrl}
+                  controls
+                  autoPlay={settings.autoplay}
+                  className="w-full h-full object-contain"
+                  poster={anime?.coverImage}
+                  onCanPlay={() => console.log('Video loaded and can play')}
+                  onError={(e) => {
+                    console.error('Video error:', e);
+                    setError(new Error('Video failed to load'));
+                  }}
+                />
+              )
             ) : (
               <div className="absolute inset-0 flex items-center justify-center text-gray-400">
                 <p className="text-lg">No video stream available</p>
@@ -197,6 +219,31 @@ export function Watch() {
                 <p className="text-sm text-gray-400">{currentEpisode?.title}</p>
               )}
             </div>
+
+            {/* Server Switcher - show when multiple servers available */}
+            {streamData?.servers?.length > 1 && (
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-400 hidden sm:inline">Server:</span>
+                <div className="flex gap-1.5 flex-wrap">
+                  {streamData.servers.map((server, idx) => (
+                    <button
+                      key={server.url || idx}
+                      onClick={() => {
+                        setStreamData(prev => ({ ...prev, url: server.url }));
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                        videoUrl === server.url
+                          ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)]'
+                          : 'bg-purple-900/30 text-gray-300 border-purple-700/50 hover:bg-purple-700/30 hover:text-white'
+                      }`}
+                      title={`Switch to ${server.name}`}
+                    >
+                      {server.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <button
               onClick={() => setShowEpisodesDrawer(!showEpisodesDrawer)}
