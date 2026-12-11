@@ -5,6 +5,7 @@ import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { useSettings } from '../providers/SettingsProvider';
 import { PageSpinner } from '../components/common/Spinner';
 import { ErrorState } from '../components/common/ErrorState';
+import { HlsPlayer } from '../components/common/HlsPlayer';
 
 export function Watch() {
   const { animeId, episodeId } = useParams();
@@ -23,6 +24,13 @@ export function Watch() {
   // Extract video URL and iframe info from stream data
   const videoUrl = streamData?.url;
   const isIframe = streamData?.isIframe !== false;
+  const isHls =
+    streamData?.type === 'hls' ||
+    /\.(m3u8)(\?|$)/i.test(videoUrl || '');
+
+  const handleStreamError = React.useCallback(() => {
+    setError(new Error('This server failed to load. Try another server or retry.'));
+  }, []);
 
   // Keyboard shortcuts (theater mode 't', lights out 'l', play/pause ' ')
   React.useEffect(() => {
@@ -34,7 +42,6 @@ export function Watch() {
         updateSetting('lightsOut', !settings.lightsOut);
       } else if (e.code === 'Space') {
         e.preventDefault();
-        setIsPlaying(prev => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -180,10 +187,19 @@ export function Watch() {
         <div className={settings.theaterMode ? 'lg:col-span-1' : 'lg:col-span-3 space-y-4'}>
           <div className="relative aspect-video bg-black rounded-2xl overflow-hidden border border-white/10 shadow-2xl ring-1 ring-white/5">
             {videoUrl ? (
-              isIframe ? (
+              isHls ? (
+                // HLS (m3u8) streams via hls.js
+                <HlsPlayer
+                  key={videoUrl}
+                  src={videoUrl}
+                  poster={anime?.coverImage}
+                  autoPlay={settings.autoplay}
+                  onError={handleStreamError}
+                />
+              ) : isIframe ? (
                 // Render iframe embed for streaming services
                 <iframe
-                  key={retryKey} // Force re-mount on retry
+                  key={videoUrl} // Force re-mount on server/retry change
                   src={videoUrl}
                   title={`${anime?.title || 'Anime'} - Episode ${currentEpisode?.number || episodeId}`}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
@@ -199,10 +215,7 @@ export function Watch() {
                   className="w-full h-full object-contain"
                   poster={anime?.coverImage}
                   onCanPlay={() => console.log('Video loaded and can play')}
-                  onError={(e) => {
-                    console.error('Video error:', e);
-                    setError(new Error('Video failed to load'));
-                  }}
+                  onError={handleStreamError}
                 />
               )
             ) : (
@@ -231,22 +244,30 @@ export function Watch() {
               <div className="flex items-center gap-2">
                 <span className="text-sm text-[var(--color-global-text-dim)] hidden sm:inline">Server:</span>
                 <div className="flex gap-1.5 flex-wrap">
-                  {streamData.servers.map((server, idx) => (
-                    <button
-                      key={server.url || idx}
-                      onClick={() => {
-                        setStreamData(prev => ({ ...prev, url: server.url }));
-                      }}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-                        videoUrl === server.url
-                          ? 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] border-[var(--color-primary-accent-tr)]'
-                          : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-transparent'
-                      }`}
-                      title={`Switch to ${server.name}`}
-                    >
-                      {server.name}
-                    </button>
-                  ))}
+                  {streamData.servers.map((server, idx) => {
+                    const isActive = videoUrl === server.url;
+                    return (
+                      <button
+                        key={server.url || idx}
+                        onClick={() => {
+                          setStreamData(prev => ({
+                            ...prev,
+                            url: server.url,
+                            type: server.type,
+                            isIframe: server.isIframe,
+                          }));
+                        }}
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                          isActive
+                            ? 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] border-[var(--color-primary-accent-tr)]'
+                            : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-transparent'
+                        }`}
+                        title={`Switch to ${server.name}`}
+                      >
+                        {server.name}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
