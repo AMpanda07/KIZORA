@@ -13,6 +13,7 @@ const DEAD_EMBED_HOSTS = [
   'zephyrflick.top',   // play.zephyrflick.top - DNS dead
   'short.icu',         // DNS dead
   'upns.one',          // cloudy.upns.one - hardcoded maintenance page
+  'vidsrc.xyz',        // DNS ENOTFOUND from current infra (may vary by region)
   ...(process.env.DEAD_EMBED_HOSTS || '').split(',').map(s => s.trim()).filter(Boolean),
 ];
 
