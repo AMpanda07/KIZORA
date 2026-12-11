@@ -3,6 +3,20 @@ const { anilistPost, USER_AGENT } = require('./anilistClient');
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const TIMEOUT = 6000;
+const METADATA_CACHE_TTL = 60 * 60 * 1000; // 1 hour
+const metadataCache = new Map(); // key -> { data, expires }
+
+// ─── Cache Helpers ───────────────────────────────────────────────────────────
+const getCachedMetadata = (key) => {
+  const entry = metadataCache.get(key);
+  if (entry && Date.now() < entry.expires) return entry.data;
+  if (entry) metadataCache.delete(key);
+  return null;
+};
+
+const setCachedMetadata = (key, data) => {
+  metadataCache.set(key, { data, expires: Date.now() + METADATA_CACHE_TTL });
+};
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -60,16 +74,37 @@ const fetchAniListInfo = async (anilistId) => {
 };
 
 // Normalize AniList data into KIZORA schema
+// Hardcoded episode counts for popular long-running anime (AniList returns null for ongoing)
+const FALLBACK_EPISODES = {
+  21: 1122,      // One Piece
+  20: 220,       // Naruto
+  11061: 148,    // Hunter x Hunter (2011)
+  5114: 64,      // Fullmetal Alchemist: Brotherhood
+  16498: 87,     // Attack on Titan
+  1535: 37,      // Death Note
+  38000: 44,     // Demon Slayer (including movies/specials)
+  30276: 24,     // One Punch Man
+  140960: 37,    // Spy x Family
+  41467: 110,    // Jujutsu Kaisen
+  52991: 167,    // Boruto
+  28977: 88,     // Gintama
+  28883: 366,    // Bleach
+  1649: 131,     // Fairy Tail
+  22199: 50,     // Assassination Classroom
+  23273: 74,     // My Hero Academia
+  32281: 25,     // Haikyuu!!
+};
+
 const normalizeAniListAnime = (media) => {
   const seasons = [];
-  
+
   // Add self
   seasons.push({
     _id: media.id.toString(),
     title: media.title.english || media.title.romaji || 'Untitled Anime',
     isCurrent: true
   });
-  
+
   if (media.relations && media.relations.edges) {
     const validRelations = ['PREQUEL', 'SEQUEL', 'PARENT', 'SIDE_STORY'];
     media.relations.edges.forEach(edge => {
@@ -85,8 +120,12 @@ const normalizeAniListAnime = (media) => {
     });
   }
 
-  // Sort seasons simply by id as a rough chronological fallback if needed, or keep as is.
-  // Actually, keeping the order from AniList is usually chronologically logical around the center node.
+  // Resolve totalEpisodes: use AniList value, fallback to hardcoded for known ongoing shows,
+  // otherwise default to 24 (seasonal average)
+  let totalEpisodes = media.episodes;
+  if (!totalEpisodes || totalEpisodes === 0) {
+    totalEpisodes = FALLBACK_EPISODES[media.id] || (media.status === 'RELEASING' ? null : 24);
+  }
 
   return {
     _id: media.id.toString(), // anilistId is the primary ID
@@ -99,7 +138,7 @@ const normalizeAniListAnime = (media) => {
     coverImage: media.coverImage?.extraLarge || media.coverImage?.large,
     bannerImage: media.bannerImage || media.coverImage?.extraLarge,
     genres: media.genres || ['Anime'],
-    totalEpisodes: media.episodes || null,
+    totalEpisodes,
     status: media.status === 'RELEASING' ? 'Ongoing' : (media.status === 'FINISHED' ? 'Completed' : 'Upcoming'),
     releaseYear: media.seasonYear || new Date().getFullYear(),
     score: (media.averageScore / 10) || null,
@@ -282,13 +321,25 @@ const _getAnimeInfoWithFallbackInternal = async (animeId) => {
 };
 
 const getAnimeInfoWithFallback = async (animeId) => {
-  // Deduplication logic
+  const cacheKey = `anime:${animeId}`;
+
+  // 1. Check cache first (fast path)
+  const cached = getCachedMetadata(cacheKey);
+  if (cached) {
+    console.log(`[METADATA] Cache HIT: ${animeId}`);
+    return cached;
+  }
+
+  // 2. Deduplication logic (in-flight)
   if (pendingRequests.has(animeId)) {
     console.log(`[METADATA] Request already in flight: ${animeId}`);
     return await pendingRequests.get(animeId);
   }
 
-  const promise = _getAnimeInfoWithFallbackInternal(animeId);
+  const promise = _getAnimeInfoWithFallbackInternal(animeId).then(data => {
+    setCachedMetadata(cacheKey, data);
+    return data;
+  });
   pendingRequests.set(animeId, promise);
 
   try {
