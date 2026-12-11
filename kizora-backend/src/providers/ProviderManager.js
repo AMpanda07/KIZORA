@@ -4,16 +4,37 @@ const AnimeWorldIndiaAdapter = require('./adapters/AnimeWorldIndiaAdapter');
 const NekosiaAdapter = require('./adapters/NekosiaAdapter');
 const AnimeStreamingBoostAdapter = require('./adapters/AnimeStreamingBoostAdapter');
 const AnimeWorldAdapter = require('./adapters/AnimeWorldAdapter');
+const EmbedAnimeAdapter = require('./adapters/EmbedAnimeAdapter');
+
+// Embed host families that are known dead (DNS gone or serving maintenance
+// stubs). Streams pointing at these must never reach the player.
+// Extendable via DEAD_EMBED_HOSTS env var (comma-separated domains).
+const DEAD_EMBED_HOSTS = [
+  'zephyrflick.top',   // play.zephyrflick.top - DNS dead
+  'short.icu',         // DNS dead
+  'upns.one',          // cloudy.upns.one - hardcoded maintenance page
+  ...(process.env.DEAD_EMBED_HOSTS || '').split(',').map(s => s.trim()).filter(Boolean),
+];
+
+const isDeadEmbedHost = (url) => {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return DEAD_EMBED_HOSTS.some(dead => host === dead || host.endsWith(`.${dead}`));
+  } catch {
+    return false;
+  }
+};
 
 class ProviderManager {
   constructor() {
     this.adapters = [
-      new AnimeWorldAdapter(),          // Priority 1 - WORKING provider (animeworld-api.vercel.app)
-      new AniwixiAdapter(),             // Priority 2
-      new FetchStreamAdapter(),         // Priority 3
-      new AnimeWorldIndiaAdapter(),     // Priority 4
-      new NekosiaAdapter(),             // Priority 5
-      new AnimeStreamingBoostAdapter()  // Priority 6
+      new EmbedAnimeAdapter(),          // Priority 1 - live embed hosts (vidlink/2embed/vidsrc)
+      new AnimeWorldAdapter(),          // Priority 2 - upstream embed finder (hosts may rot)
+      new AniwixiAdapter(),             // Priority 3
+      new FetchStreamAdapter(),         // Priority 4
+      new AnimeWorldIndiaAdapter(),     // Priority 5
+      new NekosiaAdapter(),             // Priority 6
+      new AnimeStreamingBoostAdapter()  // Priority 7
     ];
 
     // In-flight promise deduplication
@@ -104,7 +125,17 @@ class ProviderManager {
     if (url.includes('127.0.0.1') || url.includes('localhost')) return false;
     // Check for common error pages
     if (url.endsWith('/404') || url.endsWith('/error')) return false;
+    // Reject known-dead embed host families (DNS dead / maintenance stubs)
+    if (isDeadEmbedHost(url)) return false;
     return true;
+  }
+
+  /**
+   * Filter dead embed servers out of a stream payload
+   */
+  filterServers(servers) {
+    if (!Array.isArray(servers)) return [];
+    return servers.filter(s => s && typeof s.url === 'string' && this.validateStreamSource(s));
   }
 
   /**
@@ -188,7 +219,7 @@ class ProviderManager {
 
       const attempted = [];
       let attemptsCount = 0;
-      const MAX_PROVIDER_ATTEMPTS = 5;
+      const MAX_PROVIDER_ATTEMPTS = this.adapters.length;
 
       for (const adapter of providers) {
         if (attemptsCount >= MAX_PROVIDER_ATTEMPTS) break;
@@ -202,9 +233,9 @@ class ProviderManager {
 
           if (!providerAnimeId) {
             if (adapter.name === 'aniwixi') {
-              providerAnimeId = metadata.anilistId || (await adapter.searchAnime(metadata.title, metadata.japaneseTitle, metadata.synonyms));
+              providerAnimeId = metadata.anilistId || (await adapter.searchAnime(metadata.title, metadata.japaneseTitle, metadata.synonyms, metadata));
             } else {
-              providerAnimeId = await adapter.searchAnime(metadata.title, metadata.japaneseTitle, metadata.synonyms);
+              providerAnimeId = await adapter.searchAnime(metadata.title, metadata.japaneseTitle, metadata.synonyms, metadata);
             }
 
             if (providerAnimeId) {
@@ -219,7 +250,7 @@ class ProviderManager {
 
           // B. Fetch single episode stream with transient retry
           const stream = await adapter.executeWithTransientRetry(
-            () => adapter.getStream(providerAnimeId, epNum, `${epNum}`),
+            () => adapter.getStream(providerAnimeId, epNum, `${epNum}`, metadata),
             1 // max 1 retry for transient errors
           );
 
@@ -237,7 +268,7 @@ class ProviderManager {
               type: stream.type || (stream.url.includes('.m3u8') ? 'hls' : 'iframe'),
               isIframe: stream.isIframe !== false,
               sources: stream.sources || (stream.url.includes('.m3u8') ? [{ url: stream.url, isM3U8: true }] : []),
-              servers: stream.servers || [],
+              servers: this.filterServers(stream.servers),
               attemptedProviders: attempted
             };
 
