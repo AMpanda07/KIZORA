@@ -3,6 +3,7 @@ const { anilistPost, USER_AGENT } = require('./anilistClient');
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const TIMEOUT = 6000;
+const JIKAN_TIMEOUT = 12000; // Jikan can be slower, give it more time
 const METADATA_CACHE_TTL = 60 * 60 * 1000; // 1 hour
 const metadataCache = new Map(); // key -> { data, expires }
 
@@ -77,23 +78,25 @@ const fetchAniListInfo = async (anilistId) => {
 // Hardcoded episode counts for popular long-running anime (AniList returns null for ongoing)
 // These are kept as instant fallbacks; for any other ongoing anime we try Jikan
 const FALLBACK_EPISODES = {
-  21: 1122,      // One Piece
-  20: 220,       // Naruto
-  11061: 148,    // Hunter x Hunter (2011)
-  5114: 64,      // Fullmetal Alchemist: Brotherhood
-  16498: 87,     // Attack on Titan
-  1535: 37,      // Death Note
-  38000: 44,     // Demon Slayer (including movies/specials)
-  30276: 24,     // One Punch Man
-  140960: 37,    // Spy x Family
-  41467: 110,    // Jujutsu Kaisen
-  52991: 167,    // Boruto
-  28977: 88,     // Gintama
-  28883: 366,    // Bleach
-  1649: 131,     // Fairy Tail
-  22199: 50,     // Assassination Classroom
-  23273: 74,     // My Hero Academia
-  32281: 25,     // Haikyuu!!
+  21: 1122,       // One Piece
+  20: 220,        // Naruto
+  11061: 148,     // Hunter x Hunter (2011)
+  5114: 64,       // Fullmetal Alchemist: Brotherhood
+  16498: 87,      // Attack on Titan
+  1535: 37,       // Death Note
+  38000: 44,      // Demon Slayer (including movies/specials)
+  30276: 24,      // One Punch Man
+  140960: 37,     // Spy x Family
+  41467: 110,     // Jujutsu Kaisen
+  52991: 167,     // Boruto
+  28977: 88,      // Gintama
+  28883: 366,     // Bleach
+  1649: 131,      // Fairy Tail
+  22199: 50,      // Assassination Classroom
+  23273: 74,      // My Hero Academia
+  32281: 25,      // Haikyuu!!
+  8687: 1700,     // Doraemon (2005) - ongoing, ~1700+ episodes
+  235: 1100,      // Detective Conan - ongoing, ~1100+ episodes
 };
 
 /**
@@ -171,11 +174,11 @@ const normalizeAniListAnime = async (media) => {
 };
 
 const fetchJikanWithRetry = async (malId, attempt = 1) => {
-  const MAX_RETRIES = 1;
+  const MAX_RETRIES = 2;
   try {
     console.log(`[JIKAN] Attempt ${attempt}/${MAX_RETRIES}: ${malId}`);
-    const response = await axios.get(`https://api.jikan.moe/v4/anime/${malId}/full`, { 
-      timeout: TIMEOUT,
+    const response = await axios.get(`https://api.jikan.moe/v4/anime/${malId}/full`, {
+      timeout: JIKAN_TIMEOUT,
       headers: {
         'User-Agent': 'curl/8.4.0',
         'Accept': '*/*'
@@ -186,14 +189,14 @@ const fetchJikanWithRetry = async (malId, attempt = 1) => {
   } catch (err) {
     const status = err.response?.status;
     const isTransient = !status || status === 429 || status === 502 || status === 503 || status === 504;
-    
+
     if (isTransient && attempt < MAX_RETRIES) {
-      const waitTime = Math.pow(2, attempt - 1) * 1000; // 1s, 2s, 4s
+      const waitTime = Math.pow(2, attempt) * 1000; // 2s, 4s
       console.log(`[JIKAN] Received ${status || 'timeout'}, retrying in ${waitTime/1000}s`);
       await new Promise(res => setTimeout(res, waitTime));
       return fetchJikanWithRetry(malId, attempt + 1);
     }
-    
+
     console.warn(`[JIKAN] Failed after ${attempt} attempts: ${malId}`);
     throw err;
   }
