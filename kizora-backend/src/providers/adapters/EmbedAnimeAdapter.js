@@ -29,6 +29,13 @@ const DEAD_BODY_MARKERS = [
   'buy this domain',
 ];
 
+// Episode-specific error patterns (404 pages that return 200 status)
+const EPISODE_ERROR_MARKERS = [
+  '404: this page could not be found',
+  'next-error-h1',  // Next.js error template
+  'not found</',    // Next.js notFound array
+];
+
 const BROWSER_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
   'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -156,7 +163,11 @@ class EmbedAnimeAdapter extends BaseAdapter {
           episodeStatus = 'dead';
         } else {
           const body = typeof res.data === 'string' ? res.data.toLowerCase() : '';
-          if (DEAD_BODY_MARKERS.some(m => body.includes(m)) || body.includes('404: this page could not be found') || body.includes('not found')) {
+          // Check for maintenance/error stubs OR episode-level 404 pages
+          // vidlink/2embed can return HTTP 200 with a Next.js error template
+          const isErrorPage = DEAD_BODY_MARKERS.some(m => body.includes(m)) ||
+            EPISODE_ERROR_MARKERS.some(m => body.includes(m));
+          if (isErrorPage) {
             episodeStatus = 'dead';
           }
         }
