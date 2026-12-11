@@ -104,10 +104,26 @@ export function EpisodeSelector({
   currentEpisodeId,
   onSelect,
   className = '',
-  maxVisible = 10,
+  maxVisible = 50,
 }) {
-  const [showAll, setShowAll] = React.useState(false);
-  const visibleEpisodes = showAll || episodes.length <= maxVisible ? episodes : episodes.slice(0, maxVisible);
+  const [visibleCount, setVisibleCount] = React.useState(maxVisible);
+  const currentRef = React.useRef(null);
+
+  // Expand to include the page containing the current episode (and reset on anime switch)
+  React.useEffect(() => {
+    const idx = currentEpisodeId
+      ? episodes.findIndex((e) => String(e.id || e._id) === String(currentEpisodeId))
+      : -1;
+    setVisibleCount(idx >= 0 ? Math.max(maxVisible, (Math.floor(idx / maxVisible) + 1) * maxVisible) : maxVisible);
+  }, [currentEpisodeId, episodes, maxVisible]);
+
+  // Scroll current episode into view when it changes
+  React.useEffect(() => {
+    currentRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [currentEpisodeId, visibleCount]);
+
+  const visibleEpisodes = episodes.slice(0, visibleCount);
+  const remaining = episodes.length - visibleEpisodes.length;
 
   return (
     <div className={`${className}`}>
@@ -121,6 +137,7 @@ export function EpisodeSelector({
           return (
             <button
               key={epId || index}
+              ref={isCurrent ? currentRef : undefined}
               onClick={() => onSelect?.(episode)}
               className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all duration-200 border ${
                 isCurrent
@@ -145,12 +162,12 @@ export function EpisodeSelector({
         })}
       </div>
 
-      {episodes.length > maxVisible && !showAll && (
+      {remaining > 0 && (
         <button
-          onClick={() => setShowAll(true)}
+          onClick={() => setVisibleCount((c) => c + maxVisible)}
           className="mt-3 w-full text-center text-sm text-[var(--color-primary-accent)] hover:brightness-110 font-medium py-2 rounded-xl hover:bg-white/5 transition-colors"
         >
-          Show all {episodes.length} episodes
+          Load more episodes ({remaining} remaining)
         </button>
       )}
     </div>

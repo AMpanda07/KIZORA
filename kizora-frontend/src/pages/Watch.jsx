@@ -1,9 +1,9 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, Moon, List, ArrowLeft, Tv } from 'lucide-react';
+import { Play, Moon, List, ArrowLeft, Tv, Loader2 } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { useSettings } from '../providers/SettingsProvider';
-import { PageSpinner } from '../components/common/Spinner';
+import { PageSpinner, Spinner } from '../components/common/Spinner';
 import { ErrorState } from '../components/common/ErrorState';
 import { HlsPlayer } from '../components/common/HlsPlayer';
 
@@ -14,12 +14,18 @@ export function Watch() {
 
   const [anime, setAnime] = React.useState(null);
   const [episodes, setEpisodes] = React.useState([]);
-  const [currentEpisode, setCurrentEpisode] = React.useState(null);
   const [streamData, setStreamData] = React.useState(null); // Full stream info including iframes
   const [loading, setLoading] = React.useState(true);
+  const [streamLoading, setStreamLoading] = React.useState(false);
   const [error, setError] = React.useState(null);
   const [retryKey, setRetryKey] = React.useState(0);
   const [showEpisodesDrawer, setShowEpisodesDrawer] = React.useState(false);
+
+  // Derive current episode from URL episodeId (avoids extra state sync)
+  const currentEpisode = React.useMemo(() => {
+    const n = parseInt(episodeId, 10);
+    return episodes.find((ep) => ep.number === n) || episodes[0] || null;
+  }, [episodes, episodeId]);
 
   // Extract video URL and iframe info from stream data
   const videoUrl = streamData?.url;
@@ -48,54 +54,70 @@ export function Watch() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [settings.theaterMode, settings.lightsOut, updateSetting]);
 
+  // Effect 1: Fetch anime info + episode list once per anime
   React.useEffect(() => {
-    const fetchWatchData = async () => {
+    let cancelled = false;
+    const fetchAnime = async () => {
       setLoading(true);
       setError(null);
       try {
         const apiUrl = '/api/provider';
 
-        // Fetch anime details
         const animeRes = await fetch(`${apiUrl}/info/${animeId}`);
         if (!animeRes.ok) throw new Error(`Failed to fetch anime: ${animeRes.status}`);
         const animeData = await animeRes.json();
+        if (cancelled) return;
         setAnime(animeData);
 
-        // API returns totalEpisodes (not an episodes array) - generate the list
         const total = parseInt(animeData?.totalEpisodes, 10) || 12;
         const eps = Array.from({ length: total }, (_, i) => ({
           id: String(i + 1),
           number: i + 1,
           title: `Episode ${i + 1}`,
         }));
+        if (cancelled) return;
         setEpisodes(eps);
-
-        const activeEp =
-          eps.find(ep => (ep.id || ep.number)?.toString() === episodeId?.toString()) || eps[0];
-        setCurrentEpisode(activeEp);
-
-        // Fetch stream sources - need animeId and episode number
-        const epNum = activeEp?.number || episodeId || 1;
-        const streamRes = await fetch(`${apiUrl}/stream/${animeId}/${epNum}`);
-        if (!streamRes.ok) throw new Error(`Failed to fetch stream: ${streamRes.status}`);
-        const streamData = await streamRes.json();
-        
-        if (!streamData.success) {
-          throw new Error(streamData.error?.message || 'No stream available');
-        }
-        
-        setStreamData(streamData);
       } catch (err) {
-        console.error('Failed to fetch watch data:', err);
-        setError(err);
+        if (!cancelled) {
+          console.error('Failed to fetch anime:', err);
+          setError(err);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
-    if (animeId && episodeId) {
-      fetchWatchData();
-    }
+    if (animeId) fetchAnime();
+    return () => { cancelled = true; };
+  }, [animeId, retryKey]);
+
+  // Effect 2: Fetch stream for the selected episode (on demand)
+  React.useEffect(() => {
+    let cancelled = false;
+    const fetchStream = async () => {
+      setStreamLoading(true);
+      setStreamData(null);
+      try {
+        const apiUrl = '/api/provider';
+        const epNum = Math.max(1, parseInt(episodeId, 10) || 1);
+        const streamRes = await fetch(`${apiUrl}/stream/${animeId}/${epNum}`);
+        if (!streamRes.ok) throw new Error(`Failed to fetch stream: ${streamRes.status}`);
+        const data = await streamRes.json();
+        if (cancelled) return;
+        if (!data.success) throw new Error(data.error?.message || 'No stream available');
+        setStreamData(data);
+      } catch (err) {
+        if (!cancelled) {
+          console.error('Failed to fetch stream:', err);
+          setError(err);
+        }
+      } finally {
+        if (!cancelled) setStreamLoading(false);
+      }
+    };
+
+    if (animeId && episodeId) fetchStream();
+    return () => { cancelled = true; };
   }, [animeId, episodeId, retryKey]);
 
   if (loading) {
@@ -186,6 +208,14 @@ export function Watch() {
         {/* Video Player Section - renders iframe or video element */}
         <div className={settings.theaterMode ? 'lg:col-span-1' : 'lg:col-span-3 space-y-4'}>
           <div className="relative aspect-video bg-black rounded-2xl overflow-hidden border border-white/10 shadow-2xl ring-1 ring-white/5">
+            {streamLoading && (
+              <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/80">
+                <div className="flex flex-col items-center gap-3 text-[var(--color-primary-accent)]">
+                  <Spinner size="lg" />
+                  <p className="text-sm font-medium">Loading episode...</p>
+                </div>
+              </div>
+            )}
             {videoUrl ? (
               isHls ? (
                 // HLS (m3u8) streams via hls.js
