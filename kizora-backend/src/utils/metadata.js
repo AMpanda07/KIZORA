@@ -75,6 +75,7 @@ const fetchAniListInfo = async (anilistId) => {
 
 // Normalize AniList data into KIZORA schema
 // Hardcoded episode counts for popular long-running anime (AniList returns null for ongoing)
+// These are kept as instant fallbacks; for any other ongoing anime we try Jikan
 const FALLBACK_EPISODES = {
   21: 1122,      // One Piece
   20: 220,       // Naruto
@@ -95,7 +96,22 @@ const FALLBACK_EPISODES = {
   32281: 25,     // Haikyuu!!
 };
 
-const normalizeAniListAnime = (media) => {
+/**
+ * Try to resolve episode count from Jikan (MAL) when AniList returns null
+ * Only called for ongoing anime not in FALLBACK_EPISODES
+ */
+const resolveEpisodesFromJikan = async (malId) => {
+  if (!malId) return null;
+  try {
+    const data = await fetchJikanWithRetry(malId);
+    return data?.episodes || null;
+  } catch (err) {
+    console.warn(`[METADATA] Jikan episode lookup failed for MAL ${malId}: ${err.message}`);
+    return null;
+  }
+};
+
+const normalizeAniListAnime = async (media) => {
   const seasons = [];
 
   // Add self
@@ -120,11 +136,17 @@ const normalizeAniListAnime = (media) => {
     });
   }
 
-  // Resolve totalEpisodes: use AniList value, fallback to hardcoded for known ongoing shows,
-  // otherwise default to 24 (seasonal average)
+  // Resolve totalEpisodes: AniList value -> hardcoded fallbacks -> Jikan (MAL) for ongoing -> default 24
   let totalEpisodes = media.episodes;
   if (!totalEpisodes || totalEpisodes === 0) {
-    totalEpisodes = FALLBACK_EPISODES[media.id] || (media.status === 'RELEASING' ? null : 24);
+    totalEpisodes = FALLBACK_EPISODES[media.id];
+    if (!totalEpisodes && media.status === 'RELEASING' && media.idMal) {
+      // Universal fallback: query Jikan for real episode count of ANY ongoing anime
+      totalEpisodes = await resolveEpisodesFromJikan(media.idMal);
+    }
+    if (!totalEpisodes) {
+      totalEpisodes = media.status === 'RELEASING' ? null : 24;
+    }
   }
 
   return {
@@ -294,7 +316,7 @@ const _getAnimeInfoWithFallbackInternal = async (animeId) => {
   // Step 1: AniList
   try {
     const anilistMedia = await fetchAniListInfo(animeId);
-    return normalizeAniListAnime(anilistMedia);
+    return await normalizeAniListAnime(anilistMedia);
   } catch (err) {
     console.warn(`[METADATA] AniList failed: ${err.response?.status || err.message}`);
   }
