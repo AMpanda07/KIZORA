@@ -126,6 +126,8 @@ class EmbedAnimeAdapter extends BaseAdapter {
 
   /**
    * Build iframe stream across live embed providers for a MAL id + episode.
+   * Probes each provider for the SPECIFIC episode to catch 404s (e.g., vidlink
+   * sometimes lacks high episode numbers for certain anime).
    */
   async getStream(providerAnimeId, episodeNumber, providerEpisodeId, metadata = {}) {
     const malId = parseInt(metadata.malId, 10) || parseInt(providerAnimeId, 10);
@@ -134,17 +136,49 @@ class EmbedAnimeAdapter extends BaseAdapter {
     }
     const ep = parseInt(episodeNumber, 10) || 1;
 
-    const statuses = await Promise.all(
-      EMBED_PROVIDERS.map(async (p) => ({ provider: p, status: await this.probeProvider(p, malId) }))
-    );
+    // Probe each provider for both anime-level (MAL id) and episode-level aliveness
+    const probePromises = EMBED_PROVIDERS.map(async (provider) => {
+      // First check if host is alive for this anime (episode 1 probe cache)
+      const animeStatus = await this.probeProvider(provider, malId);
+      if (animeStatus !== 'alive' && animeStatus !== 'unknown') {
+        return { provider, status: animeStatus };
+      }
 
-    const alive = statuses.filter((s) => s.status === 'alive');
-    const unknown = statuses.filter((s) => s.status === 'unknown');
-    const ordered = [...alive, ...unknown].map((s) => s.provider);
+      // Now probe the specific episode to catch 404s per-episode
+      const episodeUrl = provider.buildUrl(malId, ep);
+      let episodeStatus = 'alive';
+      try {
+        const res = await this.client.get(episodeUrl, { maxRedirects: 4 });
+        if (res.status >= 500) {
+          episodeStatus = 'dead';
+        } else if (res.status === 404 || res.status === 410 || res.status === 403) {
+          // 404 = episode doesn't exist on this host; 403 = region blocked
+          episodeStatus = 'dead';
+        } else {
+          const body = typeof res.data === 'string' ? res.data.toLowerCase() : '';
+          if (DEAD_BODY_MARKERS.some(m => body.includes(m)) || body.includes('404: this page could not be found') || body.includes('not found')) {
+            episodeStatus = 'dead';
+          }
+        }
+      } catch (err) {
+        const code = err.code || '';
+        if (['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'EHOSTUNREACH', 'ENETUNREACH'].includes(code)) {
+          episodeStatus = 'dead';
+        }
+      }
 
-    if (ordered.length === 0) {
-      throw new Error(`All embed providers are dead for MAL ${malId}`);
+      return { provider, status: episodeStatus };
+    });
+
+    const results = await Promise.all(probePromises);
+    const alive = results.filter(r => r.status === 'alive' || r.status === 'unknown');
+    const dead = results.filter(r => r.status === 'dead');
+
+    if (alive.length === 0) {
+      throw new Error(`No live embed servers found for MAL ${malId} ep ${ep}. Dead providers: ${dead.map(d => d.provider.id).join(', ')}`);
     }
+
+    const ordered = alive.map(r => r.provider);
 
     const servers = ordered.map((p, i) => ({
       id: p.id,
@@ -154,6 +188,14 @@ class EmbedAnimeAdapter extends BaseAdapter {
       isIframe: true,
       priority: i + 1,
     }));
+
+    // Cache the episode probe results with shorter TTL for accuracy
+    servers.forEach((s, i) => {
+      this.probeCache.set(`${s.id}:${malId}:${ep}`, { 
+        status: 'alive',
+        expiry: Date.now() + PROBE_TTL 
+      });
+    });
 
     return {
       provider: this.name,
