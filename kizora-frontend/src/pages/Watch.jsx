@@ -19,6 +19,7 @@ export function Watch() {
   const [streamLoading, setStreamLoading] = React.useState(false);
   const [error, setError] = React.useState(null);
   const [retryKey, setRetryKey] = React.useState(0);
+  const [audioLanguage, setAudioLanguage] = React.useState('sub');
   const episodesRef = React.useRef(null);
 
   // Derive current episode from URL episodeId (avoids extra state sync)
@@ -100,7 +101,7 @@ export function Watch() {
       try {
         const apiUrl = '/api/provider';
         const epNum = Math.max(1, parseInt(episodeId, 10) || 1);
-        const streamRes = await fetch(`${apiUrl}/stream/${animeId}/${epNum}`);
+        const streamRes = await fetch(`${apiUrl}/stream/${animeId}/${epNum}?language=${audioLanguage}`);
         if (!streamRes.ok) throw new Error(`Failed to fetch stream: ${streamRes.status}`);
         const data = await streamRes.json();
         if (cancelled) return;
@@ -118,7 +119,7 @@ export function Watch() {
 
     if (animeId && episodeId) fetchStream();
     return () => { cancelled = true; };
-  }, [animeId, episodeId, retryKey]);
+  }, [animeId, episodeId, retryKey, audioLanguage]);
 
   if (loading) {
     return <PageSpinner message="Loading video player..." />;
@@ -145,11 +146,11 @@ export function Watch() {
   };
 
   return (
-    <div className={`relative min-h-screen ${settings.lightsOut ? 'bg-[#000000]' : 'bg-[#0b0c0f]'}`}>
+    <div className={`relative min-h-screen ${settings.lightsOut ? 'bg-[#000000]' : 'bg-[var(--color-global-primary-bg)]'}`}>
       {/* Ambient background glow */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[var(--color-primary-accent)] opacity-[0.03] blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-fuchsia-500 opacity-[0.02] blur-[120px] rounded-full" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#EF5F18] opacity-[0.05] blur-[120px] rounded-full" />
       </div>
 
       <div className="relative max-w-[1600px] mx-auto px-4 sm:px-6 py-6">
@@ -168,7 +169,7 @@ export function Watch() {
               onClick={() => updateSetting('theaterMode', !settings.theaterMode)}
               className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider border transition-all ${
                 settings.theaterMode
-                  ? 'bg-[var(--color-primary-accent)] text-black border-[var(--color-primary-accent)] shadow-glow'
+                  ? 'bg-[var(--color-primary-accent)] text-[#261A66] border-[var(--color-primary-accent)] shadow-glow'
                   : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-white/10'
               }`}
               title="Theater Mode (T)"
@@ -211,6 +212,12 @@ export function Watch() {
                     poster={anime?.bannerImage}
                     autoPlay={settings.autoplay}
                     onError={handleStreamError}
+                    subtitles={
+                      settings.subtitlesEnabled
+                        ? streamData?.subtitles
+                        : undefined
+                    }
+                    preferredLanguage={settings.subtitleLanguage}
                   />
                 ) : isIframe ? (
                   <iframe
@@ -232,7 +239,7 @@ export function Watch() {
                   />
                 )
               ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-[var(--color-global-text-muted)] bg-[#050505]">
+                <div className="absolute inset-0 flex items-center justify-center text-[var(--color-global-text-muted)] bg-[var(--color-global-tertiary-bg)]">
                   <div className="text-center space-y-4">
                     <Tv className="w-16 h-16 mx-auto opacity-20" />
                     <p className="text-xl font-medium">No playable stream found</p>
@@ -275,7 +282,7 @@ export function Watch() {
                         const isActive = videoUrl === server.url;
                         return (
                           <button
-                            key={server.id}
+                            key={server.url || server.id}
                             onClick={() => {
                               setStreamData(prev => ({
                                 ...prev,
@@ -286,7 +293,7 @@ export function Watch() {
                             }}
                             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
                               isActive
-                                ? 'bg-[var(--color-primary-accent)] text-black border-[var(--color-primary-accent)] shadow-glow'
+                                ? 'bg-[var(--color-primary-accent)] text-[#261A66] border-[var(--color-primary-accent)] shadow-glow'
                                 : 'bg-white/5 text-[var(--color-global-text-muted)] hover:bg-white/10 border-white/5'
                             }`}
                           >
@@ -297,6 +304,44 @@ export function Watch() {
                     </div>
                   </div>
                 )}
+                {/* Subtitle Language Selector */}
+                <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-[var(--color-global-text-muted)]">
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
+                    Subtitle:
+                    <select
+                      className="rounded-lg border border-white/15 bg-[var(--color-global-surface)] text-white text-[11px] px-2 py-1.5 cursor-pointer"
+                      value={settings.subtitleLanguage}
+                      onChange={(e) => updateSetting('subtitleLanguage', e.target.value)}
+                      disabled={!settings.subtitlesEnabled}
+                    >
+                      <option value="en">English</option>
+                      <option value="ja">Japanese</option>
+                      <option value="es">Spanish</option>
+                      <option value="fr">French</option>
+                      <option value="zh">Chinese</option>
+                    </select>
+                  </label>
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
+                    Audio:
+                    <select
+                      className="rounded-lg border border-white/15 bg-[var(--color-global-surface)] text-white text-[11px] px-2 py-1.5 cursor-pointer"
+                      value={audioLanguage}
+                      onChange={(e) => setAudioLanguage(e.target.value)}
+                    >
+                      <option value="sub">Sub (JP)</option>
+                      <option value="dub">Dub (EN)</option>
+                    </select>
+                  </label>
+                  <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="h-3.5 w-3.5 accent-[var(--color-primary-accent)]"
+                      checked={settings.subtitlesEnabled}
+                      onChange={(e) => updateSetting('subtitlesEnabled', e.target.checked)}
+                    />
+                    CC
+                  </label>
+                </div>
               </div>
 
               {/* Action Buttons */}
@@ -314,7 +359,7 @@ export function Watch() {
                 </button>
                 <button
                   onClick={() => episodesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                  className="lg:hidden flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-black font-bold text-sm transition-all"
+                  className="lg:hidden flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-[#261A66] font-bold text-sm transition-all"
                 >
                   <List className="w-4 h-4" />
                   Episodes

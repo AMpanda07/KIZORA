@@ -39,7 +39,7 @@ export function AnimeCard({
         return 'text-green-300 bg-green-900/40 border-green-700/40 backdrop-blur-md';
       case 'releasing':
       case 'airing':
-        return 'text-[var(--color-primary-accent)] bg-purple-900/40 border-purple-700/40 backdrop-blur-md';
+        return 'text-[var(--color-primary-accent)] bg-[#EF5F18]/12 border-[#EF5F18]/30 backdrop-blur-md';
       case 'not yet released':
       case 'upcoming':
         return 'text-amber-300 bg-amber-900/40 border-amber-700/40 backdrop-blur-md';
@@ -71,8 +71,8 @@ export function AnimeCard({
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-violet-900/40 to-indigo-900/30 flex items-center justify-center">
-            <PlayCircle className="w-12 h-12 text-purple-400/50" aria-hidden="true" />
+          <div className="w-full h-full bg-gradient-to-br from-[#3D2E8C]/50 to-[#1D144E]/80 flex items-center justify-center">
+            <PlayCircle className="w-12 h-12 text-[#FF8A3D]/60" aria-hidden="true" />
           </div>
         )}
 
@@ -91,7 +91,7 @@ export function AnimeCard({
           className={`absolute top-2 right-2 p-1.5 rounded-full transition-all duration-300 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 ${
             isWatchlisted
               ? 'opacity-100 bg-amber-400/20 text-amber-300 border border-amber-400/30 backdrop-blur-md'
-              : 'bg-black/50 text-gray-200 hover:text-white hover:bg-violet-600/40 border border-white/10 backdrop-blur-md'
+              : 'bg-black/50 text-[var(--color-global-text-muted)] hover:text-white hover:bg-[#EF5F18]/20 border border-white/10 backdrop-blur-md'
           }`}
           aria-label={isWatchlisted ? 'Remove from watchlist' : 'Add to watchlist'}
           onClick={(e) => e.preventDefault()}
@@ -103,7 +103,7 @@ export function AnimeCard({
         {showProgress && progress > 0 && (
           <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/10">
             <div
-              className="h-full bg-gradient-to-r from-violet-400 to-fuchsia-400 shadow-glow transition-all duration-500"
+              className="h-full bg-gradient-to-r from-[#EF5F18] to-[#FF8A3D] shadow-glow transition-all duration-500"
               style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
               role="progressbar"
               aria-valuenow={progress}
@@ -129,7 +129,7 @@ export function AnimeCard({
 
         <div className="flex items-center gap-2 text-xs text-[var(--color-global-text-muted)]">
           {score && (
-            <span className="flex items-center gap-1 text-purple-300 font-medium">
+            <span className="flex items-center gap-1 text-[#C7C2E8] font-medium">
               <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
               </svg>

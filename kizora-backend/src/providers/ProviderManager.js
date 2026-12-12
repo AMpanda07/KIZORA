@@ -255,7 +255,7 @@ class ProviderManager {
 
           // B. Fetch single episode stream with transient retry
           const stream = await adapter.executeWithTransientRetry(
-            () => adapter.getStream(providerAnimeId, epNum, `${epNum}`, metadata),
+            () => adapter.getStream(providerAnimeId, epNum, `${epNum}`, metadata, language),
             1 // max 1 retry for transient errors
           );
 
@@ -269,11 +269,13 @@ class ProviderManager {
               animeId: String(animeId),
               episodeNumber: epNum,
               provider: adapter.name,
+              language,
               url: stream.url,
               type: stream.type || (stream.url.includes('.m3u8') ? 'hls' : 'iframe'),
               isIframe: stream.isIframe !== false,
               sources: stream.sources || (stream.url.includes('.m3u8') ? [{ url: stream.url, isM3U8: true }] : []),
               servers: this.filterServers(stream.servers),
+              subtitles: stream.subtitles || {},
               attemptedProviders: attempted
             };
 

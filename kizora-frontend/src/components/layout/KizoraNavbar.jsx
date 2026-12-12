@@ -127,7 +127,7 @@ export const KizoraNavbar = () => {
                   {user.avatar ? (
                     <img src={user.avatar} alt="" className="w-7 h-7 rounded-full ring-1 ring-white/10" />
                   ) : (
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500/40 to-indigo-500/30 flex items-center justify-center ring-1 ring-white/10">
+                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#EF5F18]/25 to-[#3D2E8C]/50 flex items-center justify-center ring-1 ring-white/10">
                       <User className="w-4 h-4 text-[var(--color-primary-accent)]" />
                     </div>
                   )}
@@ -135,7 +135,7 @@ export const KizoraNavbar = () => {
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${userMenuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </>
               ) : (
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500/40 to-indigo-500/30 flex items-center justify-center ring-1 ring-white/10">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#EF5F18]/25 to-[#3D2E8C]/50 flex items-center justify-center ring-1 ring-white/10">
                   <User className="w-4 h-4 text-[var(--color-primary-accent)]" />
                 </div>
               )}
@@ -182,7 +182,7 @@ export const KizoraNavbar = () => {
                   ) : (
                     <div className="p-4 text-center">
                       <p className="text-sm text-[var(--color-global-text-muted)] mb-3">Sign in to access your watchlist</p>
-                      <button className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-sm font-semibold py-2 rounded-xl hover:brightness-110 hover:-translate-y-0.5 transition-all shadow-glow">
+                      <button className="w-full bg-gradient-to-r from-[#EF5F18] to-[#C94A0E] text-white text-sm font-semibold py-2 rounded-xl hover:brightness-110 hover:-translate-y-0.5 transition-all shadow-glow">
                         Sign In
                       </button>
                     </div>

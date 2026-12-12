@@ -10,7 +10,7 @@ export function Spinner({ size = 'md', className = '', 'aria-label': ariaLabel =
 
   return (
     <svg
-      className={`animate-spin text-purple-400 ${sizeClasses[size]} ${className}`}
+      className={`animate-spin text-[#FF8A3D] ${sizeClasses[size]} ${className}`}
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 24 24"
@@ -36,7 +36,7 @@ export function Spinner({ size = 'md', className = '', 'aria-label': ariaLabel =
 
 export function PageSpinner({ message = 'Loading...' }) {
   return (
-    <div className="min-h-[300px] flex flex-col items-center justify-center gap-4 text-gray-400">
+    <div className="min-h-[300px] flex flex-col items-center justify-center gap-4 text-[var(--color-global-text-dim)]">
       <Spinner size="xl" />
       <p className="text-sm">{message}</p>
     </div>

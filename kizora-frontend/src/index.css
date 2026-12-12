@@ -1,30 +1,30 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   KIZORA — Aniraku-Inspired Design System (Black BG, Dark Olive Green Accent)
+   KIZORA Design System (Deep Indigo BG #261A66, Ember Orange Accent #EF5F18)
    ───────────────────────────────────────────────────────────────────────────── */
 
 @theme {
   /* ── Core Palette ── */
-  --color-global-primary-bg:       #000000;
-  --color-global-secondary-bg:     #0a0a0a;
-  --color-global-tertiary-bg:      #111111;
-  --color-global-div:              #1a1a1a;
-  --color-global-div-tr:           #1a1a1acc;
-  --color-global-border-color:     #2a2a2a;
-  --color-global-text:             #e8e8e8;
-  --color-global-text-muted:       #a0a0a0;
-  --color-global-text-dim:         #6a6a6a;
-  --color-global-surface:          #111111;
-  --color-global-card:             #161616;
+  --color-global-primary-bg:       #261A66;
+  --color-global-secondary-bg:     #1D144E;
+  --color-global-tertiary-bg:      #150E38;
+  --color-global-div:              #32257C;
+  --color-global-div-tr:           #32257Ccc;
+  --color-global-border-color:     #3D2E8C;
+  --color-global-text:             #FFFFFF;
+  --color-global-text-muted:       #C7C2E8;
+  --color-global-text-dim:         #8F87C4;
+  --color-global-surface:          #221756;
+  --color-global-card:             #2A1D6E;
   --color-global-primary:          var(--primary-accent);
-  --color-primary-accent:          #5a6e3a;        /* Dark olive green */
-  --color-primary-accent-dk:       #44522b;        /* Darker olive */
-  --color-primary-accent-dk-tr:    #44522b40;
-  --color-primary-accent-tr:       #5a6e3a40;
-  --color-primary-accent-glow:     #5a6e3a99;
-  --color-success:                 #5a6e3a;
-  --color-success-tr:              #5a6e3a33;
+  --color-primary-accent:          #EF5F18;        /* Ember orange */
+  --color-primary-accent-dk:       #C94A0E;        /* Darker ember */
+  --color-primary-accent-dk-tr:    #C94A0E40;
+  --color-primary-accent-tr:       #EF5F1840;
+  --color-primary-accent-glow:     #EF5F1899;
+  --color-success:                 #4CAF6D;
+  --color-success-tr:              #4CAF6D33;
   --color-warning:                 #c9a84c;
   --color-warning-tr:              #c9a84c33;
   --color-danger:                  #b84a4a;
@@ -298,21 +298,21 @@ textarea:focus-visible,
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(22, 22, 22, 0.75);
+  background: rgba(29, 20, 78, 0.75);
 }
 
 .glass-strong {
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(90, 110, 58, 0.15);
-  background: rgba(22, 22, 22, 0.85);
+  border: 1px solid rgba(239, 95, 24, 0.18);
+  background: rgba(29, 20, 78, 0.85);
 }
 
 .glass-accent {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(90, 110, 58, 0.25);
-  background: rgba(22, 22, 22, 0.9);
+  border: 1px solid rgba(239, 95, 24, 0.28);
+  background: rgba(21, 14, 56, 0.9);
 }
 
 /* Form Elements */
@@ -486,7 +486,7 @@ img {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 120% 70% at 50% -10%, rgba(90, 110, 58, 0.10), transparent 60%),
+    radial-gradient(ellipse 120% 70% at 50% -10%, rgba(239, 95, 24, 0.08), transparent 60%),
     var(--color-global-primary-bg);
 }
 
@@ -501,19 +501,19 @@ img {
 .ambient-blob-a {
   width: 44vw; height: 44vw; min-width: 340px; min-height: 340px;
   top: -12%; left: -8%;
-  background: radial-gradient(circle at 35% 35%, rgba(70, 82, 43, .45), transparent 70%);
+  background: radial-gradient(circle at 35% 35%, rgba(239, 95, 24, .28), transparent 70%);
   animation: drift-a 26s ease-in-out infinite;
 }
 .ambient-blob-b {
   width: 38vw; height: 38vw; min-width: 300px; min-height: 300px;
   top: 22%; right: -12%;
-  background: radial-gradient(circle at 60% 40%, rgba(90, 110, 58, .30), rgba(68, 82, 43, .15) 55%, transparent 75%);
+  background: radial-gradient(circle at 60% 40%, rgba(94, 74, 200, .30), rgba(61, 46, 140, .15) 55%, transparent 75%);
   animation: drift-b 32s ease-in-out infinite;
 }
 .ambient-blob-c {
   width: 30vw; height: 30vw; min-width: 260px; min-height: 260px;
   bottom: -14%; left: 28%;
-  background: radial-gradient(circle at 50% 50%, rgba(100, 130, 68, .20), transparent 70%);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 138, 61, .18), transparent 70%);
   animation: drift-c 38s ease-in-out infinite;
 }
 
@@ -536,8 +536,8 @@ img {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(90, 110, 58, .035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(90, 110, 58, .035) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
   background-size: 64px 64px;
   -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, black 25%, transparent 78%);
   mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, black 25%, transparent 78%);
@@ -569,8 +569,8 @@ img {
   border-radius: inherit;
   background: radial-gradient(
     520px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(90, 110, 58, .12),
-    rgba(70, 82, 43, .04) 45%,
+    rgba(239, 95, 24, .10),
+    rgba(201, 74, 14, .04) 45%,
     transparent 65%
   );
   opacity: 0;
@@ -589,7 +589,7 @@ img {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(90,110,58,.6), rgba(100,130,68,.2) 40%, transparent 60%);
+  background: linear-gradient(135deg, rgba(239,95,24,.55), rgba(255,138,61,.2) 40%, transparent 60%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -618,7 +618,7 @@ img {
   background: linear-gradient(110deg,
     var(--color-global-text) 25%,
     var(--color-primary-accent) 42%,
-    #7a9e4a 50%,
+    #FF8A3D 50%,
     var(--color-primary-accent) 58%,
     var(--color-global-text) 75%);
   background-size: 220% auto;
@@ -693,14 +693,14 @@ img {
 .glass-nav {
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
-  background: linear-gradient(180deg, rgba(10, 10, 10, .88), rgba(10, 10, 10, .72));
+  background: linear-gradient(180deg, rgba(21, 14, 56, .88), rgba(21, 14, 56, .72));
   border-bottom: 1px solid rgba(255, 255, 255, .04);
 }
 
 .glass-panel {
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
-  background: linear-gradient(160deg, rgba(26, 26, 26, .62), rgba(17, 17, 17, .55));
+  background: linear-gradient(160deg, rgba(38, 26, 102, .62), rgba(29, 20, 78, .55));
   border: 1px solid rgba(255, 255, 255, .05);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .03),
@@ -710,7 +710,7 @@ img {
 .glass-pill {
   -webkit-backdrop-filter: blur(22px) saturate(1.5);
   backdrop-filter: blur(22px) saturate(1.5);
-  background: rgba(16, 16, 16, .78);
+  background: rgba(21, 14, 56, .78);
   border: 1px solid rgba(255, 255, 255, .07);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .05),
@@ -742,7 +742,7 @@ img {
 
 /* ── Custom Theme Variables for components ── */
 :root {
-  --card-hover-border: rgba(90, 110, 58, 0.3);
-  --card-hover-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(90, 110, 58, 0.15);
+  --card-hover-border: rgba(239, 95, 24, 0.35);
+  --card-hover-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(239, 95, 24, 0.18);
   --focus-ring: 0 0 0 2px var(--color-global-primary-bg), 0 0 0 4px var(--color-primary-accent);
 }

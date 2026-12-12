@@ -47,16 +47,16 @@ export default {
     extend: {
       colors: {
         // CSS variable fallback colors for development
-        primary: 'var(--color-primary-accent, #b5a8ff)',
-        accent: 'var(--color-global-accent, #8b5cf6)',
-        card: 'var(--color-global-card, #181824)',
-        surface: 'var(--color-global-surface, #181824)',
-        text: 'var(--color-global-text, #e4e4e7)',
-        'text-muted': 'var(--color-global-text-muted, #7b7b8a)',
-        border: 'var(--color-global-border-color, #2a2a3e)',
+        primary: 'var(--color-primary-accent, #EF5F18)',
+        accent: 'var(--color-global-accent, #EF5F18)',
+        card: 'var(--color-global-card, #2A1D6E)',
+        surface: 'var(--color-global-surface, #221756)',
+        text: 'var(--color-global-text, #FFFFFF)',
+        'text-muted': 'var(--color-global-text-muted, #C7C2E8)',
+        border: 'var(--color-global-border-color, #3D2E8C)',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
       },
       spacing: {
@@ -66,7 +66,7 @@ export default {
         xs: '2px',
       },
       boxShadow: {
-        glow: '0 0 40px -8px #8b5cf699',
+        glow: '0 0 40px -8px #EF5F1899',
       },
       animation: {
         'slide-up': 'slideUp 0.2s ease-out forwards',

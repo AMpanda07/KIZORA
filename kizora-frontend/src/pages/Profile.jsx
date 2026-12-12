@@ -26,7 +26,7 @@ export function Profile() {
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Profile Header */}
       <div className="glass-panel rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6">
-        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-violet-500/40 to-indigo-500/30 ring-2 ring-[var(--color-primary-accent-tr)] flex items-center justify-center text-3xl font-bold text-[var(--color-primary-accent)] shadow-glow">
+        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#EF5F18]/25 to-[#3D2E8C]/50 ring-2 ring-[var(--color-primary-accent-tr)] flex items-center justify-center text-3xl font-bold text-[var(--color-primary-accent)] shadow-glow">
           {user?.name ? user.name[0].toUpperCase() : <User className="w-12 h-12" />}
         </div>
 

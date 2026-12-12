@@ -48,7 +48,7 @@ export function Schedule() {
       <Reveal>
         <div className="flex flex-col gap-2">
           <h1 className="text-display-lg flex items-center gap-3">
-            <span className="w-1 h-10 bg-gradient-to-b from-[var(--color-primary-accent)] to-fuchsia-400 rounded-full shadow-glow" aria-hidden="true" />
+            <span className="w-1 h-10 bg-gradient-to-b from-[var(--color-primary-accent)] to-[#FF8A3D] rounded-full shadow-glow" aria-hidden="true" />
             <CalendarIcon className="w-7 h-7 text-[var(--color-primary-accent)]" aria-hidden="true" />
             Release Schedule
           </h1>

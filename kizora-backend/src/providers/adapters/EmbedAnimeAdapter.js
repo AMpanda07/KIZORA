@@ -56,7 +56,9 @@ const EMBED_PROVIDERS = [
   {
     id: 'vidlink',
     name: 'Vidlink',
-    buildUrl: (malId, ep) => `https://vidlink.pro/anime/${malId}/${ep}/sub`,
+    // Last path segment selects the audio track: /sub (Japanese + subs)
+    // or /dub (English dub) when the show has one.
+    buildUrl: (malId, ep, language = 'sub') => `https://vidlink.pro/anime/${malId}/${ep}/${language === 'dub' ? 'dub' : 'sub'}`,
     probePath: (malId) => `https://vidlink.pro/anime/${malId}/1/sub`,
   },
   {
@@ -219,7 +221,7 @@ class EmbedAnimeAdapter extends BaseAdapter {
    * preferred; MAL-keyed embeds (vidlink, 2embed) act as fallbacks. Each
    * candidate is probed for the SPECIFIC episode before being returned.
    */
-  async getStream(providerAnimeId, episodeNumber, providerEpisodeId, metadata = {}) {
+  async getStream(providerAnimeId, episodeNumber, providerEpisodeId, metadata = {}, language = 'sub') {
     const malId = parseInt(metadata.malId, 10) || parseInt(providerAnimeId, 10);
     if (!malId || Number.isNaN(malId)) {
       throw new Error('No MAL id available for embed resolution');
@@ -229,7 +231,7 @@ class EmbedAnimeAdapter extends BaseAdapter {
 
     const candidates = await Promise.all([
       this.buildVidsrcTvCandidate(anilistId, malId, ep),
-      ...EMBED_PROVIDERS.map((provider) => this.probeMalProvider(provider, malId, ep)),
+      ...EMBED_PROVIDERS.map((provider) => this.probeMalProvider(provider, malId, ep, language)),
     ]);
 
     const usable = candidates.filter(Boolean);
@@ -252,7 +254,7 @@ class EmbedAnimeAdapter extends BaseAdapter {
 
     const servers = ordered.map((c, i) => ({
       id: c.id,
-      name: c.name,
+      name: language === 'dub' && c.id === 'vidlink' ? 'Vidlink (Dub)' : c.name,
       url: c.url,
       type: 'iframe',
       isIframe: true,
@@ -266,6 +268,7 @@ class EmbedAnimeAdapter extends BaseAdapter {
       url: servers[0].url,
       sources: [],
       servers,
+      subtitles: {}, // Embed players carry their own caption menus
     };
   }
 
@@ -273,15 +276,15 @@ class EmbedAnimeAdapter extends BaseAdapter {
    * Probe a MAL-keyed embed provider (vidlink, 2embed) for a specific
    * episode. Returns { id, name, url, status }.
    */
-  async probeMalProvider(provider, malId, ep) {
+  async probeMalProvider(provider, malId, ep, language = 'sub') {
     // First check if host is alive for this anime (episode 1 probe cache)
     const animeStatus = await this.probeProvider(provider, malId);
     if (animeStatus !== 'alive' && animeStatus !== 'unknown') {
-      return { id: provider.id, name: provider.name, url: provider.buildUrl(malId, ep), status: animeStatus };
+      return { id: provider.id, name: provider.name, url: provider.buildUrl(malId, ep, language), status: animeStatus };
     }
 
     // Now probe the specific episode to catch 404s per-episode
-    const episodeUrl = provider.buildUrl(malId, ep);
+    const episodeUrl = provider.buildUrl(malId, ep, language);
     let episodeStatus = 'alive';
     let rawBody = '';
     try {

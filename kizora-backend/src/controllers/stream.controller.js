@@ -52,9 +52,10 @@ const getLiveStreamSources = async (req, res) => {
     }
 
     const forceProvider = req.query.server || null;
+    const language = req.query.language || 'sub';
 
     // 2. Resolve Stream sequentially across providers for this episode ONLY
-    let streamResult = await resolveStream(animeId, episodeNum, info, 'sub', 'default', forceProvider);
+    let streamResult = await resolveStream(animeId, episodeNum, info, language, 'default', forceProvider);
 
     // If primary URL is valid (not a dead embed host), use it
     if (streamResult && streamResult.success && streamResult.url && !isDeadEmbedHost(streamResult.url)) {
@@ -67,7 +68,8 @@ const getLiveStreamSources = async (req, res) => {
         type: streamResult.type || (streamResult.url.includes('.m3u8') ? 'hls' : 'iframe'),
         isIframe: streamResult.isIframe !== false,
         sources: streamResult.sources || (streamResult.type === 'hls' ? [{ url: streamResult.url, isM3U8: true }] : []),
-        servers: streamResult.servers || []
+        servers: streamResult.servers || [],
+        subtitles: streamResult.subtitles || {}
       });
     }
 
@@ -83,7 +85,8 @@ const getLiveStreamSources = async (req, res) => {
         type: 'iframe',
         isIframe: true,
         sources: streamResult.sources || [],
-        servers: streamResult.servers || []
+        servers: streamResult.servers || [],
+        subtitles: streamResult.subtitles || {}
       });
     }
 

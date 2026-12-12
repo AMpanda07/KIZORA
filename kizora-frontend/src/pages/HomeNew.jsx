@@ -17,7 +17,7 @@ function SectionHeader({ title, icon: Icon, action }) {
   return (
     <div className="flex items-center justify-between gap-4 mb-4">
       <h2 className="text-display-md flex items-center gap-3">
-        <span className="w-1 h-7 bg-gradient-to-b from-[var(--color-primary-accent)] to-fuchsia-400 rounded-full shadow-glow" />
+        <span className="w-1 h-7 bg-gradient-to-b from-[var(--color-primary-accent)] to-[#FF8A3D] rounded-full shadow-glow" />
         {Icon && <Icon className="w-5 h-5 text-[var(--color-primary-accent)]" aria-hidden="true" />}
         {title}
       </h2>
@@ -61,8 +61,8 @@ export function HomeNew() {
         <Reveal>
           <div className="relative glass-panel rounded-3xl overflow-hidden">
             {/* Inner glow orbs */}
-            <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-violet-600/20 blur-[100px] pointer-events-none" aria-hidden="true" />
-            <div className="absolute -bottom-32 -right-16 w-[28rem] h-[28rem] rounded-full bg-fuchsia-600/15 blur-[110px] pointer-events-none" aria-hidden="true" />
+            <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#EF5F18]/12 blur-[100px] pointer-events-none" aria-hidden="true" />
+            <div className="absolute -bottom-32 -right-16 w-[28rem] h-[28rem] rounded-full bg-[#5E4AC8]/25 blur-[110px] pointer-events-none" aria-hidden="true" />
 
             <div className="relative flex flex-col lg:flex-row items-start lg:items-center gap-8 lg:gap-12 p-6 sm:p-10 lg:p-14">
               {/* Copy */}
@@ -119,7 +119,7 @@ export function HomeNew() {
 
               {/* Floating poster collage */}
               <div className="relative hidden sm:block w-64 md:w-80 flex-shrink-0 self-center" aria-hidden="true">
-                <div className="absolute inset-8 rounded-full bg-violet-500/25 blur-[70px]" />
+                <div className="absolute inset-8 rounded-full bg-[#EF5F18]/20 blur-[70px]" />
                 <div className="relative h-80 md:h-96">
                   {heroArt.map((anime, i) => (
                     <div
@@ -142,7 +142,7 @@ export function HomeNew() {
                     </div>
                   ))}
                   {heroArt.length === 0 && (
-                    <div className="absolute right-6 top-6 w-40 aspect-[2/3] rounded-2xl bg-gradient-to-br from-violet-600/40 to-indigo-600/30 border border-white/10" />
+                    <div className="absolute right-6 top-6 w-40 aspect-[2/3] rounded-2xl bg-gradient-to-br from-[#EF5F18]/25 to-[#3D2E8C]/60 border border-white/10" />
                   )}
                 </div>
               </div>

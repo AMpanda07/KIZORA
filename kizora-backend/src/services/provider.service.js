@@ -14,8 +14,8 @@ const resolveEpisodes = async (animeId, metadata) => {
   return providerManager.resolveEpisodes(animeId, metadata);
 };
 
-const resolveStream = async (animeId, episodeNumber, metadata) => {
-  return providerManager.resolveStream(animeId, episodeNumber, metadata);
+const resolveStream = async (animeId, episodeNumber, metadata, language = 'sub', quality = 'default', forceProvider = null) => {
+  return providerManager.resolveStream(animeId, episodeNumber, metadata, language, quality, forceProvider);
 };
 
 const getProviderHealth = async () => {

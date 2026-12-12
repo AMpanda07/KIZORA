@@ -39,7 +39,7 @@ export function ErrorState({
           <h1 className="text-2xl font-bold text-white mb-2" id="error-title">
             {title}
           </h1>
-          <p className="text-gray-400 mb-4 max-w-md mx-auto" id="error-message">
+          <p className="text-[var(--color-global-text-dim)] mb-4 max-w-md mx-auto" id="error-message">
             {message}
           </p>
 
@@ -48,7 +48,7 @@ export function ErrorState({
             {showRetry && onRetry && (
               <button
                 onClick={onRetry}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600/30 text-purple-200 font-medium hover:bg-purple-600/40 transition-colors border border-purple-500/30"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EF5F18]/15 text-[#FF9E57] font-medium hover:bg-[#EF5F18]/25 transition-colors border border-[#EF5F18]/30"
                 aria-label="Retry last action"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
@@ -59,7 +59,7 @@ export function ErrorState({
             {showReset && onReset && (
               <button
                 onClick={onReset}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gray-700/30 text-gray-200 font-medium hover:bg-gray-700/40 transition-colors border border-gray-600/30"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 text-[var(--color-global-text-muted)] font-medium hover:bg-white/10 transition-colors border border-white/10"
                 aria-label="Reset view to default"
               >
                 <FileX className="w-4 h-4" aria-hidden="true" />

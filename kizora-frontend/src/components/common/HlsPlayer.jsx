@@ -6,7 +6,7 @@ import Hls from 'hls.js';
  * Uses hls.js where supported, falls back to native playback (Safari/iOS).
  * onError is kept in a ref so a changing callback never re-inits the stream.
  */
-export function HlsPlayer({ src, poster, autoPlay = false, onError }) {
+export function HlsPlayer({ src, poster, autoPlay = false, onError, subtitles, preferredLanguage = 'en' }) {
   const videoRef = React.useRef(null);
   const onErrorRef = React.useRef(onError);
 
@@ -39,6 +39,11 @@ export function HlsPlayer({ src, poster, autoPlay = false, onError }) {
     };
   }, [src]);
 
+  const subtitleLangs = Object.keys(subtitles || {});
+  const defaultSubtitleLang = subtitleLangs.includes(preferredLanguage)
+    ? preferredLanguage
+    : subtitleLangs[0];
+
   return (
     <video
       ref={videoRef}
@@ -47,7 +52,19 @@ export function HlsPlayer({ src, poster, autoPlay = false, onError }) {
       autoPlay={autoPlay}
       poster={poster}
       className="w-full h-full object-contain bg-black"
-    />
+      crossOrigin="anonymous"
+    >
+      {subtitles && Object.entries(subtitles).map(([lang, url]) => (
+        <track
+          key={lang}
+          kind="subtitles"
+          src={url}
+          srclang={lang}
+          label={lang.toUpperCase()}
+          default={lang === defaultSubtitleLang}
+        />
+      ))}
+    </video>
   );
 }
 
