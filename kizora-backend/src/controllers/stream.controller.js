@@ -1,5 +1,6 @@
 const { getAnimeInfoWithFallback } = require('../utils/metadata');
 const { resolveStream, providerManager } = require('../services/provider.service');
+const { isDeadEmbedHost } = require('../providers/ProviderManager');
 const { getStreamSource } = require('../services/streamSources');
 
 /**
@@ -55,7 +56,8 @@ const getLiveStreamSources = async (req, res) => {
     // 2. Resolve Stream sequentially across providers for this episode ONLY
     let streamResult = await resolveStream(animeId, episodeNum, info, 'sub', 'default', forceProvider);
 
-    if (streamResult && streamResult.success && streamResult.url) {
+    // If primary URL is valid (not a dead embed host), use it
+    if (streamResult && streamResult.success && streamResult.url && !isDeadEmbedHost(streamResult.url)) {
       return res.status(200).json({
         success: true,
         animeId: String(animeId),
@@ -65,6 +67,22 @@ const getLiveStreamSources = async (req, res) => {
         type: streamResult.type || (streamResult.url.includes('.m3u8') ? 'hls' : 'iframe'),
         isIframe: streamResult.isIframe !== false,
         sources: streamResult.sources || (streamResult.type === 'hls' ? [{ url: streamResult.url, isM3U8: true }] : []),
+        servers: streamResult.servers || []
+      });
+    }
+
+    // Primary URL is dead or missing — promote the first server from the array
+    if (streamResult && streamResult.success && streamResult.servers && streamResult.servers.length > 0) {
+      const validServer = streamResult.servers[0];
+      return res.status(200).json({
+        success: true,
+        animeId: String(animeId),
+        episodeNumber: episodeNum,
+        provider: streamResult.provider,
+        url: validServer.url,
+        type: 'iframe',
+        isIframe: true,
+        sources: streamResult.sources || [],
         servers: streamResult.servers || []
       });
     }

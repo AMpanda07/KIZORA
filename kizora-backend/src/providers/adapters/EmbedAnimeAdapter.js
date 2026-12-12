@@ -171,20 +171,11 @@ class EmbedAnimeAdapter extends BaseAdapter {
    * Build + probe the vidsrc-tv candidate for an episode using ani.zip
    * mappings. Returns { id, name, url, status } or null when no mapping /
    * episode entry exists.
+   * NOTE: vidsrc.buzz consistently returns 502 from its inner video CDN even
+   * when SSR metadata shows servers. Disabled entirely.
    */
   async buildVidsrcTvCandidate(anilistId, malId, ep) {
-    if (!anilistId || Number.isNaN(anilistId)) return null;
-    const mapping = await this.getAnizipMapping(anilistId, malId);
-    if (!mapping) return null;
-    // External ids live inside the nested `mappings` block (with a flat
-    // fallback in case the API shape changes).
-    const ext = mapping.mappings || {};
-    const externalId = ext.themoviedb_id || ext.imdb_id || mapping.themoviedb_id || mapping.imdb_id;
-    const epEntry = mapping.episodes ? mapping.episodes[String(ep)] : null;
-    if (!externalId || !epEntry || !epEntry.seasonNumber || !epEntry.episodeNumber) return null;
-    const url = `https://vidsrc.buzz/embed/tv/${externalId}/${epEntry.seasonNumber}/${epEntry.episodeNumber}`;
-    const status = await this.probeVidsrc(url);
-    return { id: 'vidsrc-tv', name: 'VidSrc TV', url, status };
+    return null; // vidsrc.buzz disabled - inner CDN consistently returns 502
   }
 
   /**

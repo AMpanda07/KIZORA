@@ -7,13 +7,17 @@ const AnimeWorldAdapter = require('./adapters/AnimeWorldAdapter');
 const EmbedAnimeAdapter = require('./adapters/EmbedAnimeAdapter');
 
 // Embed host families that are known dead (DNS gone or serving maintenance
-// stubs). Streams pointing at these must never reach the player.
+// stubs) or consistently serve broken inner players (502/broken SSR).
+// Streams pointing at these must never reach the player.
 // Extendable via DEAD_EMBED_HOSTS env var (comma-separated domains).
+// NOTE: Some hosts (zephyrflick.top, short.icu, upns.one) appear dead to server-side
+// probes but DO serve playable iframes in real browsers (they're behind Cloudflare/
+// anti-bot). We block them at the provider level but allow through as "unknown"
+// status servers so the browser can try them.
 const DEAD_EMBED_HOSTS = [
-  'zephyrflick.top',   // play.zephyrflick.top - DNS dead
-  'short.icu',         // DNS dead
-  'upns.one',          // cloudy.upns.one - hardcoded maintenance page
   'vidsrc.xyz',        // DNS ENOTFOUND from current infra (may vary by region)
+  'vidsrc.buzz',       // SSR shows servers but inner video CDN returns 502 consistently
+  '2embed.cc',         // anime routes to non-existent vidsrc "movie/MAL+ep" pages
   ...(process.env.DEAD_EMBED_HOSTS || '').split(',').map(s => s.trim()).filter(Boolean),
 ];
 
@@ -361,3 +365,4 @@ class ProviderManager {
 const providerManager = new ProviderManager();
 
 module.exports = providerManager;
+module.exports.isDeadEmbedHost = isDeadEmbedHost;

@@ -105,7 +105,7 @@ export function AnimeDetails() {
   return (
     <div className="relative min-h-screen pb-20">
       {/* Cinematic Hero Section */}
-      <div className="relative h-[50vh] md:h-[65vh] w-full overflow-hidden">
+      <div className="relative min-h-[50vh] md:min-h-[65vh] w-full overflow-hidden">
         <div className="absolute inset-0">
           <img
             src={bannerImage}
@@ -116,12 +116,12 @@ export function AnimeDetails() {
           <div className="absolute inset-0 bg-gradient-to-r from-[#000000] via-transparent to-transparent" />
         </div>
 
-        <div className="relative h-full max-w-[1600px] mx-auto px-6 flex items-end pb-12">
-          <div className="flex flex-col md:flex-row gap-8 items-center md:items-end w-full">
+        <div className="relative min-h-[50vh] md:min-h-[65vh] max-w-[1600px] mx-auto px-4 sm:px-6 flex items-end pt-28 pb-10 md:pb-12">
+          <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-end w-full">
             {/* Poster with Glow */}
             <Reveal className="flex-shrink-0 relative group">
               <div className="absolute -inset-1 bg-gradient-to-b from-[var(--color-primary-accent)] to-fuchsia-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
-              <div className="relative w-44 md:w-64 aspect-[2/3] rounded-xl overflow-hidden shadow-2xl border border-white/10">
+              <div className="relative w-36 sm:w-44 md:w-64 aspect-[2/3] rounded-xl overflow-hidden shadow-2xl border border-white/10">
                 <img src={coverImage} alt={title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
               </div>
             </Reveal>
@@ -142,7 +142,7 @@ export function AnimeDetails() {
                   </span>
                 </div>
                 
-                <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white leading-tight tracking-tighter uppercase italic">
+                <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black text-white leading-tight tracking-tighter uppercase italic break-words">
                   {title}
                 </h1>
 
@@ -155,17 +155,17 @@ export function AnimeDetails() {
                 </div>
               </Reveal>
 
-              <Reveal className="flex flex-wrap items-center justify-center md:justify-start gap-4">
+              <Reveal className="flex flex-wrap items-center justify-center md:justify-start gap-3 sm:gap-4">
                 <button
                   onClick={handlePlayFirst}
-                  className="flex items-center gap-3 px-10 py-4 rounded-2xl bg-[var(--color-primary-accent)] text-black font-black uppercase tracking-widest text-sm shadow-[0_0_30px_rgba(90,110,58,0.4)] hover:brightness-110 hover:-translate-y-1 transition-all active:scale-95"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-3 px-6 sm:px-10 py-3.5 sm:py-4 rounded-2xl bg-[var(--color-primary-accent)] text-black font-black uppercase tracking-widest text-sm shadow-[0_0_30px_rgba(90,110,58,0.4)] hover:brightness-110 hover:-translate-y-1 transition-all active:scale-95"
                 >
                   <Play className="w-6 h-6 fill-current" />
                   Watch Now
                 </button>
                 <button
                   onClick={() => setIsWatchlisted(!isWatchlisted)}
-                  className={`flex items-center gap-2 px-8 py-4 rounded-2xl font-bold text-sm transition-all border ${
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-sm transition-all border ${
                     isWatchlisted
                       ? 'bg-amber-400/10 text-amber-400 border-amber-400/20'
                       : 'bg-white/5 text-white border-white/10 hover:bg-white/10'
@@ -181,7 +181,7 @@ export function AnimeDetails() {
       </div>
 
       {/* Content Grid */}
-      <div className="max-w-[1600px] mx-auto px-6 mt-12 grid grid-cols-1 lg:grid-cols-4 gap-12">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 mt-12 grid grid-cols-1 lg:grid-cols-4 gap-12">
         {/* Left Column - Main Details */}
         <div className="lg:col-span-3 space-y-12">
           {/* Synopsis Section */}

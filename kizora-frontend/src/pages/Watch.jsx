@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, Moon, List, ArrowLeft, Tv, Loader2 } from 'lucide-react';
+import { Moon, List, ArrowLeft, Tv, Star } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { useSettings } from '../providers/SettingsProvider';
 import { PageSpinner, Spinner } from '../components/common/Spinner';
@@ -19,7 +19,7 @@ export function Watch() {
   const [streamLoading, setStreamLoading] = React.useState(false);
   const [error, setError] = React.useState(null);
   const [retryKey, setRetryKey] = React.useState(0);
-  const [showEpisodesDrawer, setShowEpisodesDrawer] = React.useState(false);
+  const episodesRef = React.useRef(null);
 
   // Derive current episode from URL episodeId (avoids extra state sync)
   const currentEpisode = React.useMemo(() => {
@@ -152,15 +152,15 @@ export function Watch() {
         <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-fuchsia-500 opacity-[0.02] blur-[120px] rounded-full" />
       </div>
 
-      <div className="relative max-w-[1600px] mx-auto px-4 py-6">
+      <div className="relative max-w-[1600px] mx-auto px-4 sm:px-6 py-6">
         {/* Top Header */}
-        <div className="flex items-center justify-between mb-6 gap-4">
+        <div className="flex items-center justify-between mb-6 gap-2 sm:gap-4">
           <button
             onClick={() => navigate(`/anime/${animeId}`)}
-            className="group flex items-center gap-3 text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] transition-all glass-pill px-4 py-2 rounded-full border border-white/5"
+            className="group flex items-center gap-2 sm:gap-3 text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] transition-all glass-pill px-3 sm:px-4 py-2 rounded-full border border-white/5 min-w-0"
           >
-            <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-            <span className="font-medium truncate max-w-[200px] sm:max-w-md">{anime?.title || 'Back'}</span>
+            <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform flex-shrink-0" />
+            <span className="font-medium truncate max-w-[40vw] sm:max-w-xs md:max-w-md">{anime?.title || 'Back'}</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -190,9 +190,9 @@ export function Watch() {
         </div>
 
         {/* Main Content Layout */}
-        <div className={`grid grid-cols-1 ${settings.theaterMode ? 'gap-8' : 'lg:grid-cols-4 gap-8'}`}>
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Player Side */}
-          <div className={settings.theaterMode ? 'w-full' : 'lg:col-span-3 space-y-6'}>
+          <div className={`space-y-4 sm:space-y-6 ${settings.theaterMode ? 'lg:col-span-4' : 'lg:col-span-3'}`}>
             <div className="relative aspect-video bg-black rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/5 group">
               {streamLoading && (
                 <div className="absolute inset-0 flex items-center justify-center z-50 bg-[#000]/90 backdrop-blur-sm">
@@ -243,11 +243,11 @@ export function Watch() {
             </div>
 
             {/* Info and Servers Below Player */}
-            <div className="glass-panel p-6 rounded-2xl border border-white/5 space-y-6">
+            <div className="glass-panel p-4 sm:p-6 rounded-2xl border border-white/5 space-y-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-3">
-                    <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight uppercase italic">
+                <div className="space-y-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight uppercase italic break-words min-w-0">
                       {anime?.title}
                     </h1>
                     <span className="px-2 py-0.5 rounded bg-white/10 text-[var(--color-global-text-muted)] text-[10px] font-bold uppercase">
@@ -313,7 +313,7 @@ export function Watch() {
                   <ArrowLeft className="w-4 h-4 rotate-180" />
                 </button>
                 <button
-                  onClick={() => setShowEpisodesDrawer(!showEpisodesDrawer)}
+                  onClick={() => episodesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   className="lg:hidden flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-black font-bold text-sm transition-all"
                 >
                   <List className="w-4 h-4" />
@@ -323,9 +323,9 @@ export function Watch() {
             </div>
           </div>
 
-          {/* Sidebar - Episodes List */}
-          {(!settings.theaterMode || window.innerWidth < 1024) && (
-            <div className="space-y-6">
+          {/* Sidebar - Episodes List (hidden in theater mode; theater renders it below the player) */}
+          {!settings.theaterMode && (
+            <div ref={episodesRef} className="space-y-6 scroll-mt-24">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-black text-white italic uppercase tracking-wider flex items-center gap-2">
                   <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
@@ -335,7 +335,7 @@ export function Watch() {
                   {episodes.length} TOTAL
                 </span>
               </div>
-              
+
               <div className="glass-panel p-4 rounded-2xl border border-white/5 max-h-[700px] overflow-hidden flex flex-col">
                 <EpisodeSelector
                   episodes={episodes}
@@ -346,21 +346,19 @@ export function Watch() {
             </div>
           )}
         </div>
-      </div>
 
-      {/* Theater Mode Overlay (when episodes are below) */}
-      {settings.theaterMode && (
-        <div className="max-w-[1600px] mx-auto px-4 pb-20 mt-8 grid grid-cols-1 lg:grid-cols-4 gap-8">
-          <div className="lg:col-span-3">
-             {/* Content continues below if needed */}
-          </div>
-          <div className="space-y-6">
-             {/* Episodes shifted here in theater mode if desired, or just below player */}
-             <div className="flex items-center justify-between">
+        {/* Theater Mode: episodes move below the full-width player */}
+        {settings.theaterMode && (
+          <div ref={episodesRef} className="mt-8 pb-20 grid grid-cols-1 lg:grid-cols-4 gap-8 scroll-mt-24">
+            <div className="lg:col-span-4 space-y-6">
+              <div className="flex items-center justify-between">
                 <h3 className="text-xl font-black text-white italic uppercase tracking-wider flex items-center gap-2">
                   <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
                   Episodes
                 </h3>
+                <span className="text-[10px] font-bold text-[var(--color-global-text-muted)] bg-white/5 px-2 py-1 rounded">
+                  {episodes.length} TOTAL
+                </span>
               </div>
               <div className="glass-panel p-4 rounded-2xl border border-white/5">
                 <EpisodeSelector
@@ -369,9 +367,10 @@ export function Watch() {
                   onSelect={handleSelectEpisode}
                 />
               </div>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
