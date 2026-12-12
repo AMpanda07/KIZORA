@@ -17,6 +17,21 @@ function copyStaticFiles() {
         fs.copyFileSync(srcCss, destCss);
         console.log('Copied kizora.css to dist/');
       }
+      
+      // Copy manifest and sw.js for PWA
+      const manifestSrc = path.join(__dirname, 'public', 'manifest.json');
+      const manifestDest = path.join(__dirname, 'dist', 'manifest.json');
+      if (fs.existsSync(manifestSrc)) {
+        fs.copyFileSync(manifestSrc, manifestDest);
+        console.log('Copied manifest.json to dist/');
+      }
+      
+      const swSrc = path.join(__dirname, 'public', 'sw.js');
+      const swDest = path.join(__dirname, 'dist', 'sw.js');
+      if (fs.existsSync(swSrc)) {
+        fs.copyFileSync(swSrc, swDest);
+        console.log('Copied sw.js to dist/');
+      }
     }
   };
 }

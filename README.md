@@ -312,6 +312,34 @@ KIZORA implements multiple layers of rate-limit protection:
 
 ---
 
+## Android App
+
+KIZORA is available as an Android APK that can be installed on your device:
+
+### Download & Install
+
+1. **Visit Releases**: Go to [Releases](https://github.com/AMpanda07/KIZORA/releases)
+2. **Download APK**: Find the latest Android release (`kizora-android.apk`)
+3. **Install**:
+   - Allow "Install unknown apps" in your device settings
+   - Tap the downloaded APK and follow the installation prompts
+
+### PWA Alternative (No APK Needed)
+
+You can also use KIZORA as a Progressive Web App (PWA):
+1. Open [kizora.vercel.app](https://kizora.vercel.app) in Chrome on Android
+2. Tap the ⋮ menu → **"Install KIZORA"**
+3. The app will be added to your home screen and work offline
+
+### APK Features
+- Stream anime in HD quality (subbed & dubbed)
+- Watchlist support
+- Episode navigation
+- Multi-server switching
+- Works offline when cached
+
+---
+
 ## License
 
 ISC © [AMpanda07](https://github.com/AMpanda07)

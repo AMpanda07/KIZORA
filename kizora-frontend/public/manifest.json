@@ -1,0 +1,28 @@
+{
+  "name": "KIZORA Anime",
+  "short_name": "KIZORA",
+  "description": "Stream anime online - watch subbed and dubbed anime for free in HD quality",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#E8E3D8",
+  "theme_color": "#722F37",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "48x46",
+      "type": "image/svg+xml"
+    }
+  ],
+  "category": "Entertainment",
+  "lang": "en-US",
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "filters": [
+    {
+      "protocol": "https",
+      "host": "kizora.vercel.app",
+      "path_pattern": "/.*"
+    }
+  ]
+}
