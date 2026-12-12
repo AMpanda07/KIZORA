@@ -75,6 +75,22 @@ app.get('/', (req, res) => {
   });
 });
 
+// ─── 404 ─────────────────────────────────────────────────────────────────────
+app.use((req, res) => {
+  res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
+});
+
+// ─── Global Error Handler ────────────────────────────────────────────────────
+// Keeps stack traces out of responses — the Express default handler leaks them
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed' || (err instanceof SyntaxError && err.status === 400)) {
+    return res.status(400).json({ message: 'Invalid JSON in request body' });
+  }
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error('[ERROR]', err);
+  res.status(status).json({ message: status >= 500 ? 'Internal server error' : err.message });
+});
+
 // ─── Start Server ─────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
 const HOST = '0.0.0.0'; // Required for Render — do not change to localhost
@@ -89,12 +105,7 @@ const shutdown = (signal) => {
   console.log(`[SERVER] ${signal} received — shutting down gracefully`);
   server.close(() => {
     console.log('[SERVER] HTTP server closed');
-    mongoose.connection.close(false).then(() => {
-      console.log('[SERVER] MongoDB connection closed');
-      process.exit(0);
-    }).catch(() => {
-      process.exit(0);
-    });
+    process.exit(0);
   });
 
   // Force exit if graceful shutdown takes longer than 10 s
