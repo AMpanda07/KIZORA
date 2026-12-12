@@ -60,14 +60,14 @@ export function Search() {
       <Reveal>
         <div className="relative text-center space-y-6 py-6">
           {/* Ambient glow */}
-          <div className="absolute left-1/2 top-0 -translate-x-1/2 w-[28rem] h-64 bg-[#EF5F18]/10 blur-[110px] rounded-full pointer-events-none" aria-hidden="true" />
+          <div className="absolute left-1/2 top-0 -translate-x-1/2 w-64 h-64 bg-[var(--color-primary-accent)]/10 blur-[110px] rounded-full pointer-events-none" aria-hidden="true" />
           <h1 className="relative text-display-xl">
             Find Your <span className="text-shimmer">Anime</span>
           </h1>
           <p className="relative text-lead max-w-2xl mx-auto">
             Search through thousands of anime titles, genres, and keywords to discover your next favorite series.
           </p>
-          <div className="relative max-w-2xl mx-auto">
+          <div className="relative max-w-lg mx-auto">
             <DropSearch
               placeholder="Search anime title, genre, or character..."
               autoFocus={true}

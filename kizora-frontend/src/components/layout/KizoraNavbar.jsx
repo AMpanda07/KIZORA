@@ -86,7 +86,7 @@ export const KizoraNavbar = () => {
         </div>
 
         {/* Search */}
-        <div className="flex-1 max-w-xs xl:max-w-sm mx-4 xl:mx-6 hidden md:block">
+        <div className="flex-1 max-w-[11rem] xl:max-w-[13rem] mx-3 xl:mx-4 hidden md:block">
           <DropSearch placeholder="Search anime..." autoFocus={false} />
         </div>
 
