@@ -141,7 +141,7 @@ export function AnimeDetails() {
                   <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)]">
                     {status}
                   </span>
-                  <span className="flex items-center gap-1.5 text-amber-400 font-bold text-sm text-[var(--color-primary-accent)]">
+                  <span className="flex items-center gap-1.5 text-[var(--color-primary-accent)] font-bold text-sm">
                     <Star className="w-4 h-4 fill-current" />
                     {score}
                   </span>
@@ -174,13 +174,13 @@ export function AnimeDetails() {
                 <button
                   onClick={handleToggleWatchlist}
                   className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-sm transition-all border ${
-                    watchlisted
+                    isWatchlisted(id)
                       ? 'bg-[var(--color-primary-accent)]/10 text-[var(--color-primary-accent)] border-[var(--color-primary-accent)]/30'
                       : 'bg-white/5 text-[var(--color-global-text)] border-white/10 hover:bg-white/10'
                   }`}
                 >
-                  <Bookmark className={`w-5 h-5 ${watchlisted ? 'fill-current' : ''}`} />
-                  {watchlisted ? 'In Watchlist' : 'Add to Watchlist'}
+                  <Bookmark className={`w-5 h-5 ${isWatchlisted(id) ? 'fill-current' : ''}`} />
+                  {isWatchlisted(id) ? 'In Watchlist' : 'Add to Watchlist'}
                 </button>
               </Reveal>
             </div>

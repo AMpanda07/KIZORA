@@ -55,7 +55,7 @@ export function Profile() {
           {user && (
             <button
               onClick={logout}
-              className="flex items-center gap-2 px-4 py-2 rounded-full text-red-300/90 hover:text-red-200 hover:bg-red-500/10 border border-transparent transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-full text-[var(--color-danger)]/90 hover:text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10 border border-transparent transition-colors"
             >
               <LogOut className="w-4 h-4" />
               Logout
@@ -66,7 +66,7 @@ export function Profile() {
 
       {/* Profile Edit Modal */}
       {isEditing && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[var(--z-index-modal-backdrop)] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="glass-panel rounded-3xl p-6 w-full max-w-md animate-scale-in">
             <h3 className="text-display-md text-[var(--color-global-text)] mb-4">Edit Profile</h3>
             <form onSubmit={handleSaveProfile} className="space-y-4">

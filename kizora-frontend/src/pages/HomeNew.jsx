@@ -266,7 +266,7 @@ export function HomeNew() {
       </section>
 
       {error && (
-        <div className="glass-panel rounded-3xl p-6 text-center text-red-300 border border-red-500/20">
+        <div className="glass-panel rounded-3xl p-6 text-center text-[var(--color-danger)] border border-[var(--color-danger)]/20">
           <p>Error loading content: {error.message}</p>
         </div>
       )}

@@ -30,7 +30,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
       {/* Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur z-40"
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[var(--z-index-modal-backdrop)]"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -39,7 +39,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
       {/* Side Panel */}
       <aside
         className={`
-          fixed top-0 left-0 h-full z-50 w-64
+          fixed top-0 left-0 h-full z-[var(--z-index-modal)] w-64
           glass-panel rounded-r-3xl
           transform transition-transform duration-300 ease-out
           ${isOpen ? 'translate-x-0' : '-translate-x-full'}
@@ -91,7 +91,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
             {user && (
               <button
                 onClick={logout}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-300/90 hover:text-red-200 hover:bg-red-500/10 transition-colors"
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[var(--color-danger)]/90 hover:text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10 transition-colors"
               >
                 <LogOutIcon className="w-5 h-5" aria-hidden="true" />
                 Logout

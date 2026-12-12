@@ -35,7 +35,7 @@ export const KizoraNavbar = () => {
     <>
       {/* Mobile menu button */}
       <button
-        className="lg:hidden fixed top-4 left-4 z-50 p-2.5 rounded-full glass-pill text-[var(--color-global-text)] hover:text-[var(--color-primary-accent)] transition-colors"
+        className="lg:hidden fixed top-4 left-4 z-[var(--z-index-navbar)] p-2.5 rounded-full glass-pill text-[var(--color-global-text)] hover:text-[var(--color-primary-accent)] transition-colors"
         onClick={() => setSideMenuOpen(true)}
         aria-label="Open menu"
         aria-expanded={sideMenuOpen}
@@ -48,7 +48,7 @@ export const KizoraNavbar = () => {
 
       {/* Desktop Navbar */}
       <nav
-        className={`hidden lg:flex lg:max-w-[1560px] 2xl:max-w-[1900px] mx-auto items-center justify-between px-6 fixed w-full z-50 transition-all duration-300 ${
+        className={`hidden lg:flex lg:max-w-[1560px] 2xl:max-w-[1900px] mx-auto items-center justify-between px-6 fixed w-full z-[var(--z-index-navbar)] transition-all duration-300 ${
           scrolled ? 'py-2 glass-nav shadow-lg' : 'py-3 bg-transparent border-b border-transparent'
         }`}
       >
@@ -144,11 +144,11 @@ export const KizoraNavbar = () => {
             {userMenuOpen && (
               <>
                 <div
-                  className="fixed inset-0 z-40"
+                  className="fixed inset-0 z-[var(--z-index-modal-backdrop)]"
                   onClick={() => setUserMenuOpen(false)}
                   aria-hidden="true"
                 />
-                <div className="absolute right-0 mt-3 w-60 glass-panel rounded-2xl shadow-xl py-2 z-50 animate-slide-down">
+                <div className="absolute right-0 mt-3 w-60 glass-panel rounded-2xl shadow-xl py-2 z-[var(--z-index-modal)] animate-slide-down">
                   {user ? (
                     <>
                       <div className="px-4 py-3 border-b border-white/5">
@@ -173,7 +173,7 @@ export const KizoraNavbar = () => {
                       </NavLink>
                       <button
                         onClick={logout}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-300/90 hover:text-red-200 hover:bg-red-500/10 transition-colors"
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[var(--color-danger)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger)]/10 transition-colors"
                       >
                         <LogOut className="w-4 h-4" />
                         Logout
@@ -198,7 +198,7 @@ export const KizoraNavbar = () => {
       </nav>
 
       {/* Mobile Search Bar */}
-      <div className="lg:hidden fixed top-16 left-0 right-0 px-4 pb-3 pt-1 z-40 bg-gradient-to-b from-[rgba(10,10,15,.85)] to-transparent backdrop-blur-md">
+      <div className="lg:hidden fixed top-16 left-0 right-0 px-4 pb-3 pt-1 z-[var(--z-index-navbar)] bg-gradient-to-b from-[#161820cc] to-transparent backdrop-blur-md">
         <DropSearch placeholder="Search anime..." autoFocus={false} />
       </div>
     </>
