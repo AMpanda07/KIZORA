@@ -8,6 +8,7 @@ import { ToasterProvider } from './components/common/Toaster';
 import { AppLayout } from './components/layout/AppLayout';
 import { HomeNew } from './pages/HomeNew';
 import { HomeHianime } from './pages/HomeHianime';
+import { Landing } from './pages/Landing';
 import { Search } from './pages/Search';
 import { Schedule } from './pages/Schedule';
 import { Watchlist } from './pages/Watchlist';
@@ -24,7 +25,8 @@ function App() {
             <ToasterProvider>
             <Routes>
               <Route path="/" element={<AppLayout />}>
-                <Route index element={<HomeHianime />} />
+                <Route index element={<Landing />} />
+                <Route path="home" element={<HomeHianime />} />
                 <Route path="search" element={<Search />} />
                 <Route path="schedule" element={<Schedule />} />
                 <Route path="watchlist" element={<Watchlist />} />

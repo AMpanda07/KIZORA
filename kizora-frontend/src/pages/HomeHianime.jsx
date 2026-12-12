@@ -44,10 +44,14 @@ export function HomeHianime() {
 
       {/* Mobile Header - fixed top, no search overlap */}
       <header className="lg:hidden fixed top-0 left-0 right-0 z-[var(--z-index-navbar)]">
-        <div className="flex items-center justify-between px-4 py-2 glass-panel shadow-sm">
+        <div className="flex items-center justify-between px-4 pt-safe py-2 glass-panel shadow-sm">
           <button
             className="flex items-center gap-2 rounded-full px-3 py-1.5 glass-pill text-[var(--color-global-text)] hover:text-[var(--color-primary-accent)] transition-colors"
             aria-label="Menu"
+            onClick={() => {
+              const sideMenu = document.getElementById('side-menu');
+              if (sideMenu) sideMenu.open = true;
+            }}
           >
             <Menu className="w-5 h-5" />
             <span className="text-sm font-medium">Menu</span>
@@ -75,19 +79,18 @@ export function HomeHianime() {
 
           {/* Content overlay */}
           <div className="relative z-10 w-full max-w-4xl mx-auto px-4 text-center">
-            {/* Logo */}
+            {/* Text Title instead of logo image */}
             <div className="mb-12">
-              <img
-                src="https://hianimez.org/images/logo.png"
-                alt="KiZORA"
-                className="h-20 md:h-24 w-auto mx-auto drop-shadow-lg"
-              />
+              <h1 className="text-5xl md:text-6xl font-bold text-white drop-shadow-2xl mb-4 inline-block">
+                <span className="bg-gradient-to-r from-[#722F37] via-white to-[#722F37]">Ki</span>
+                <span className="bg-gradient-to-r from-white via-[#722F37] to-white">ZORA</span>
+              </h1>
             </div>
 
             {/* Explore Library Button */}
             <Link
               to="/search"
-              className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white/90 text-[var(--color-global-text)] font-bold text-lg shadow-glow hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
+              className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white text-[var(--color-wine-red)] font-bold text-lg shadow-lg hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
             >
               Explore Library
               <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />

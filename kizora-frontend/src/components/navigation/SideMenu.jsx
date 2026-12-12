@@ -13,7 +13,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
   const { theme, toggleTheme } = useTheme();
 
   const menuItems = [
-    { to: '/', icon: Home, label: 'Home' },
+    { to: '/home', icon: Home, label: 'Home' },
     { to: '/search', icon: Search, label: 'Search' },
     { to: '/schedule', icon: Calendar, label: 'Schedule' },
     { to: '/watchlist', icon: Bookmark, label: 'Watchlist' },
