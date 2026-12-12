@@ -145,213 +145,230 @@ export function Watch() {
   };
 
   return (
-    <div className={`relative min-h-[calc(100vh-5rem)] ${settings.lightsOut ? 'bg-black text-white' : ''}`}>
-      {/* Ambient glow behind the player */}
-      {!settings.lightsOut && (
-        <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-[80%] h-72 bg-violet-600/15 blur-[120px] rounded-full pointer-events-none" aria-hidden="true" />
-      )}
-
-      {/* Top Navbar / Back */}
-      <div className="relative flex items-center justify-between mb-4 px-2 gap-2">
-        <button
-          onClick={() => navigate(`/anime/${animeId}`)}
-          className="flex items-center gap-2 text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] transition-colors glass-pill px-3 py-2 rounded-full"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span className="hidden sm:inline max-w-[220px] truncate">{anime?.title || 'Back to Anime'}</span>
-          <span className="sm:hidden">Back</span>
-        </button>
-
-        {/* Quick Toggles */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => updateSetting('theaterMode', !settings.theaterMode)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-              settings.theaterMode
-                ? 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] border-[var(--color-primary-accent-tr)] shadow-glow'
-                : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-transparent'
-            }`}
-            title="Toggle Theater Mode (Press 'T')"
-          >
-            <Tv className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Theater</span>
-          </button>
-
-          <button
-            onClick={() => updateSetting('lightsOut', !settings.lightsOut)}
-            className={`p-2 rounded-full border transition-all ${
-              settings.lightsOut
-                ? 'bg-violet-600/40 text-white border-violet-500/50 shadow-glow'
-                : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-transparent'
-            }`}
-            title="Toggle Lights Out (Press 'L')"
-          >
-            <Moon className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={() => updateSetting('autoplay', !settings.autoplay)}
-            className={`p-2 rounded-full border transition-all ${
-              settings.autoplay
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-                : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-transparent'
-            }`}
-            title="Toggle Autoplay"
-          >
-            <Play className="w-4 h-4" />
-          </button>
-        </div>
+    <div className={`relative min-h-screen ${settings.lightsOut ? 'bg-[#000000]' : 'bg-[#0b0c0f]'}`}>
+      {/* Ambient background glow */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[var(--color-primary-accent)] opacity-[0.03] blur-[120px] rounded-full" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-fuchsia-500 opacity-[0.02] blur-[120px] rounded-full" />
       </div>
 
-      {/* Main Player & Episodes Grid */}
-      <div className={`relative grid grid-cols-1 ${settings.theaterMode ? 'lg:grid-cols-1' : 'lg:grid-cols-4'} gap-6`}>
-        {/* Video Player Section - renders iframe or video element */}
-        <div className={settings.theaterMode ? 'lg:col-span-1' : 'lg:col-span-3 space-y-4'}>
-          <div className="relative aspect-video bg-black rounded-2xl overflow-hidden border border-white/10 shadow-2xl ring-1 ring-white/5">
-            {streamLoading && (
-              <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/80">
-                <div className="flex flex-col items-center gap-3 text-[var(--color-primary-accent)]">
-                  <Spinner size="lg" />
-                  <p className="text-sm font-medium">Loading episode...</p>
-                </div>
-              </div>
-            )}
-            {videoUrl ? (
-              isHls ? (
-                // HLS (m3u8) streams via hls.js
-                <HlsPlayer
-                  key={videoUrl}
-                  src={videoUrl}
-                  poster={anime?.coverImage}
-                  autoPlay={settings.autoplay}
-                  onError={handleStreamError}
-                />
-              ) : isIframe ? (
-                // Render iframe embed for streaming services
-                <iframe
-                  key={videoUrl} // Force re-mount on server/retry change
-                  src={videoUrl}
-                  title={`${anime?.title || 'Anime'} - Episode ${currentEpisode?.number || episodeId}`}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                  allowFullScreen
-                  className="w-full h-full"
-                />
-              ) : (
-                // Render video element for direct video URLs
-                <video
-                  src={videoUrl}
-                  controls
-                  autoPlay={settings.autoplay}
-                  className="w-full h-full object-contain"
-                  poster={anime?.coverImage}
-                  onCanPlay={() => console.log('Video loaded and can play')}
-                  onError={handleStreamError}
-                />
-              )
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center text-[var(--color-global-text-dim)]">
-                <p className="text-lg">No video stream available</p>
-              </div>
-            )}
-          </div>
+      <div className="relative max-w-[1600px] mx-auto px-4 py-6">
+        {/* Top Header */}
+        <div className="flex items-center justify-between mb-6 gap-4">
+          <button
+            onClick={() => navigate(`/anime/${animeId}`)}
+            className="group flex items-center gap-3 text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] transition-all glass-pill px-4 py-2 rounded-full border border-white/5"
+          >
+            <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
+            <span className="font-medium truncate max-w-[200px] sm:max-w-md">{anime?.title || 'Back'}</span>
+          </button>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 glass-panel p-4 rounded-2xl">
-            <div className="min-w-0">
-              <h1 className="text-display-md text-[var(--color-global-text)] truncate">
-                {anime?.title}
-              </h1>
-              <p className="text-sm text-[var(--color-global-text-dim)] flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[var(--color-primary-accent)]">
-                  <span className="live-dot" aria-hidden="true" />
-                  Episode {currentEpisode?.number || episodeId}
-                </span>
-                {currentEpisode?.title && <span className="truncate">· {currentEpisode.title}</span>}
-              </p>
-            </div>
-
-            {/* Server Switcher - show when multiple servers available */}
-            {streamData?.servers?.length > 1 && (
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-[var(--color-global-text-dim)] hidden sm:inline">Server:</span>
-                <div className="flex gap-1.5 flex-wrap">
-                  {streamData.servers.map((server, idx) => {
-                    const isActive = videoUrl === server.url;
-                    return (
-                      <button
-                        key={server.url || idx}
-                        onClick={() => {
-                          setStreamData(prev => ({
-                            ...prev,
-                            url: server.url,
-                            type: server.type,
-                            isIframe: server.isIframe,
-                          }));
-                        }}
-                        className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-                          isActive
-                            ? 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] border-[var(--color-primary-accent-tr)]'
-                            : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-transparent'
-                        }`}
-                        title={`Switch to ${server.name}`}
-                      >
-                        {server.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
+          <div className="flex items-center gap-2">
             <button
-              onClick={() => setShowEpisodesDrawer(!showEpisodesDrawer)}
-              className="lg:hidden flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] text-sm font-semibold shadow-glow hover:brightness-110 active:scale-95 transition-all"
+              onClick={() => updateSetting('theaterMode', !settings.theaterMode)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider border transition-all ${
+                settings.theaterMode
+                  ? 'bg-[var(--color-primary-accent)] text-black border-[var(--color-primary-accent)] shadow-glow'
+                  : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-white/10'
+              }`}
+              title="Theater Mode (T)"
             >
-              <List className="w-4 h-4" />
-              Episodes
+              <Tv className="w-4 h-4" />
+              <span className="hidden md:inline">Theater</span>
+            </button>
+            <button
+              onClick={() => updateSetting('lightsOut', !settings.lightsOut)}
+              className={`p-2.5 rounded-full border transition-all ${
+                settings.lightsOut
+                  ? 'bg-amber-400 text-black border-amber-400 shadow-glow'
+                  : 'glass-pill text-[var(--color-global-text-muted)] border-white/10'
+              }`}
+            >
+              <Moon className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* Sidebar Episodes List */}
-        {!settings.theaterMode && (
-          <div className="hidden lg:block space-y-4">
-            <h3 className="text-lg font-bold text-[var(--color-global-text)] flex items-center gap-2">
-              <List className="w-5 h-5 text-[var(--color-primary-accent)]" aria-hidden="true" />
-              Episodes ({episodes.length})
-            </h3>
-            <div className="glass-panel rounded-2xl p-4 max-h-[600px] overflow-y-auto">
-              <EpisodeSelector
-                episodes={episodes}
-                currentEpisodeId={currentEpisode?.id || episodeId}
-                onSelect={handleSelectEpisode}
-              />
+        {/* Main Content Layout */}
+        <div className={`grid grid-cols-1 ${settings.theaterMode ? 'gap-8' : 'lg:grid-cols-4 gap-8'}`}>
+          {/* Player Side */}
+          <div className={settings.theaterMode ? 'w-full' : 'lg:col-span-3 space-y-6'}>
+            <div className="relative aspect-video bg-black rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/5 group">
+              {streamLoading && (
+                <div className="absolute inset-0 flex items-center justify-center z-50 bg-[#000]/90 backdrop-blur-sm">
+                  <div className="flex flex-col items-center gap-4">
+                    <div className="w-12 h-12 border-4 border-[var(--color-primary-accent-tr)] border-t-[var(--color-primary-accent)] rounded-full animate-spin" />
+                    <p className="text-[var(--color-primary-accent)] font-bold tracking-widest uppercase text-xs">Initializing Stream</p>
+                  </div>
+                </div>
+              )}
+
+              {videoUrl ? (
+                isHls ? (
+                  <HlsPlayer
+                    key={videoUrl}
+                    src={videoUrl}
+                    poster={anime?.bannerImage}
+                    autoPlay={settings.autoplay}
+                    onError={handleStreamError}
+                  />
+                ) : isIframe ? (
+                  <iframe
+                    key={videoUrl}
+                    src={videoUrl}
+                    title={`${anime?.title} - Ep ${episodeId}`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    allowFullScreen
+                    className="w-full h-full border-0"
+                  />
+                ) : (
+                  <video
+                    src={videoUrl}
+                    controls
+                    autoPlay={settings.autoplay}
+                    className="w-full h-full object-contain"
+                    poster={anime?.bannerImage}
+                    onError={handleStreamError}
+                  />
+                )
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center text-[var(--color-global-text-muted)] bg-[#050505]">
+                  <div className="text-center space-y-4">
+                    <Tv className="w-16 h-16 mx-auto opacity-20" />
+                    <p className="text-xl font-medium">No playable stream found</p>
+                    <button onClick={() => setRetryKey(k => k + 1)} className="px-6 py-2 bg-white/5 hover:bg-white/10 rounded-full text-sm transition-colors border border-white/10">Retry Connection</button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Info and Servers Below Player */}
+            <div className="glass-panel p-6 rounded-2xl border border-white/5 space-y-6">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-3">
+                    <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight uppercase italic">
+                      {anime?.title}
+                    </h1>
+                    <span className="px-2 py-0.5 rounded bg-white/10 text-[var(--color-global-text-muted)] text-[10px] font-bold uppercase">
+                      Ep {episodeId}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-4 text-sm text-[var(--color-global-text-muted)]">
+                    <span className="flex items-center gap-1.5">
+                      <Star className="w-4 h-4 text-amber-400 fill-current" />
+                      {anime?.score || 'N/A'}
+                    </span>
+                    <span className="w-1 h-1 rounded-full bg-white/20" />
+                    <span>{anime?.status}</span>
+                    <span className="w-1 h-1 rounded-full bg-white/20" />
+                    <span className="text-[var(--color-primary-accent)] font-bold">{anime?.format}</span>
+                  </div>
+                </div>
+
+                {/* Server selection */}
+                {streamData?.servers?.length > 0 && (
+                  <div className="space-y-3">
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--color-global-text-muted)]">Select Server</p>
+                    <div className="flex flex-wrap gap-2">
+                      {streamData.servers.map((server) => {
+                        const isActive = videoUrl === server.url;
+                        return (
+                          <button
+                            key={server.id}
+                            onClick={() => {
+                              setStreamData(prev => ({
+                                ...prev,
+                                url: server.url,
+                                type: server.type,
+                                isIframe: server.isIframe,
+                              }));
+                            }}
+                            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
+                              isActive
+                                ? 'bg-[var(--color-primary-accent)] text-black border-[var(--color-primary-accent)] shadow-glow'
+                                : 'bg-white/5 text-[var(--color-global-text-muted)] hover:bg-white/10 border-white/5'
+                            }`}
+                          >
+                            {server.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/5">
+                <button
+                  onClick={() => {
+                    const nextEp = episodes.find(e => e.number === parseInt(episodeId) + 1);
+                    if (nextEp) handleSelectEpisode(nextEp);
+                  }}
+                  disabled={parseInt(episodeId) >= episodes.length}
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold text-sm border border-white/5 transition-all disabled:opacity-20"
+                >
+                  Next Episode
+                  <ArrowLeft className="w-4 h-4 rotate-180" />
+                </button>
+                <button
+                  onClick={() => setShowEpisodesDrawer(!showEpisodesDrawer)}
+                  className="lg:hidden flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-black font-bold text-sm transition-all"
+                >
+                  <List className="w-4 h-4" />
+                  Episodes
+                </button>
+              </div>
             </div>
           </div>
-        )}
+
+          {/* Sidebar - Episodes List */}
+          {(!settings.theaterMode || window.innerWidth < 1024) && (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-black text-white italic uppercase tracking-wider flex items-center gap-2">
+                  <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
+                  Episodes
+                </h3>
+                <span className="text-[10px] font-bold text-[var(--color-global-text-muted)] bg-white/5 px-2 py-1 rounded">
+                  {episodes.length} TOTAL
+                </span>
+              </div>
+              
+              <div className="glass-panel p-4 rounded-2xl border border-white/5 max-h-[700px] overflow-hidden flex flex-col">
+                <EpisodeSelector
+                  episodes={episodes}
+                  currentEpisodeId={episodeId}
+                  onSelect={handleSelectEpisode}
+                />
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Mobile Episodes Drawer */}
-      {showEpisodesDrawer && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-end animate-fade-in">
-          <div className="w-full max-w-sm glass-panel p-6 h-full overflow-y-auto animate-slide-in-right">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-[var(--color-global-text)]">Episodes</h3>
-              <button
-                onClick={() => setShowEpisodesDrawer(false)}
-                className="p-1.5 rounded-full text-[var(--color-global-text-dim)] hover:text-[var(--color-global-text)] hover:bg-white/5 transition-colors"
-                aria-label="Close episodes"
-              >
-                ✕
-              </button>
-            </div>
-            <EpisodeSelector
-              episodes={episodes}
-              currentEpisodeId={currentEpisode?.id || episodeId}
-              onSelect={(ep) => {
-                handleSelectEpisode(ep);
-                setShowEpisodesDrawer(false);
-              }}
-            />
+      {/* Theater Mode Overlay (when episodes are below) */}
+      {settings.theaterMode && (
+        <div className="max-w-[1600px] mx-auto px-4 pb-20 mt-8 grid grid-cols-1 lg:grid-cols-4 gap-8">
+          <div className="lg:col-span-3">
+             {/* Content continues below if needed */}
+          </div>
+          <div className="space-y-6">
+             {/* Episodes shifted here in theater mode if desired, or just below player */}
+             <div className="flex items-center justify-between">
+                <h3 className="text-xl font-black text-white italic uppercase tracking-wider flex items-center gap-2">
+                  <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
+                  Episodes
+                </h3>
+              </div>
+              <div className="glass-panel p-4 rounded-2xl border border-white/5">
+                <EpisodeSelector
+                  episodes={episodes}
+                  currentEpisodeId={episodeId}
+                  onSelect={handleSelectEpisode}
+                />
+              </div>
           </div>
         </div>
       )}

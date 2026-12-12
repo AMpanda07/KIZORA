@@ -23,7 +23,20 @@ const normalizeAnime = (item) => {
     status: item.status === 'RELEASING' ? 'Ongoing' : (item.status === 'FINISHED' ? 'Completed' : 'Upcoming'),
     releaseYear: item.seasonYear || new Date().getFullYear(),
     score: item.averageScore ? (item.averageScore / 10).toFixed(1) : null,
-    type: 'TV'
+    type: item.type || 'TV',
+    format: item.format || 'TV',
+    relations: (item.relations?.edges || [])
+      .filter(edge => edge.node.type === 'ANIME')
+      .map(edge => ({
+        id: String(edge.node.id),
+        malId: edge.node.idMal,
+        title: edge.node.title?.english || edge.node.title?.romaji || 'Untitled',
+        relationType: edge.relationType,
+        format: edge.node.format,
+        status: edge.node.status,
+        episodes: edge.node.episodes,
+        coverImage: edge.node.coverImage?.large
+      }))
   };
 };
 
@@ -44,6 +57,22 @@ const fetchAniListCatalog = async (sort = 'POPULARITY_DESC', perPage = 12, searc
           status
           seasonYear
           averageScore
+          format
+          relations {
+            edges {
+              relationType
+              node {
+                id
+                idMal
+                title { romaji english native }
+                type
+                format
+                status
+                episodes
+                coverImage { large }
+              }
+            }
+          }
         }
       }
     }

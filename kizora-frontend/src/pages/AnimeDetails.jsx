@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, Bookmark, Star, Film, Info, ArrowLeft, Clock3 } from 'lucide-react';
+import { Play, Bookmark, Star, Film, Info, ArrowLeft } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { AnimeCardGrid } from '../components/domain/AnimeCard';
 import { PageSpinner } from '../components/common/Spinner';
@@ -22,17 +22,18 @@ export function AnimeDetails() {
         const apiUrl = '/api/provider';
         const res = await fetch(`${apiUrl}/info/${id}`);
         const data = await res.json();
-        
+
         if (data) {
           setAnime(data);
-          setEpisodes(data.episodes || [
-            { id: '1', number: 1, title: 'Episode 1', duration: '24m' },
-            { id: '2', number: 2, title: 'Episode 2', duration: '24m' },
-            { id: '3', number: 3, title: 'Episode 3', duration: '24m' },
-          ]);
+          const total = parseInt(data.episodes || data.totalEpisodes, 10) || 12;
+          const eps = Array.from({ length: total }, (_, i) => ({
+            id: String(i + 1),
+            number: i + 1,
+            title: `Episode ${i + 1}`,
+          }));
+          setEpisodes(eps);
         }
 
-        // Fetch recommendations - use trending since recommendations endpoint redirects
         try {
           const recRes = await fetch(`${apiUrl}/trending`);
           const recData = await recRes.json();
@@ -63,7 +64,7 @@ export function AnimeDetails() {
         <h1 className="text-2xl font-bold text-white">Anime not found</h1>
         <button
           onClick={() => navigate('/')}
-          className="px-4 py-2 rounded-lg bg-purple-600 text-white font-medium hover:brightness-110 transition-all"
+          className="px-6 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-black font-bold"
         >
           Return Home
         </button>
@@ -71,22 +72,29 @@ export function AnimeDetails() {
     );
   }
 
-  const title = anime.title || anime.title_english || anime.title_romaji || 'Untitled';
-  const coverImage = anime.coverImage || anime.image || '';
+  const title = anime.title || 'Untitled';
+  const coverImage = anime.coverImage || '';
   const bannerImage = anime.bannerImage || coverImage;
   const description = anime.description || 'No description available.';
   const genres = anime.genres || [];
   const score = anime.averageScore || anime.score || 'N/A';
   const status = anime.status || 'Unknown';
-  const totalEpisodes = anime.episodes || episodes.length;
+  const totalEpisodes = anime.episodes || anime.totalEpisodes || episodes.length;
+
+  // Info endpoint returns `seasons` (self + prequel/sequel), catalog returns `relations`.
+  // Normalize both into one renderable list, excluding the current anime itself.
+  const relations = (anime.relations || (anime.seasons || [])
+    .filter(s => !s.isCurrent)
+    .map(s => ({
+      id: s._id,
+      title: s.title,
+      relationType: s.relation,
+      status: s.status,
+      coverImage: s.coverImage
+    }))).filter(r => String(r.id) !== String(id));
 
   const handlePlayFirst = () => {
-    if (episodes.length > 0) {
-      const firstEp = episodes[0];
-      navigate(`/watch/${id}/${firstEp.id || firstEp._id || 1}`);
-    } else {
-      navigate(`/watch/${id}/1`);
-    }
+    navigate(`/watch/${id}/1`);
   };
 
   const handleSelectEpisode = (ep) => {
@@ -95,155 +103,205 @@ export function AnimeDetails() {
   };
 
   return (
-    <div className="space-y-8 pb-12">
-      {/* Back Button */}
-      <button
-        onClick={() => navigate(-1)}
-        className="flex items-center gap-2 text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] transition-colors glass-pill px-3 py-2 rounded-full text-sm"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        Back
-      </button>
+    <div className="relative min-h-screen pb-20">
+      {/* Cinematic Hero Section */}
+      <div className="relative h-[50vh] md:h-[65vh] w-full overflow-hidden">
+        <div className="absolute inset-0">
+          <img
+            src={bannerImage}
+            alt=""
+            className="w-full h-full object-cover opacity-40 scale-105 blur-[2px]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#000000] via-transparent to-transparent" />
+        </div>
 
-      {/* Hero Banner Section */}
-      <Reveal>
-        <div className="relative rounded-3xl overflow-hidden glass-panel">
-          <div className="absolute inset-0 h-64 md:h-96 overflow-hidden">
-            <img
-              src={bannerImage}
-              alt=""
-              className="w-full h-full object-cover blur-md scale-110 opacity-30"
-              aria-hidden="true"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-global-primary-bg)] via-[rgba(10,10,15,.6)] to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-violet-600/10 to-transparent" />
-          </div>
+        <div className="relative h-full max-w-[1600px] mx-auto px-6 flex items-end pb-12">
+          <div className="flex flex-col md:flex-row gap-8 items-center md:items-end w-full">
+            {/* Poster with Glow */}
+            <Reveal className="flex-shrink-0 relative group">
+              <div className="absolute -inset-1 bg-gradient-to-b from-[var(--color-primary-accent)] to-fuchsia-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+              <div className="relative w-44 md:w-64 aspect-[2/3] rounded-xl overflow-hidden shadow-2xl border border-white/10">
+                <img src={coverImage} alt={title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              </div>
+            </Reveal>
 
-          <div className="relative p-6 md:p-10 flex flex-col md:flex-row gap-8 items-start">
-            <div className="w-44 sm:w-52 flex-shrink-0 mx-auto md:mx-0 rounded-2xl overflow-hidden shadow-2xl ring-1 ring-white/10 aspect-[2/3] animate-float-slow">
-              <img src={coverImage} alt={title} className="w-full h-full object-cover" />
-            </div>
-
-            <div className="flex-1 space-y-4 min-w-0">
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] border border-[var(--color-primary-accent-tr)] backdrop-blur-md">
+            {/* Title and Metadata */}
+            <div className="flex-1 space-y-6 text-center md:text-left min-w-0">
+              <Reveal className="space-y-4">
+                <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                  <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-[var(--color-primary-accent)] text-black">
                     {status}
                   </span>
-                  <span className="flex items-center gap-1 text-amber-300 font-semibold text-sm">
-                    <Star className="w-4 h-4 fill-current" aria-hidden="true" />
+                  <span className="flex items-center gap-1.5 text-amber-400 font-bold text-sm">
+                    <Star className="w-4 h-4 fill-current" />
                     {score}
                   </span>
-                  <span className="flex items-center gap-1 text-[var(--color-global-text-muted)] text-sm">
-                    <Clock3 className="w-3.5 h-3.5" aria-hidden="true" />
-                    {totalEpisodes} Episodes
+                  <span className="text-[var(--color-global-text-muted)] text-sm font-medium">
+                    {anime.releaseYear} • {anime.format || 'TV'} • {totalEpisodes} EPS
                   </span>
                 </div>
-                <h1 className="text-display-lg text-[var(--color-global-text)]">{title}</h1>
-              </div>
+                
+                <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white leading-tight tracking-tighter uppercase italic">
+                  {title}
+                </h1>
 
-              {genres.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap justify-center md:justify-start gap-2">
                   {genres.map((genre, idx) => (
-                    <span
-                      key={idx}
-                      className="px-3 py-1 text-xs font-medium rounded-full glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] transition-colors"
-                    >
+                    <span key={idx} className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full border border-white/10 bg-white/5 text-[var(--color-global-text-muted)] hover:text-white hover:border-[var(--color-primary-accent)] transition-all">
                       {genre}
                     </span>
                   ))}
                 </div>
-              )}
+              </Reveal>
 
-              <p className="text-lead line-clamp-4">
-                {description.replace(/<[^>]*>/g, '')}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Reveal className="flex flex-wrap items-center justify-center md:justify-start gap-4">
                 <button
                   onClick={handlePlayFirst}
-                  className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-bold shadow-glow hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
+                  className="flex items-center gap-3 px-10 py-4 rounded-2xl bg-[var(--color-primary-accent)] text-black font-black uppercase tracking-widest text-sm shadow-[0_0_30px_rgba(90,110,58,0.4)] hover:brightness-110 hover:-translate-y-1 transition-all active:scale-95"
                 >
-                  <Play className="w-5 h-5 fill-current" aria-hidden="true" />
-                  Play Episode 1
+                  <Play className="w-6 h-6 fill-current" />
+                  Watch Now
                 </button>
-
                 <button
                   onClick={() => setIsWatchlisted(!isWatchlisted)}
-                  className={`flex items-center gap-2 px-5 py-3 rounded-full border transition-all ${
+                  className={`flex items-center gap-2 px-8 py-4 rounded-2xl font-bold text-sm transition-all border ${
                     isWatchlisted
-                      ? 'bg-amber-400/15 text-amber-300 border-amber-400/30 shadow-glow'
-                      : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-transparent hover:border-[var(--color-primary-accent-tr)]'
+                      ? 'bg-amber-400/10 text-amber-400 border-amber-400/20'
+                      : 'bg-white/5 text-white border-white/10 hover:bg-white/10'
                   }`}
                 >
-                  <Bookmark className={`w-5 h-5 ${isWatchlisted ? 'fill-current' : ''}`} aria-hidden="true" />
+                  <Bookmark className={`w-5 h-5 ${isWatchlisted ? 'fill-current' : ''}`} />
                   {isWatchlisted ? 'In Watchlist' : 'Add to Watchlist'}
                 </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Reveal>
-
-      {/* Episodes & Details Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Episodes List (2 cols) */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-display-md flex items-center gap-2">
-              <span className="w-1 h-7 bg-gradient-to-b from-[var(--color-primary-accent)] to-fuchsia-400 rounded-full" aria-hidden="true" />
-              <Film className="w-5 h-5 text-[var(--color-primary-accent)]" aria-hidden="true" />
-              Episodes
-            </h2>
-            <span className="text-sm text-[var(--color-global-text-dim)]">{episodes.length} episodes available</span>
-          </div>
-
-          <div className="glass-panel rounded-2xl p-4">
-            <EpisodeSelector
-              episodes={episodes}
-              onSelect={handleSelectEpisode}
-              maxVisible={12}
-            />
-          </div>
-        </div>
-
-        {/* Sidebar Info */}
-        <div className="space-y-6">
-          <div className="glass-panel rounded-2xl p-6 space-y-4">
-            <h3 className="text-lg font-bold text-[var(--color-global-text)] flex items-center gap-2">
-              <Info className="w-5 h-5 text-[var(--color-primary-accent)]" aria-hidden="true" />
-              Information
-            </h3>
-
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between py-1.5 border-b border-white/5">
-                <span className="text-[var(--color-global-text-dim)]">Format</span>
-                <span className="font-medium text-[var(--color-global-text)]">{anime.format || 'TV'}</span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-white/5">
-                <span className="text-[var(--color-global-text-dim)]">Status</span>
-                <span className="font-medium text-[var(--color-global-text)]">{status}</span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-white/5">
-                <span className="text-[var(--color-global-text-dim)]">Episodes</span>
-                <span className="font-medium text-[var(--color-global-text)]">{totalEpisodes}</span>
-              </div>
-              <div className="flex justify-between py-1.5">
-                <span className="text-[var(--color-global-text-dim)]">Average Score</span>
-                <span className="font-medium text-[var(--color-primary-accent)]">{score}</span>
-              </div>
+              </Reveal>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Recommendations */}
-      {recommendations.length > 0 && (
-        <Reveal className="space-y-4 pt-4">
-          <h2 className="text-display-md">Recommended Anime</h2>
-          <AnimeCardGrid animeList={recommendations} />
-        </Reveal>
-      )}
+      {/* Content Grid */}
+      <div className="max-w-[1600px] mx-auto px-6 mt-12 grid grid-cols-1 lg:grid-cols-4 gap-12">
+        {/* Left Column - Main Details */}
+        <div className="lg:col-span-3 space-y-12">
+          {/* Synopsis Section */}
+          <section className="space-y-4">
+            <h2 className="text-xl font-black text-white italic uppercase tracking-widest flex items-center gap-3">
+              <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
+              Synopsis
+            </h2>
+            <div className="glass-panel p-6 rounded-2xl border border-white/5">
+              <p className="text-lg leading-relaxed text-[var(--color-global-text-muted)] font-medium">
+                {description.replace(/<[^>]*>/g, '')}
+              </p>
+            </div>
+          </section>
+
+          {/* Relations (Seasons) Section */}
+          {relations.length > 0 && (
+            <section className="space-y-6">
+              <h2 className="text-xl font-black text-white italic uppercase tracking-widest flex items-center gap-3">
+                <span className="w-1.5 h-6 bg-fuchsia-500 rounded-full" />
+                Seasons & Relations
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                {relations.map((rel) => (
+                  <button
+                    key={rel.id}
+                    onClick={() => navigate(`/anime/${rel.id}`)}
+                    className="group relative aspect-[2/3] rounded-xl overflow-hidden border border-white/5 hover:border-[var(--color-primary-accent)] transition-all text-left"
+                  >
+                    {rel.coverImage ? (
+                      <img src={rel.coverImage} alt={rel.title} className="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500" />
+                    ) : (
+                      <div className="w-full h-full bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
+                        <Film className="w-8 h-8 text-white/20" />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
+                    <div className="absolute bottom-0 left-0 right-0 p-3">
+                      <p className="text-[10px] font-black uppercase text-[var(--color-primary-accent)] mb-0.5">{(rel.relationType || 'Related').replace(/_/g, ' ')}</p>
+                      <p className="text-xs font-bold text-white line-clamp-2 leading-tight">{rel.title}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Episode Section */}
+          <section className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-black text-white italic uppercase tracking-widest flex items-center gap-3">
+                <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
+                Episodes
+              </h2>
+              <span className="text-[10px] font-bold text-[var(--color-global-text-muted)] bg-white/5 px-3 py-1.5 rounded-full border border-white/5 uppercase tracking-tighter">
+                {episodes.length} Episodes Available
+              </span>
+            </div>
+            <div className="glass-panel p-4 rounded-3xl border border-white/5 overflow-hidden">
+              <EpisodeSelector
+                episodes={episodes}
+                onSelect={handleSelectEpisode}
+              />
+            </div>
+          </section>
+        </div>
+
+        {/* Right Column - Information Sidebar */}
+        <aside className="space-y-8">
+          <section className="glass-panel p-6 rounded-3xl border border-white/5 space-y-6">
+            <h3 className="text-lg font-black text-white italic uppercase tracking-widest flex items-center gap-3 border-b border-white/5 pb-4">
+              <Info className="w-5 h-5 text-[var(--color-primary-accent)]" />
+              Details
+            </h3>
+            
+            <div className="space-y-4">
+              {[
+                { label: 'Type', value: anime.format || 'TV' },
+                { label: 'Status', value: status },
+                { label: 'Aired', value: anime.releaseYear },
+                { label: 'Score', value: score, highlight: true },
+                { label: 'Japanese', value: anime.japaneseTitle },
+              ].map((item, i) => (
+                <div key={i} className="flex flex-col gap-1">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-[var(--color-global-text-muted)]">{item.label}</span>
+                  <span className={`text-sm font-bold truncate ${item.highlight ? 'text-[var(--color-primary-accent)]' : 'text-white'}`}>
+                    {item.value || 'Unknown'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Recommendations Sidebar (Mini) */}
+          {recommendations.length > 0 && (
+            <section className="space-y-4">
+              <h3 className="text-lg font-black text-white italic uppercase tracking-widest flex items-center gap-3">
+                Related
+              </h3>
+              <div className="space-y-3">
+                {recommendations.slice(0, 3).map((rec) => (
+                  <button
+                    key={rec._id}
+                    onClick={() => navigate(`/anime/${rec._id}`)}
+                    className="w-full flex gap-3 p-2 rounded-xl hover:bg-white/5 transition-all text-left group"
+                  >
+                    <div className="w-16 h-20 flex-shrink-0 rounded-lg overflow-hidden border border-white/5">
+                      <img src={rec.coverImage} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
+                    </div>
+                    <div className="flex-1 min-w-0 flex flex-col justify-center">
+                      <p className="text-sm font-bold text-white line-clamp-1 group-hover:text-[var(--color-primary-accent)] transition-colors">{rec.title}</p>
+                      <p className="text-[10px] font-medium text-[var(--color-global-text-muted)] mt-1 uppercase tracking-wider">{rec.status}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }

@@ -133,7 +133,9 @@ const normalizeAniListAnime = async (media) => {
           title: edge.node.title.english || edge.node.title.romaji || 'Untitled Anime',
           isCurrent: false,
           relation: edge.relationType,
-          status: edge.node.status
+          status: edge.node.status,
+          format: edge.node.format,
+          coverImage: edge.node.coverImage?.large || null
         });
       }
     });
