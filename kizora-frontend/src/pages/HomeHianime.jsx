@@ -1,9 +1,8 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Menu, Search, Play, Film, Star, ArrowRight, User } from 'lucide-react';
+import { Menu, Play, Film, Star, ArrowRight, User } from 'lucide-react';
 import { AnimeCard } from '../components/domain/AnimeCard';
 import { Reveal } from '../components/common/Reveal';
-import { GridSkeleton } from '../components/common/Skeleton';
 import { useAnime } from '../hooks/useAnime';
 import { KizoraNavbar } from './HomeHianimeNavbar';
 
@@ -80,34 +79,15 @@ export function HomeHianime() {
             <div className="mb-12">
               <img
                 src="https://hianimez.org/images/logo.png"
-                alt="HiAnime"
+                alt="KiZORA"
                 className="h-20 md:h-24 w-auto mx-auto drop-shadow-lg"
               />
             </div>
 
-            {/* Search Form */}
-            <form action="/filter" className="mb-10">
-              <div className="relative max-w-2xl mx-auto">
-                <input
-                  type="text"
-                  name="keyword"
-                  placeholder="Search anime episodes..."
-                  className="w-full px-6 py-4 rounded-full border-2 border-[var(--color-global-border-color)] bg-[var(--color-global-primary-bg)]/90 text-[var(--color-global-text)] text-lg placeholder:text-[var(--color-global-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-accent)] focus:border-transparent shadow-lg"
-                  aria-label="Search anime"
-                />
-                <button
-                  type="submit"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 px-5 py-2 rounded-full bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-semibold hover:brightness-110 transition-all shadow-glow"
-                >
-                  <Search className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
-            </form>
-
             {/* Explore Library Button */}
             <Link
               to="/search"
-              className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-bold text-lg shadow-glow hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
+              className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white/90 text-[var(--color-global-text)] font-bold text-lg shadow-glow hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
             >
               Explore Library
               <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
@@ -127,8 +107,8 @@ export function HomeHianime() {
 
             {/* Description */}
             <p className="mt-8 max-w-2xl mx-auto text-md text-[var(--color-global-text-muted)] leading-relaxed">
-              Welcome to <strong>HiAnime</strong>, the premier site for free online anime streaming.
-              Whether you are a casual viewer or a die-hard anime fan, <strong>HiAnime</strong> provides
+              Welcome to <strong>KiZORA</strong>, the premier site for free online anime streaming.
+              Whether you are a casual viewer or a die-hard anime fan, <strong>KiZORA</strong> provides
               an unmatched library of high-quality anime titles. From classic series to the latest trending
               releases, our platform makes sure you never miss out on the anime content you love.
             </p>
@@ -215,7 +195,11 @@ export function HomeHianime() {
             </div>
 
             {loading ? (
-              <GridSkeleton count={10} />
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                {[...Array(10)].map((_, i) => (
+                  <div key={i} className="aspect-[2/3] bg-[var(--color-global-card)]/50 rounded-xl animate-pulse" />
+                ))}
+              </div>
             ) : trending.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {trending.map((anime, index) => (
