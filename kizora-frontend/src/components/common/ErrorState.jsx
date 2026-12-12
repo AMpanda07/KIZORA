@@ -36,7 +36,7 @@ export function ErrorState({
 
         {/* Content */}
         <div>
-          <h1 className="text-2xl font-bold text-white mb-2" id="error-title">
+          <h1 className="text-2xl font-bold text-[var(--color-global-text)] mb-2" id="error-title">
             {title}
           </h1>
           <p className="text-[var(--color-global-text-dim)] mb-4 max-w-md mx-auto" id="error-message">
@@ -48,7 +48,7 @@ export function ErrorState({
             {showRetry && onRetry && (
               <button
                 onClick={onRetry}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EF5F18]/15 text-[#FF9E57] font-medium hover:bg-[#EF5F18]/25 transition-colors border border-[#EF5F18]/30"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--color-primary-accent)]/15 text-[var(--color-primary-accent)] font-medium hover:bg-[var(--color-primary-accent)]/25 transition-colors border border-[var(--color-primary-accent)]/30"
                 aria-label="Retry last action"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />

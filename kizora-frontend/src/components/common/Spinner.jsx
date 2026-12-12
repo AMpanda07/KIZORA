@@ -10,7 +10,7 @@ export function Spinner({ size = 'md', className = '', 'aria-label': ariaLabel =
 
   return (
     <svg
-      className={`animate-spin text-[#FF8A3D] ${sizeClasses[size]} ${className}`}
+      className={`animate-spin text-[var(--color-primary-accent)] ${sizeClasses[size]} ${className}`}
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 24 24"

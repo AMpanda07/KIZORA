@@ -1,11 +1,12 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Play, Sparkles, Flame, ArrowRight, Star, MonitorPlay } from 'lucide-react';
 import { GridSkeleton } from '../components/common/Skeleton';
 import { AnimeCard } from '../components/domain/AnimeCard';
 import { Reveal } from '../components/common/Reveal';
 import { LiveClock } from '../components/common/LiveClock';
 import { useAnime } from '../hooks/useAnime';
+import { getWatchProgress } from '../utils/progress';
 
 const TICKER_GENRES = [
   'Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror', 'Mahou Shoujo',
@@ -17,7 +18,7 @@ function SectionHeader({ title, icon: Icon, action }) {
   return (
     <div className="flex items-center justify-between gap-4 mb-4">
       <h2 className="text-display-md flex items-center gap-3">
-        <span className="w-1 h-7 bg-gradient-to-b from-[var(--color-primary-accent)] to-[#FF8A3D] rounded-full shadow-glow" />
+        <span className="w-1 h-7 bg-gradient-to-b from-[var(--color-primary-accent)] to-[var(--color-primary-accent-dk)] rounded-full shadow-glow" />
         {Icon && <Icon className="w-5 h-5 text-[var(--color-primary-accent)]" aria-hidden="true" />}
         {title}
       </h2>
@@ -42,10 +43,6 @@ export function HomeNew() {
     return Array.isArray(popularData) ? popularData : [];
   }, [popularData]);
 
-  const continueWatching = React.useMemo(() => {
-    return Array.isArray(popularData) ? popularData.slice(0, 10) : [];
-  }, [popularData]);
-
   // Hero collage: pick three posters that always have art
   const heroArt = React.useMemo(() => {
     const pool = (Array.isArray(spotlightData) && spotlightData.length ? spotlightData : allPopular) || [];
@@ -54,6 +51,12 @@ export function HomeNew() {
 
   const catalogCount = allPopular.length || featured.length;
 
+  // Real Continue Watching: read locally saved progress (fresh on every visit)
+  const [watchProgress, setWatchProgress] = React.useState([]);
+  React.useEffect(() => {
+    setWatchProgress(getWatchProgress());
+  }, []);
+
   return (
     <div className="space-y-10 md:space-y-14">
       {/* ── Cinematic Hero ── */}
@@ -61,8 +64,8 @@ export function HomeNew() {
         <Reveal>
           <div className="relative glass-panel rounded-3xl overflow-hidden">
             {/* Inner glow orbs */}
-            <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#EF5F18]/12 blur-[100px] pointer-events-none" aria-hidden="true" />
-            <div className="absolute -bottom-32 -right-16 w-[28rem] h-[28rem] rounded-full bg-[#5E4AC8]/25 blur-[110px] pointer-events-none" aria-hidden="true" />
+            <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[var(--color-primary-accent)]/12 blur-[100px] pointer-events-none" aria-hidden="true" />
+            <div className="absolute -bottom-32 -right-16 w-[28rem] h-[28rem] rounded-full bg-[var(--color-primary-accent)]/25 blur-[110px] pointer-events-none" aria-hidden="true" />
 
             <div className="relative flex flex-col lg:flex-row items-start lg:items-center gap-8 lg:gap-12 p-6 sm:p-10 lg:p-14">
               {/* Copy */}
@@ -105,12 +108,12 @@ export function HomeNew() {
                 {/* Live stats strip */}
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-[var(--color-global-text-dim)]">
                   <span className="flex items-center gap-1.5">
-                    <Flame className="w-3.5 h-3.5 text-orange-400" aria-hidden="true" />
+                    <Flame className="w-3.5 h-3.5 text-[var(--color-primary-accent)]" aria-hidden="true" />
                     <strong className="text-[var(--color-global-text)] tabular-nums">{catalogCount > 0 ? `${catalogCount}+` : '—'}</strong>
                     titles live
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <Star className="w-3.5 h-3.5 text-amber-300 fill-current" aria-hidden="true" />
+                    <Star className="w-3.5 h-3.5 text-[var(--color-primary-accent)] fill-current" aria-hidden="true" />
                     HD · Sub & Dub
                   </span>
                   <LiveClock className="hidden sm:flex" />
@@ -119,7 +122,7 @@ export function HomeNew() {
 
               {/* Floating poster collage */}
               <div className="relative hidden sm:block w-64 md:w-80 flex-shrink-0 self-center" aria-hidden="true">
-                <div className="absolute inset-8 rounded-full bg-[#EF5F18]/20 blur-[70px]" />
+                <div className="absolute inset-8 rounded-full bg-[var(--color-primary-accent)]/20 blur-[70px]" />
                 <div className="relative h-80 md:h-96">
                   {heroArt.map((anime, i) => (
                     <div
@@ -142,7 +145,7 @@ export function HomeNew() {
                     </div>
                   ))}
                   {heroArt.length === 0 && (
-                    <div className="absolute right-6 top-6 w-40 aspect-[2/3] rounded-2xl bg-gradient-to-br from-[#EF5F18]/25 to-[#3D2E8C]/60 border border-white/10" />
+                    <div className="absolute right-6 top-6 w-40 aspect-[2/3] rounded-2xl bg-gradient-to-br from-[var(--color-primary-accent)]/25 to-[var(--color-global-card)]/60 border border-white/10" />
                   )}
                 </div>
               </div>
@@ -169,25 +172,50 @@ export function HomeNew() {
         </div>
       </Reveal>
 
-      {/* ── Continue Watching (horizontal rail) ── */}
-      <section id="continue-section">
-        <SectionHeader title="Continue Watching" />
-        {loading ? (
-          <GridSkeleton count={6} />
-        ) : continueWatching.length > 0 ? (
+      {/* ── Continue Watching (real progress, horizontal rail) ── */}
+      {watchProgress.length > 0 && (
+        <section id="continue-section">
+          <SectionHeader title="Continue Watching" />
           <div className="rail -mx-4 px-4 md:mx-0 md:px-0">
-            {continueWatching.map((anime, index) => (
-              <Reveal key={anime.id || index} delay={index * 60} className="w-[150px] sm:w-[170px] md:w-[190px]">
-                <AnimeCard anime={anime} className="group" />
+            {watchProgress.slice(0, 10).map((item, index) => (
+              <Reveal key={item.id} delay={index * 60} className="w-[150px] sm:w-[170px] md:w-[190px]">
+                <NavLink
+                  to={`/watch/${item.id}/${item.episode}`}
+                  className="group lift relative flex flex-col rounded-xl overflow-hidden border border-white/[.06] bg-[var(--color-global-card)]/85 backdrop-blur-md hover:border-[var(--color-primary-accent-tr)] hover:shadow-glow"
+                  aria-label={`Resume ${item.title} episode ${item.episode}`}
+                >
+                  <div className="relative aspect-[2/3] overflow-hidden">
+                    {item.coverImage ? (
+                      <img
+                        src={item.coverImage}
+                        alt={item.title}
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-[var(--color-global-card)]/50 to-[var(--color-global-surface)]/80 flex items-center justify-center">
+                        <Play className="w-12 h-12 text-[var(--color-primary-accent)]/60" aria-hidden="true" />
+                      </div>
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
+                    <span className="absolute bottom-2 left-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)]">
+                      EP {item.episode}
+                    </span>
+                  </div>
+                  <div className="p-3 space-y-1">
+                    <h3 className="font-medium text-[var(--color-global-text)] text-sm line-clamp-1 group-hover:text-[var(--color-primary-accent)] transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-[10px] uppercase tracking-wider text-[var(--color-global-text-muted)]">
+                      Resume watching
+                    </p>
+                  </div>
+                </NavLink>
               </Reveal>
             ))}
           </div>
-        ) : (
-          <div className="glass-panel rounded-3xl p-12 text-center text-[var(--color-global-text-muted)]">
-            <p className="text-lg">No continue watching yet. Start watching an anime to see it here.</p>
-          </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* ── Featured ── */}
       <section id="featured-section">

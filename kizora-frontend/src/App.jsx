@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './providers/ThemeProvider';
 import { SettingsProvider } from './providers/SettingsProvider';
 import { AuthProvider } from './providers/AuthProvider';
+import { WatchlistProvider } from './providers/WatchlistProvider';
 import { ToasterProvider } from './components/common/Toaster';
 import { AppLayout } from './components/layout/AppLayout';
 import { HomeNew } from './pages/HomeNew';
@@ -18,7 +19,8 @@ function App() {
     <ThemeProvider>
       <SettingsProvider>
         <AuthProvider>
-          <ToasterProvider>
+          <WatchlistProvider>
+            <ToasterProvider>
             <Routes>
               <Route path="/" element={<AppLayout />}>
                 <Route index element={<HomeNew />} />
@@ -31,7 +33,8 @@ function App() {
               <Route path="/watch/:animeId/:episodeId" element={<Watch />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-          </ToasterProvider>
+            </ToasterProvider>
+          </WatchlistProvider>
         </AuthProvider>
       </SettingsProvider>
     </ThemeProvider>

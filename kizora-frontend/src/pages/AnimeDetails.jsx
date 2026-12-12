@@ -5,6 +5,8 @@ import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { AnimeCardGrid } from '../components/domain/AnimeCard';
 import { PageSpinner } from '../components/common/Spinner';
 import { Reveal } from '../components/common/Reveal';
+import { useWatchlist } from '../providers/WatchlistProvider';
+import { useToast } from '../components/common/Toaster';
 
 export function AnimeDetails() {
   const { id } = useParams();
@@ -13,7 +15,8 @@ export function AnimeDetails() {
   const [episodes, setEpisodes] = React.useState([]);
   const [recommendations, setRecommendations] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
-  const [isWatchlisted, setIsWatchlisted] = React.useState(false);
+  const { isWatchlisted, toggleWatchlist } = useWatchlist();
+  const toast = useToast();
 
   React.useEffect(() => {
     const fetchDetails = async () => {
@@ -61,10 +64,10 @@ export function AnimeDetails() {
   if (!anime) {
     return (
       <div className="text-center py-24 space-y-4">
-        <h1 className="text-2xl font-bold text-white">Anime not found</h1>
+        <h1 className="text-2xl font-bold text-[var(--color-global-text)]">Anime not found</h1>
         <button
           onClick={() => navigate('/')}
-          className="px-6 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-[#261A66] font-bold"
+          className="px-6 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-bold"
         >
           Return Home
         </button>
@@ -93,6 +96,11 @@ export function AnimeDetails() {
       coverImage: s.coverImage
     }))).filter(r => String(r.id) !== String(id));
 
+  const handleToggleWatchlist = () => {
+    const added = toggleWatchlist(anime);
+    toast.success(added ? 'Added to watchlist' : 'Removed from watchlist');
+  };
+
   const handlePlayFirst = () => {
     navigate(`/watch/${id}/1`);
   };
@@ -112,15 +120,15 @@ export function AnimeDetails() {
             alt=""
             className="w-full h-full object-cover opacity-40 scale-105 blur-[2px]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#261A66] via-[#261A66]/60 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#261A66] via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-global-primary-bg)] via-[var(--color-global-primary-bg)]/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-global-primary-bg)] via-transparent to-transparent" />
         </div>
 
         <div className="relative min-h-[50vh] md:min-h-[65vh] max-w-[1600px] mx-auto px-4 sm:px-6 flex items-end pt-28 pb-10 md:pb-12">
           <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-center md:items-end w-full">
             {/* Poster with Glow */}
             <Reveal className="flex-shrink-0 relative group">
-              <div className="absolute -inset-1 bg-gradient-to-b from-[var(--color-primary-accent)] to-[#FF8A3D] rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
+              <div className="absolute -inset-1 bg-gradient-to-b from-[var(--color-primary-accent)] to-[var(--color-primary-accent-dk)] rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000"></div>
               <div className="relative w-36 sm:w-44 md:w-64 aspect-[2/3] rounded-xl overflow-hidden shadow-2xl border border-white/10">
                 <img src={coverImage} alt={title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
               </div>
@@ -130,10 +138,10 @@ export function AnimeDetails() {
             <div className="flex-1 space-y-6 text-center md:text-left min-w-0">
               <Reveal className="space-y-4">
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                  <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-[var(--color-primary-accent)] text-[#261A66]">
+                  <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)]">
                     {status}
                   </span>
-                  <span className="flex items-center gap-1.5 text-amber-400 font-bold text-sm">
+                  <span className="flex items-center gap-1.5 text-amber-400 font-bold text-sm text-[var(--color-primary-accent)]">
                     <Star className="w-4 h-4 fill-current" />
                     {score}
                   </span>
@@ -142,13 +150,13 @@ export function AnimeDetails() {
                   </span>
                 </div>
                 
-                <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black text-white leading-tight tracking-tighter uppercase italic break-words">
+                <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black text-[var(--color-global-text)] leading-tight tracking-tighter uppercase italic break-words">
                   {title}
                 </h1>
 
                 <div className="flex flex-wrap justify-center md:justify-start gap-2">
                   {genres.map((genre, idx) => (
-                    <span key={idx} className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full border border-white/10 bg-white/5 text-[var(--color-global-text-muted)] hover:text-white hover:border-[var(--color-primary-accent)] transition-all">
+                    <span key={idx} className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full border border-white/10 bg-white/5 text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:border-[var(--color-primary-accent)] transition-all">
                       {genre}
                     </span>
                   ))}
@@ -158,21 +166,21 @@ export function AnimeDetails() {
               <Reveal className="flex flex-wrap items-center justify-center md:justify-start gap-3 sm:gap-4">
                 <button
                   onClick={handlePlayFirst}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-3 px-6 sm:px-10 py-3.5 sm:py-4 rounded-2xl bg-[var(--color-primary-accent)] text-[#261A66] font-black uppercase tracking-widest text-sm shadow-[0_0_30px_rgba(239,95,24,0.4)] hover:brightness-110 hover:-translate-y-1 transition-all active:scale-95"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-3 px-6 sm:px-10 py-3.5 sm:py-4 rounded-2xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-black uppercase tracking-widest text-sm shadow-glow hover:brightness-110 hover:-translate-y-1 transition-all active:scale-95"
                 >
                   <Play className="w-6 h-6 fill-current" />
                   Watch Now
                 </button>
                 <button
-                  onClick={() => setIsWatchlisted(!isWatchlisted)}
+                  onClick={handleToggleWatchlist}
                   className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-sm transition-all border ${
-                    isWatchlisted
-                      ? 'bg-amber-400/10 text-amber-400 border-amber-400/20'
-                      : 'bg-white/5 text-white border-white/10 hover:bg-white/10'
+                    watchlisted
+                      ? 'bg-[var(--color-primary-accent)]/10 text-[var(--color-primary-accent)] border-[var(--color-primary-accent)]/30'
+                      : 'bg-white/5 text-[var(--color-global-text)] border-white/10 hover:bg-white/10'
                   }`}
                 >
-                  <Bookmark className={`w-5 h-5 ${isWatchlisted ? 'fill-current' : ''}`} />
-                  {isWatchlisted ? 'In Watchlist' : 'Add to Watchlist'}
+                  <Bookmark className={`w-5 h-5 ${watchlisted ? 'fill-current' : ''}`} />
+                  {watchlisted ? 'In Watchlist' : 'Add to Watchlist'}
                 </button>
               </Reveal>
             </div>
@@ -186,7 +194,7 @@ export function AnimeDetails() {
         <div className="lg:col-span-3 space-y-12">
           {/* Synopsis Section */}
           <section className="space-y-4">
-            <h2 className="text-xl font-black text-white italic uppercase tracking-widest flex items-center gap-3">
+            <h2 className="text-xl font-black text-[var(--color-global-text)] italic uppercase tracking-widest flex items-center gap-3">
               <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
               Synopsis
             </h2>
@@ -200,8 +208,8 @@ export function AnimeDetails() {
           {/* Relations (Seasons) Section */}
           {relations.length > 0 && (
             <section className="space-y-6">
-              <h2 className="text-xl font-black text-white italic uppercase tracking-widest flex items-center gap-3">
-                <span className="w-1.5 h-6 bg-[#EF5F18] rounded-full" />
+              <h2 className="text-xl font-black text-[var(--color-global-text)] italic uppercase tracking-widest flex items-center gap-3">
+                <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
                 Seasons & Relations
               </h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
@@ -221,7 +229,7 @@ export function AnimeDetails() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
                     <div className="absolute bottom-0 left-0 right-0 p-3">
                       <p className="text-[10px] font-black uppercase text-[var(--color-primary-accent)] mb-0.5">{(rel.relationType || 'Related').replace(/_/g, ' ')}</p>
-                      <p className="text-xs font-bold text-white line-clamp-2 leading-tight">{rel.title}</p>
+                      <p className="text-xs font-bold text-[var(--color-global-text)] line-clamp-2 leading-tight">{rel.title}</p>
                     </div>
                   </button>
                 ))}
@@ -232,7 +240,7 @@ export function AnimeDetails() {
           {/* Episode Section */}
           <section className="space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-black text-white italic uppercase tracking-widest flex items-center gap-3">
+              <h2 className="text-xl font-black text-[var(--color-global-text)] italic uppercase tracking-widest flex items-center gap-3">
                 <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
                 Episodes
               </h2>
@@ -252,7 +260,7 @@ export function AnimeDetails() {
         {/* Right Column - Information Sidebar */}
         <aside className="space-y-8">
           <section className="glass-panel p-6 rounded-3xl border border-white/5 space-y-6">
-            <h3 className="text-lg font-black text-white italic uppercase tracking-widest flex items-center gap-3 border-b border-white/5 pb-4">
+            <h3 className="text-lg font-black text-[var(--color-global-text)] italic uppercase tracking-widest flex items-center gap-3 border-b border-white/5 pb-4">
               <Info className="w-5 h-5 text-[var(--color-primary-accent)]" />
               Details
             </h3>
@@ -267,7 +275,7 @@ export function AnimeDetails() {
               ].map((item, i) => (
                 <div key={i} className="flex flex-col gap-1">
                   <span className="text-[10px] font-black uppercase tracking-widest text-[var(--color-global-text-muted)]">{item.label}</span>
-                  <span className={`text-sm font-bold truncate ${item.highlight ? 'text-[var(--color-primary-accent)]' : 'text-white'}`}>
+                  <span className={`text-sm font-bold truncate ${item.highlight ? 'text-[var(--color-primary-accent)]' : 'text-[var(--color-global-text)]'}`}>
                     {item.value || 'Unknown'}
                   </span>
                 </div>
@@ -278,7 +286,7 @@ export function AnimeDetails() {
           {/* Recommendations Sidebar (Mini) */}
           {recommendations.length > 0 && (
             <section className="space-y-4">
-              <h3 className="text-lg font-black text-white italic uppercase tracking-widest flex items-center gap-3">
+              <h3 className="text-lg font-black text-[var(--color-global-text)] italic uppercase tracking-widest flex items-center gap-3">
                 Related
               </h3>
               <div className="space-y-3">
@@ -292,7 +300,7 @@ export function AnimeDetails() {
                       <img src={rec.coverImage} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col justify-center">
-                      <p className="text-sm font-bold text-white line-clamp-1 group-hover:text-[var(--color-primary-accent)] transition-colors">{rec.title}</p>
+                      <p className="text-sm font-bold text-[var(--color-global-text)] line-clamp-1 group-hover:text-[var(--color-primary-accent)] transition-colors">{rec.title}</p>
                       <p className="text-[10px] font-medium text-[var(--color-global-text-muted)] mt-1 uppercase tracking-wider">{rec.status}</p>
                     </div>
                   </button>

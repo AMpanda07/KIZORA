@@ -15,7 +15,7 @@ const colors = {
   success: 'text-green-400 bg-green-900/30 border-green-700/50',
   error: 'text-red-400 bg-red-900/30 border-red-700/50',
   warning: 'text-yellow-400 bg-yellow-900/30 border-yellow-700/50',
-  info: 'text-[#FF9E57] bg-[#EF5F18]/12 border-[#EF5F18]/30',
+  info: 'text-[var(--color-global-text)] bg-[var(--color-primary-accent)]/12 border-[var(--color-primary-accent)]/30',
 };
 
 function ToastItem({ toast, onRemove }) {
@@ -31,13 +31,13 @@ function ToastItem({ toast, onRemove }) {
       <Icon className="w-5 h-5 mt-0.5 flex-shrink-0" aria-hidden="true" />
       <div className="flex-1 min-w-0">
         {toast.title && (
-          <p className="font-medium text-white">{toast.title}</p>
+          <p className="font-medium text-[var(--color-global-text)]">{toast.title}</p>
         )}
         <p className="text-sm text-[var(--color-global-text-muted)] mt-1">{toast.message}</p>
       </div>
       <button
         onClick={() => onRemove(toast.id)}
-        className="flex-shrink-0 p-1 text-[var(--color-global-text-dim)] hover:text-white transition-colors"
+        className="flex-shrink-0 p-1 text-[var(--color-global-text-dim)] hover:text-[var(--color-global-text)] transition-colors"
         aria-label="Dismiss notification"
       >
         <X className="w-4 h-4" />

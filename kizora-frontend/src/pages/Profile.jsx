@@ -26,7 +26,7 @@ export function Profile() {
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Profile Header */}
       <div className="glass-panel rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6">
-        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#EF5F18]/25 to-[#3D2E8C]/50 ring-2 ring-[var(--color-primary-accent-tr)] flex items-center justify-center text-3xl font-bold text-[var(--color-primary-accent)] shadow-glow">
+        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[var(--color-primary-accent)]/25 to-[var(--color-global-card)]/50 ring-2 ring-[var(--color-primary-accent-tr)] flex items-center justify-center text-3xl font-bold text-[var(--color-primary-accent)] shadow-glow">
           {user?.name ? user.name[0].toUpperCase() : <User className="w-12 h-12" />}
         </div>
 
@@ -37,7 +37,7 @@ export function Profile() {
             {user?.email || 'fan@kizora.app'}
           </p>
           <div className="flex flex-wrap justify-center md:justify-start gap-2 pt-2">
-            <span className="px-3 py-1 text-xs font-semibold rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 backdrop-blur-md">
+            <span className="px-3 py-1 text-xs font-semibold rounded-full bg-[var(--color-primary-accent)]/15 text-[var(--color-primary-accent)] border border-[var(--color-primary-accent)]/30 backdrop-blur-md">
               <Star className="w-3 h-3 inline mr-1" />
               VIP Member
             </span>

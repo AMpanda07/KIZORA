@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Moon, List, ArrowLeft, Tv, Star } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { useSettings } from '../providers/SettingsProvider';
+import { saveWatchProgress } from '../utils/progress';
 import { PageSpinner, Spinner } from '../components/common/Spinner';
 import { ErrorState } from '../components/common/ErrorState';
 import { HlsPlayer } from '../components/common/HlsPlayer';
@@ -121,6 +122,19 @@ export function Watch() {
     return () => { cancelled = true; };
   }, [animeId, episodeId, retryKey, audioLanguage]);
 
+  // Effect 3: Persist watch progress for the Continue Watching rail (real data)
+  React.useEffect(() => {
+    if (!anime) return;
+    const epNum = Math.max(1, parseInt(episodeId, 10) || 1);
+    saveWatchProgress({
+      id: anime.malId || animeId,
+      title: anime.title,
+      coverImage: anime.coverImage || anime.image,
+      episode: epNum,
+      totalEpisodes: anime.totalEpisodes || anime.episodes,
+    });
+  }, [anime, episodeId, animeId]);
+
   if (loading) {
     return <PageSpinner message="Loading video player..." />;
   }
@@ -150,7 +164,7 @@ export function Watch() {
       {/* Ambient background glow */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[var(--color-primary-accent)] opacity-[0.03] blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#EF5F18] opacity-[0.05] blur-[120px] rounded-full" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[var(--color-primary-accent)] opacity-[0.05] blur-[120px] rounded-full" />
       </div>
 
       <div className="relative max-w-[1600px] mx-auto px-4 sm:px-6 py-6">
@@ -169,7 +183,7 @@ export function Watch() {
               onClick={() => updateSetting('theaterMode', !settings.theaterMode)}
               className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider border transition-all ${
                 settings.theaterMode
-                  ? 'bg-[var(--color-primary-accent)] text-[#261A66] border-[var(--color-primary-accent)] shadow-glow'
+                  ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)] shadow-glow'
                   : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-white/10'
               }`}
               title="Theater Mode (T)"
@@ -181,7 +195,7 @@ export function Watch() {
               onClick={() => updateSetting('lightsOut', !settings.lightsOut)}
               className={`p-2.5 rounded-full border transition-all ${
                 settings.lightsOut
-                  ? 'bg-amber-400 text-black border-amber-400 shadow-glow'
+                  ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)] shadow-glow'
                   : 'glass-pill text-[var(--color-global-text-muted)] border-white/10'
               }`}
             >
@@ -254,7 +268,7 @@ export function Watch() {
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="space-y-2 min-w-0">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight uppercase italic break-words min-w-0">
+                    <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-[var(--color-global-text)] tracking-tight uppercase italic break-words min-w-0">
                       {anime?.title}
                     </h1>
                     <span className="px-2 py-0.5 rounded bg-white/10 text-[var(--color-global-text-muted)] text-[10px] font-bold uppercase">
@@ -263,7 +277,7 @@ export function Watch() {
                   </div>
                   <div className="flex items-center gap-4 text-sm text-[var(--color-global-text-muted)]">
                     <span className="flex items-center gap-1.5">
-                      <Star className="w-4 h-4 text-amber-400 fill-current" />
+                      <Star className="w-4 h-4 text-[var(--color-primary-accent)] fill-current" />
                       {anime?.score || 'N/A'}
                     </span>
                     <span className="w-1 h-1 rounded-full bg-white/20" />
@@ -293,7 +307,7 @@ export function Watch() {
                             }}
                             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
                               isActive
-                                ? 'bg-[var(--color-primary-accent)] text-[#261A66] border-[var(--color-primary-accent)] shadow-glow'
+                                ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)] shadow-glow'
                                 : 'bg-white/5 text-[var(--color-global-text-muted)] hover:bg-white/10 border-white/5'
                             }`}
                           >
@@ -309,7 +323,7 @@ export function Watch() {
                   <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
                     Subtitle:
                     <select
-                      className="rounded-lg border border-white/15 bg-[var(--color-global-surface)] text-white text-[11px] px-2 py-1.5 cursor-pointer"
+                      className="rounded-lg border border-white/15 bg-[var(--color-global-surface)] text-[var(--color-global-text)] text-[11px] px-2 py-1.5 cursor-pointer"
                       value={settings.subtitleLanguage}
                       onChange={(e) => updateSetting('subtitleLanguage', e.target.value)}
                       disabled={!settings.subtitlesEnabled}
@@ -324,7 +338,7 @@ export function Watch() {
                   <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
                     Audio:
                     <select
-                      className="rounded-lg border border-white/15 bg-[var(--color-global-surface)] text-white text-[11px] px-2 py-1.5 cursor-pointer"
+                      className="rounded-lg border border-white/15 bg-[var(--color-global-surface)] text-[var(--color-global-text)] text-[11px] px-2 py-1.5 cursor-pointer"
                       value={audioLanguage}
                       onChange={(e) => setAudioLanguage(e.target.value)}
                     >
@@ -352,14 +366,14 @@ export function Watch() {
                     if (nextEp) handleSelectEpisode(nextEp);
                   }}
                   disabled={parseInt(episodeId) >= episodes.length}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold text-sm border border-white/5 transition-all disabled:opacity-20"
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-[var(--color-global-text)] font-bold text-sm border border-white/5 transition-all disabled:opacity-20"
                 >
                   Next Episode
                   <ArrowLeft className="w-4 h-4 rotate-180" />
                 </button>
                 <button
                   onClick={() => episodesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                  className="lg:hidden flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-[#261A66] font-bold text-sm transition-all"
+                  className="lg:hidden flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-bold text-sm transition-all"
                 >
                   <List className="w-4 h-4" />
                   Episodes
@@ -372,7 +386,7 @@ export function Watch() {
           {!settings.theaterMode && (
             <div ref={episodesRef} className="space-y-6 scroll-mt-24">
               <div className="flex items-center justify-between">
-                <h3 className="text-xl font-black text-white italic uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-xl font-black text-[var(--color-global-text)] italic uppercase tracking-wider flex items-center gap-2">
                   <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
                   Episodes
                 </h3>
@@ -397,7 +411,7 @@ export function Watch() {
           <div ref={episodesRef} className="mt-8 pb-20 grid grid-cols-1 lg:grid-cols-4 gap-8 scroll-mt-24">
             <div className="lg:col-span-4 space-y-6">
               <div className="flex items-center justify-between">
-                <h3 className="text-xl font-black text-white italic uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-xl font-black text-[var(--color-global-text)] italic uppercase tracking-wider flex items-center gap-2">
                   <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
                   Episodes
                 </h3>
