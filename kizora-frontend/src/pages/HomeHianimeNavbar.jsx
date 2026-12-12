@@ -45,9 +45,9 @@ export function KizoraNavbar({ onMenuClick }) {
             <span className="text-sm font-medium">Menu</span>
           </button>
 
-          {/* Right side - search or other actions */}
+          {/* Right side - only user profile on mobile */}
           <div className="flex items-center gap-2">
-            {/* Could add search button here */}
+            {/* Search and profile handled in Hero section for mobile */}
           </div>
         </div>
       </div>

@@ -38,14 +38,14 @@ export function HomeHianime() {
 
   return (
     <div className="min-h-screen bg-[var(--color-global-primary-bg)] text-[var(--color-global-text)]">
-      {/* Header with hamburger menu and search - hidden on mobile */}
+      {/* Desktop Header - hidden on mobile */}
       <header className="hidden lg:block">
         <KizoraNavbar />
       </header>
 
-      {/* Mobile Header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-[var(--z-index-navbar)]">
-        <div className="flex items-center justify-between px-4 py-3 glass-panel shadow-sm">
+      {/* Mobile Header - fixed top, no search overlap */}
+      <header className="lg:hidden fixed top-0 left-0 right-0 z-[var(--z-index-navbar)]">
+        <div className="flex items-center justify-between px-4 py-2 glass-panel shadow-sm">
           <button
             className="flex items-center gap-2 rounded-full px-3 py-1.5 glass-pill text-[var(--color-global-text)] hover:text-[var(--color-primary-accent)] transition-colors"
             aria-label="Menu"
@@ -53,16 +53,13 @@ export function HomeHianime() {
             <Menu className="w-5 h-5" />
             <span className="text-sm font-medium">Menu</span>
           </button>
-          <Link to="/search" className="rounded-full px-4 py-1.5 glass-pill text-[var(--color-global-text)] hover:text-[var(--color-primary-accent)] transition-colors">
-            <Search className="w-5 h-5" aria-hidden="true" />
-          </Link>
           <Link to="/profile" className="rounded-full p-1.5 glass-pill text-[var(--color-global-text)] hover:text-[var(--color-primary-accent)] transition-colors">
             <User className="w-5 h-5" aria-hidden="true" />
           </Link>
         </div>
-      </div>
+      </header>
 
-      {/* Main Content */}
+      {/* Main Content - with safe area padding for mobile header */}
       <main className="pt-16 lg:pt-0">
         {/* Hero Section - matches hianimez.org layout */}
         <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
@@ -130,9 +127,9 @@ export function HomeHianime() {
 
             {/* Description */}
             <p className="mt-8 max-w-2xl mx-auto text-md text-[var(--color-global-text-muted)] leading-relaxed">
-              Welcome to <strong>HiAnime</strong>, the premier site for free online anime streaming. 
-              Whether you are a casual viewer or a die-hard anime fan, <strong>HiAnime</strong> provides 
-              an unmatched library of high-quality anime titles. From classic series to the latest trending 
+              Welcome to <strong>HiAnime</strong>, the premier site for free online anime streaming.
+              Whether you are a casual viewer or a die-hard anime fan, <strong>HiAnime</strong> provides
+              an unmatched library of high-quality anime titles. From classic series to the latest trending
               releases, our platform makes sure you never miss out on the anime content you love.
             </p>
           </div>
