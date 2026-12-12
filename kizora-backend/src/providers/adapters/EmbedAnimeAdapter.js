@@ -4,22 +4,32 @@ const BaseAdapter = require('../BaseAdapter');
 /**
  * EmbedAnimeAdapter - Priority 1 provider
  *
- * Uses embed-only providers that are purpose-built for third-party players.
- * These accept MAL IDs directly (KIZORA already resolves malId via AniList
- * metadata), so no scraping or extraction is needed - the embed pages render
- * inside the KIZORA player iframe exactly like the old Zephyr/ShortICU/Cloudy
- * servers did, except these hosts are actively maintained.
+ * Primary server: "vidsrc-tv" - vidsrc.buzz's TV embed keyed by TMDB/IMDb id
+ * (resolved per-anime via api.ani.zip mappings). This family serves real
+ * multi-CDN sources per episode, unlike 2embed whose DEFAULT inner player for
+ * anime routes to nonexistent vidsrc.buzz "movie/MAL+ep" pages (the player
+ * then shows "No content available for this title").
  *
- * Every server is probed for aliveness before being returned:
- *  - DNS failure / connection refused        -> dropped (host is dead)
+ * MAL-keyed embeds (vidlink, 2embed) are kept as fallback servers. Every
+ * server is probed for aliveness before being returned:
+ *  - DNS failure / connection refused        -> inconclusive (kept, ordered last;
+ *                                              playback happens in the user's browser)
  *  - maintenance / error stub in body        -> dropped
  *  - 5xx                                     -> dropped
  *  - 404 for this MAL id                     -> dropped (host lacks this anime)
+ *  - 2embed default inner player = "ssr":null vidsrc page -> dropped
+ *  - vidsrc SSR metadata with server list    -> kept (real sources exist)
  *  - alive (2xx/3xx/403 bot-wall) / timeout  -> kept (bot-walls often pass in browsers)
  */
 
 const PROBE_TIMEOUT = 6000;
 const PROBE_TTL = 15 * 60 * 1000; // 15 minutes
+
+// ani.zip exposes anime-offline-database mappings (MAL/AniList -> TMDB/IMDb)
+// plus per-episode TMDB season/episode numbers. TTL is short so episodes of
+// ongoing shows appear in the mapping soon after they air.
+const ANIZIP_URL = 'https://api.ani.zip/mappings';
+const MAPPING_TTL = 30 * 60 * 1000; // 30 minutes
 
 // Body markers of dead/error stub pages (from the rotted player host family)
 const DEAD_BODY_MARKERS = [
@@ -55,13 +65,15 @@ const EMBED_PROVIDERS = [
     buildUrl: (malId, ep) => `https://www.2embed.cc/embed/anime/${malId}/${ep}`,
     probePath: (malId) => `https://www.2embed.cc/embed/anime/${malId}/1`,
   },
-  {
-    id: 'vidsrc',
-    name: 'VidSrc',
-    buildUrl: (malId, ep) => `https://vidsrc.xyz/embed/anime/${malId}/${ep}`,
-    probePath: (malId) => `https://vidsrc.xyz/embed/anime/${malId}/1`,
-  },
+  // vidsrc.xyz removed: DNS dead from our infra and blocklisted in
+  // ProviderManager.DEAD_EMBED_HOSTS; replaced by the vidsrc-tv server above.
 ];
+
+// 2embed's default inner player for anime often points at a vidsrc family
+// "movie/{MAL-id}{ep}" page. That movie does not exist (it's an id-concatenation
+// artifact), so the player shows "No content available for this title" even
+// though the outer 2embed page passes every status/marker probe.
+const TWEMBED_BROKEN_INNER_HOSTS = /vidsrc\.buzz|videm\.buzz/;
 
 class EmbedAnimeAdapter extends BaseAdapter {
   constructor() {
@@ -69,6 +81,8 @@ class EmbedAnimeAdapter extends BaseAdapter {
     this.client = axios.create({ timeout: PROBE_TIMEOUT, headers: BROWSER_HEADERS, validateStatus: () => true });
     // probe cache: `${providerId}:${malId}` -> { status, expiry }
     this.probeCache = new Map();
+    // ani.zip mapping cache: `${anilistId}` -> { mapping, expiry }
+    this.mappingCache = new Map();
   }
 
   /**
@@ -94,6 +108,83 @@ class EmbedAnimeAdapter extends BaseAdapter {
       }
     }
     return null;
+  }
+
+  /**
+   * Fetch ani.zip mappings for an AniList id (falls back to MAL id). Returns
+   * the mapping object ({ themoviedb_id, imdb_id, episodes: { "1": {...} } })
+   * or null when unavailable. Cached for MAPPING_TTL.
+   */
+  async getAnizipMapping(anilistId, malId) {
+    const ids = [];
+    if (anilistId) ids.push({ anilist_id: anilistId });
+    if (malId && malId !== anilistId) ids.push({ mal_id: malId });
+
+    for (const params of ids) {
+      const cacheKey = `anizip:${params.anilist_id || params.mal_id}`;
+      const cached = this.mappingCache.get(cacheKey);
+      if (cached && Date.now() < cached.expiry) return cached.mapping;
+
+      try {
+        const res = await this.client.get(ANIZIP_URL, { params, timeout: 8000 });
+        const mapping = res.status === 200 && res.data && res.data.mappings ? res.data : null;
+        this.mappingCache.set(cacheKey, { mapping, expiry: Date.now() + MAPPING_TTL });
+        if (mapping) return mapping;
+      } catch (err) {
+        console.warn(`[embeds] ani.zip mapping lookup failed (${JSON.stringify(params)}): ${err.message}`);
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Probe a vidsrc.buzz embed page. Working pages ship per-episode SSR
+   * metadata (`"ssr":{"status":"ok","servers":[...]}`) with real server refs;
+   * missing titles ship `"ssr":null` which is exactly the state that renders
+   * "No content available for this title".
+   * Returns 'alive' | 'unknown' | 'dead'.
+   */
+  async probeVidsrc(url) {
+    try {
+      const res = await this.client.get(url, { maxRedirects: 4 });
+      if (res.status >= 500 || res.status === 404 || res.status === 410) return 'dead';
+      if (res.status === 403) return 'unknown'; // bot-wall: often passes in browsers
+      const body = typeof res.data === 'string' ? res.data : '';
+      if (DEAD_BODY_MARKERS.some((m) => body.toLowerCase().includes(m))) return 'dead';
+      const hasSsrOk = /"ssr":\{"status":"ok"/.test(body);
+      const hasServers = /"servers":\[\{/.test(body);
+      if (hasSsrOk && hasServers) return 'alive';
+      if (/"ssr":null/.test(body)) return 'dead';
+      return 'unknown';
+    } catch (err) {
+      const code = err.code || '';
+      if (['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'EHOSTUNREACH', 'ENETUNREACH'].includes(code)) {
+        // Reachability varies by region/network; playback happens in the
+        // user's browser, so our own network failure is inconclusive.
+        return 'unknown';
+      }
+      return 'unknown';
+    }
+  }
+
+  /**
+   * Build + probe the vidsrc-tv candidate for an episode using ani.zip
+   * mappings. Returns { id, name, url, status } or null when no mapping /
+   * episode entry exists.
+   */
+  async buildVidsrcTvCandidate(anilistId, malId, ep) {
+    if (!anilistId || Number.isNaN(anilistId)) return null;
+    const mapping = await this.getAnizipMapping(anilistId, malId);
+    if (!mapping) return null;
+    // External ids live inside the nested `mappings` block (with a flat
+    // fallback in case the API shape changes).
+    const ext = mapping.mappings || {};
+    const externalId = ext.themoviedb_id || ext.imdb_id || mapping.themoviedb_id || mapping.imdb_id;
+    const epEntry = mapping.episodes ? mapping.episodes[String(ep)] : null;
+    if (!externalId || !epEntry || !epEntry.seasonNumber || !epEntry.episodeNumber) return null;
+    const url = `https://vidsrc.buzz/embed/tv/${externalId}/${epEntry.seasonNumber}/${epEntry.episodeNumber}`;
+    const status = await this.probeVidsrc(url);
+    return { id: 'vidsrc-tv', name: 'VidSrc TV', url, status };
   }
 
   /**
@@ -133,8 +224,9 @@ class EmbedAnimeAdapter extends BaseAdapter {
 
   /**
    * Build iframe stream across live embed providers for a MAL id + episode.
-   * Probes each provider for the SPECIFIC episode to catch 404s (e.g., vidlink
-   * sometimes lacks high episode numbers for certain anime).
+   * The vidsrc-tv candidate (TMDB/IMDb-keyed, real per-episode sources) is
+   * preferred; MAL-keyed embeds (vidlink, 2embed) act as fallbacks. Each
+   * candidate is probed for the SPECIFIC episode before being returned.
    */
   async getStream(providerAnimeId, episodeNumber, providerEpisodeId, metadata = {}) {
     const malId = parseInt(metadata.malId, 10) || parseInt(providerAnimeId, 10);
@@ -142,71 +234,39 @@ class EmbedAnimeAdapter extends BaseAdapter {
       throw new Error('No MAL id available for embed resolution');
     }
     const ep = parseInt(episodeNumber, 10) || 1;
+    const anilistId = parseInt(metadata.anilistId, 10) || parseInt(providerAnimeId, 10) || null;
 
-    // Probe each provider for both anime-level (MAL id) and episode-level aliveness
-    const probePromises = EMBED_PROVIDERS.map(async (provider) => {
-      // First check if host is alive for this anime (episode 1 probe cache)
-      const animeStatus = await this.probeProvider(provider, malId);
-      if (animeStatus !== 'alive' && animeStatus !== 'unknown') {
-        return { provider, status: animeStatus };
-      }
+    const candidates = await Promise.all([
+      this.buildVidsrcTvCandidate(anilistId, malId, ep),
+      ...EMBED_PROVIDERS.map((provider) => this.probeMalProvider(provider, malId, ep)),
+    ]);
 
-      // Now probe the specific episode to catch 404s per-episode
-      const episodeUrl = provider.buildUrl(malId, ep);
-      let episodeStatus = 'alive';
-      try {
-        const res = await this.client.get(episodeUrl, { maxRedirects: 4 });
-        if (res.status >= 500) {
-          episodeStatus = 'dead';
-        } else if (res.status === 404 || res.status === 410 || res.status === 403) {
-          // 404 = episode doesn't exist on this host; 403 = region blocked
-          episodeStatus = 'dead';
-        } else {
-          const body = typeof res.data === 'string' ? res.data.toLowerCase() : '';
-          // Check for maintenance/error stubs OR episode-level 404 pages
-          // vidlink/2embed can return HTTP 200 with a Next.js error template
-          const isErrorPage = DEAD_BODY_MARKERS.some(m => body.includes(m)) ||
-            EPISODE_ERROR_MARKERS.some(m => body.includes(m));
-          if (isErrorPage) {
-            episodeStatus = 'dead';
-          }
-        }
-      } catch (err) {
-        const code = err.code || '';
-        if (['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'EHOSTUNREACH', 'ENETUNREACH'].includes(code)) {
-          episodeStatus = 'dead';
-        }
-      }
+    const usable = candidates.filter(Boolean);
+    const dead = usable.filter((c) => c.status === 'dead');
 
-      return { provider, status: episodeStatus };
-    });
+    // vidsrc-tv leads whenever it exists (its URL is TMDB-keyed and, when the
+    // probe passes, SSR-verified per episode). 2embed/vidlink follow: their
+    // "alive" only proves the outer embed page loads, while 2embed's default
+    // inner player is broken for a large share of anime titles.
+    const vidsrcTv = usable.find((c) => c.id === 'vidsrc-tv' && c.status !== 'dead');
+    const others = usable.filter((c) => c.id !== 'vidsrc-tv' && c.status !== 'dead');
+    const aliveOthers = others.filter((c) => c.status === 'alive');
+    const unknownOthers = others.filter((c) => c.status === 'unknown');
 
-    const results = await Promise.all(probePromises);
-    const alive = results.filter(r => r.status === 'alive' || r.status === 'unknown');
-    const dead = results.filter(r => r.status === 'dead');
+    const ordered = vidsrcTv ? [vidsrcTv, ...aliveOthers, ...unknownOthers] : [...aliveOthers, ...unknownOthers];
 
-    if (alive.length === 0) {
-      throw new Error(`No live embed servers found for MAL ${malId} ep ${ep}. Dead providers: ${dead.map(d => d.provider.id).join(', ')}`);
+    if (ordered.length === 0) {
+      throw new Error(`No live embed servers found for MAL ${malId} ep ${ep}. Dead providers: ${dead.map((d) => d.id).join(', ')}`);
     }
 
-    const ordered = alive.map(r => r.provider);
-
-    const servers = ordered.map((p, i) => ({
-      id: p.id,
-      name: p.name,
-      url: p.buildUrl(malId, ep),
+    const servers = ordered.map((c, i) => ({
+      id: c.id,
+      name: c.name,
+      url: c.url,
       type: 'iframe',
       isIframe: true,
       priority: i + 1,
     }));
-
-    // Cache the episode probe results with shorter TTL for accuracy
-    servers.forEach((s, i) => {
-      this.probeCache.set(`${s.id}:${malId}:${ep}`, { 
-        status: 'alive',
-        expiry: Date.now() + PROBE_TTL 
-      });
-    });
 
     return {
       provider: this.name,
@@ -216,6 +276,64 @@ class EmbedAnimeAdapter extends BaseAdapter {
       sources: [],
       servers,
     };
+  }
+
+  /**
+   * Probe a MAL-keyed embed provider (vidlink, 2embed) for a specific
+   * episode. Returns { id, name, url, status }.
+   */
+  async probeMalProvider(provider, malId, ep) {
+    // First check if host is alive for this anime (episode 1 probe cache)
+    const animeStatus = await this.probeProvider(provider, malId);
+    if (animeStatus !== 'alive' && animeStatus !== 'unknown') {
+      return { id: provider.id, name: provider.name, url: provider.buildUrl(malId, ep), status: animeStatus };
+    }
+
+    // Now probe the specific episode to catch 404s per-episode
+    const episodeUrl = provider.buildUrl(malId, ep);
+    let episodeStatus = 'alive';
+    let rawBody = '';
+    try {
+      const res = await this.client.get(episodeUrl, { maxRedirects: 4 });
+      if (res.status >= 500) {
+        episodeStatus = 'dead';
+      } else if (res.status === 404 || res.status === 410 || res.status === 403) {
+        // 404 = episode doesn't exist on this host; 403 = region blocked
+        episodeStatus = 'dead';
+      } else {
+        rawBody = typeof res.data === 'string' ? res.data : '';
+        const body = rawBody.toLowerCase();
+        // Check for maintenance/error stubs OR episode-level 404 pages
+        // vidlink/2embed can return HTTP 200 with a Next.js error template
+        const isErrorPage = DEAD_BODY_MARKERS.some(m => body.includes(m)) ||
+          EPISODE_ERROR_MARKERS.some(m => body.includes(m));
+        if (isErrorPage) {
+          episodeStatus = 'dead';
+        }
+      }
+    } catch (err) {
+      const code = err.code || '';
+      if (['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'EHOSTUNREACH', 'ENETUNREACH'].includes(code)) {
+        episodeStatus = 'dead';
+      }
+    }
+
+    // 2embed passes every outer-page probe, but its DEFAULT inner player for
+    // anime frequently points at a vidsrc "movie/MAL+ep" page that doesn't
+    // exist - the user then sees "No content available for this title" even
+    // though /stream returned success. Probe that inner page's SSR state.
+    if (episodeStatus === 'alive' && provider.id === '2embed' && rawBody) {
+      const match = rawBody.match(/data-src="([^"]+)"/);
+      const innerUrl = match && match[1];
+      if (innerUrl && TWEMBED_BROKEN_INNER_HOSTS.test(innerUrl)) {
+        const innerStatus = await this.probeVidsrc(innerUrl);
+        if (innerStatus !== 'alive') {
+          episodeStatus = innerStatus === 'dead' ? 'dead' : 'unknown';
+        }
+      }
+    }
+
+    return { id: provider.id, name: provider.name, url: episodeUrl, status: episodeStatus };
   }
 
   async healthCheck() {
