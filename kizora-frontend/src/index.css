@@ -5,30 +5,71 @@
    ───────────────────────────────────────────────────────────────────────────── */
 
 @theme {
-  /* ── Core Palette ── */
-  --color-global-primary-bg:       #261A66;
-  --color-global-secondary-bg:     #1D144E;
-  --color-global-tertiary-bg:      #150E38;
-  --color-global-div:              #32257C;
-  --color-global-div-tr:           #32257Ccc;
-  --color-global-border-color:     #3D2E8C;
-  --color-global-text:             #FFFFFF;
-  --color-global-text-muted:       #C7C2E8;
-  --color-global-text-dim:         #8F87C4;
-  --color-global-surface:          #221756;
-  --color-global-card:             #2A1D6E;
-  --color-global-primary:          var(--primary-accent);
-  --color-primary-accent:          #EF5F18;        /* Ember orange */
-  --color-primary-accent-dk:       #C94A0E;        /* Darker ember */
-  --color-primary-accent-dk-tr:    #C94A0E40;
-  --color-primary-accent-tr:       #EF5F1840;
-  --color-primary-accent-glow:     #EF5F1899;
-  --color-success:                 #4CAF6D;
-  --color-success-tr:              #4CAF6D33;
-  --color-warning:                 #c9a84c;
-  --color-warning-tr:              #c9a84c33;
-  --color-danger:                  #b84a4a;
-  --color-danger-tr:               #b84a4a33;
+  /* ── KIZORA Palette: Wine Red / Light Sand / Nights / Crimson ── */
+  /* Theme-mode mapping:
+     Light: background=Light Sand, text=Wine Red
+     Dark (Nights): background=Nights, text=Crimson/Light Sand
+  */
+  --color-light-sand:              #E8E3D8;
+  --color-wine-red:                #722F37;
+  --color-nights:                  #0A0B10;
+  --color-crimson:                 #DC143C;
+
+  /* Token Mapping */
+  --color-global-primary-bg:       var(--color-light-sand);
+  --color-global-secondary-bg:     #E0D9C6;
+  --color-global-tertiary-bg:      #D5CEC1;
+  --color-global-div:              #C4BCAF;
+  --color-global-div-tr:           #C4BCAFcc;
+  --color-global-surface:          #DCD6C9;
+  --color-global-card:             #D3CDC1;
+  --color-global-border-color:     #C4BCAF;
+  --color-global-text:             var(--color-wine-red);
+  --color-global-text-muted:       #8A6B70;
+  --color-global-text-dim:         #A38D91;
+
+  --color-primary-accent:          var(--color-wine-red);
+  --color-primary-accent-dk:       #5C262C;
+  --color-primary-accent-dk-tr:    #5C262C40;
+  --color-primary-accent-tr:       #722F3740;
+  --color-primary-accent-glow:     #722F3799;
+
+  --color-success:                 #2D5A27;
+  --color-success-tr:              #2D5A2733;
+  --color-warning:                 #A07A25;
+  --color-warning-tr:              #A07A2533;
+  --color-danger:                  #B22222;
+  --color-danger-tr:               #B2222233;
+  /* Theme-mode mapping:
+     Light: background=Light Sand, text=Wine Red
+     Dark (Nights): background=Nights, text=Crimson/Light Sand
+  */
+  --color-light-sand:              #E8E3D8;
+  --color-wine-red:                #722F37;
+  --color-nights:                  #0A0B10;
+  --color-crimson:                 #DC143C;
+
+  /* Token Mapping (Replacing Purple/Orange/White) */
+  --color-global-primary-bg:       var(--color-light-sand);
+  --color-global-surface:          #DCD6C9;
+  --color-global-card:             #D3CDC1;
+  --color-global-border-color:     #C4BCAF;
+  --color-global-text:             var(--color-wine-red);
+  --color-global-text-muted:       #8A6B70;
+  --color-global-text-dim:         #A38D91;
+
+  --color-primary-accent:          var(--color-wine-red);
+  --color-primary-accent-dk:       #5C262C;
+  --color-primary-accent-dk-tr:    #5C262C40;
+  --color-primary-accent-tr:       #722F3740;
+  --color-primary-accent-glow:     #722F3799;
+
+  --color-success:                 #2D5A27;
+  --color-success-tr:              #2D5A2733;
+  --color-warning:                 #A07A25;
+  --color-warning-tr:              #A07A2533;
+  --color-danger:                  #B22222;
+  --color-danger-tr:               #B2222233;
 
   /* ── Spacing & Sizing ── */
   --spacing-global:                1rem;
@@ -39,6 +80,22 @@
   --radius-global-sm:              8px;
   --radius-global-lg:              14px;
   --radius-full:                   9999px;
+
+  /* ── Dark Mode (Nights/Crimson) ── */
+  --color-light-sand-dark:         #161820;
+  --color-wine-red-dark:           #5C262C;
+  --color-nights-dark:             var(--color-nights);
+  --color-crimson-dark:            var(--color-crimson);
+  --color-global-primary-bg-dark:    var(--color-nights-dark);
+  --color-global-surface-dark:     #161820;
+  --color-global-card-dark:        #1C1E26;
+  --color-global-border-color-dark: #2D303E;
+  --color-global-text-dark:        var(--color-crimson-dark);
+  --color-global-text-muted-dark:  #8A8D9B;
+  --color-global-text-dim-dark:    #5C5F6D;
+  --color-primary-accent-dark:     var(--color-crimson-dark);
+  --color-primary-accent-dark-tr:  #DC143C40;
+  --color-primary-accent-dark-glow: #DC143C99;
   --ep-list-max:                   60vh;
 
   /* ── Z-Index Scale ── */
@@ -95,6 +152,24 @@ body {
   margin: 0;
   line-height: 1.6;
   font-weight: 400;
+}
+
+.dark {
+  --color-global-primary-bg:       var(--color-global-primary-bg-dark);
+  --color-global-secondary-bg:     var(--color-light-sand-dark);
+  --color-global-tertiary-bg:      var(--color-light-sand-dark);
+  --color-global-div:              var(--color-global-border-color-dark);
+  --color-global-div-tr:           #2D303Ecc;
+  --color-global-surface:          var(--color-global-surface-dark);
+  --color-global-card:             var(--color-global-card-dark);
+  --color-global-border-color:     var(--color-global-border-color-dark);
+  --color-global-text:             var(--color-global-text-dark);
+  --color-global-text-muted:       var(--color-global-text-muted-dark);
+  --color-global-text-dim:         var(--color-global-text-dim-dark);
+  --color-primary-accent:          var(--color-primary-accent-dark);
+  --color-primary-accent-dk:       var(--color-wine-red-dark);
+  --color-primary-accent-tr:       var(--color-primary-accent-dark-tr);
+  --color-primary-accent-glow:     var(--color-primary-accent-dark-glow);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
