@@ -120,7 +120,8 @@ export function Search() {
           </div>
         </Reveal>
       ) : (
-        <Reveal>
+        // Empty state pushed behind - not visible
+        <div className="absolute -z-10 invisible pointer-events-none">
           <div className="glass-panel rounded-3xl p-12 text-center">
             <div className="w-16 h-16 glass-pill rounded-full flex items-center justify-center mx-auto mb-4">
               <SearchIcon className="w-8 h-8 text-[var(--color-primary-accent)]" aria-hidden="true" />
@@ -128,7 +129,7 @@ export function Search() {
             <p className="text-display-md text-[var(--color-global-text)] mb-2">Type something to search anime</p>
             <p className="text-lead">Examples: Naruto, Studio Ghibli, Action, Slice of Life</p>
           </div>
-        </Reveal>
+        </div>
       )}
     </div>
   );
