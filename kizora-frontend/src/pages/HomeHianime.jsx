@@ -66,16 +66,14 @@ export function HomeHianime() {
       <main className="pt-16 lg:pt-0">
         {/* Hero Section - matches hianimez.org layout */}
         <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
-          {/* Background image with gradient overlay */}
-          <div className="absolute inset-0 z-0">
-            <img
-              src="https://hianimez.org/images/home_image.webp"
-              alt="Anime streaming background"
-              className="w-full h-full object-cover"
-              loading="eager"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-global-primary-bg)]/90 via-[var(--color-global-primary-bg)]/70 to-transparent" />
-          </div>
+          {/* Background image with blur overlay */}
+          <img
+            src="https://images.wallpaperscrape.com/anime/4k-anime-background-4.jpg"
+            alt="Anime streaming background"
+            className="absolute inset-0 w-full h-full object-cover blur-md brightness-50"
+            loading="eager"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-global-primary-bg)]/90 via-[var(--color-global-primary-bg)]/70 to-transparent" />
 
           {/* Content overlay */}
           <div className="relative z-10 w-full max-w-4xl mx-auto px-4 text-center">
@@ -90,7 +88,7 @@ export function HomeHianime() {
             {/* Explore Library Button */}
             <Link
               to="/search"
-              className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white text-[var(--color-wine-red)] font-bold text-lg shadow-lg hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
+              className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white text-[#722F37] font-bold text-lg shadow-lg hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
             >
               Explore Library
               <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
