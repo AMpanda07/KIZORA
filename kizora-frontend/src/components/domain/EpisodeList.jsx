@@ -104,35 +104,80 @@ export function EpisodeSelector({
   currentEpisodeId,
   onSelect,
   className = '',
-  maxVisible = 50,
 }) {
-  const [visibleCount, setVisibleCount] = React.useState(maxVisible);
+  const [activeRangeStart, setActiveRangeStart] = React.useState(0);
   const currentRef = React.useRef(null);
 
-  // Expand to include the page containing the current episode (and reset on anime switch)
-  React.useEffect(() => {
-    const idx = currentEpisodeId
-      ? episodes.findIndex((e) => String(e.id || e._id) === String(currentEpisodeId))
-      : -1;
-    setVisibleCount(idx >= 0 ? Math.max(maxVisible, (Math.floor(idx / maxVisible) + 1) * maxVisible) : maxVisible);
-  }, [currentEpisodeId, episodes, maxVisible]);
+  // Group episodes into chunks of 50
+  const CHUNK_SIZE = 50;
+  const chunks = React.useMemo(() => {
+    const result = [];
+    for (let i = 0; i < episodes.length; i += CHUNK_SIZE) {
+      result.push({
+        start: i + 1,
+        end: Math.min(i + CHUNK_SIZE, episodes.length),
+        episodes: episodes.slice(i, i + CHUNK_SIZE),
+      });
+    }
+    return result;
+  }, [episodes]);
 
-  // Scroll current episode into view when it changes
+  // Auto-select chunk containing current episode
+  React.useEffect(() => {
+    if (!episodes.length) return;
+    const idx = currentEpisodeId
+      ? episodes.findIndex((e) => String(e.id || e._id || e.number) === String(currentEpisodeId))
+      : 0;
+    const targetChunkIndex = Math.floor(Math.max(0, idx) / CHUNK_SIZE);
+    setActiveRangeStart(targetChunkIndex * CHUNK_SIZE);
+  }, [currentEpisodeId, episodes]);
+
+  // Scroll current episode into view
   React.useEffect(() => {
     currentRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [currentEpisodeId, visibleCount]);
+  }, [currentEpisodeId, activeRangeStart]);
 
-  const visibleEpisodes = episodes.slice(0, visibleCount);
-  const remaining = episodes.length - visibleEpisodes.length;
+  if (!episodes.length) {
+    return (
+      <div className="text-center py-8 text-[var(--color-global-text-muted)]" role="status">
+        <p>No episodes available</p>
+      </div>
+    );
+  }
+
+  const currentChunk = chunks.find(c => c.start - 1 === activeRangeStart) || chunks[0] || { episodes: [] };
 
   return (
-    <div className={`${className}`}>
+    <div className={`space-y-3 ${className}`}>
+      {/* Range Tabs if more than 50 episodes */}
+      {chunks.length > 1 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none">
+          {chunks.map((chunk) => {
+            const isActive = chunk.start - 1 === activeRangeStart;
+            return (
+              <button
+                key={chunk.start}
+                onClick={() => setActiveRangeStart(chunk.start - 1)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all border ${
+                  isActive
+                    ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)] shadow-glow font-semibold'
+                    : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-white/5 hover:border-white/10'
+                }`}
+              >
+                {chunk.start}–{chunk.end}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Episode list for active chunk */}
       <div className="space-y-1 max-h-[400px] overflow-y-auto pr-1 scrollbar-none">
-        {visibleEpisodes.map((episode, index) => {
-          const epNum = episode.number || episode.episode || index + 1;
+        {currentChunk.episodes.map((episode, index) => {
+          const epNum = episode.number || episode.episode || (activeRangeStart + index + 1);
           const epTitle = episode.title || `Episode ${epNum}`;
           const epId = episode.id || episode._id || episode.malId || '';
-          const isCurrent = episode.id === currentEpisodeId;
+          const isCurrent = String(episode.id || episode._id || episode.number) === String(currentEpisodeId);
 
           return (
             <button
@@ -161,15 +206,6 @@ export function EpisodeSelector({
           );
         })}
       </div>
-
-      {remaining > 0 && (
-        <button
-          onClick={() => setVisibleCount((c) => c + maxVisible)}
-          className="mt-3 w-full text-center text-sm text-[var(--color-primary-accent)] hover:brightness-110 font-medium py-2 rounded-xl hover:bg-white/5 transition-colors"
-        >
-          Load more episodes ({remaining} remaining)
-        </button>
-      )}
     </div>
   );
 }
