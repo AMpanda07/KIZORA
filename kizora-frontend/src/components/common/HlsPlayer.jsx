@@ -156,7 +156,7 @@ export function HlsPlayer({ src, poster, autoPlay = false, onError, subtitles, p
           key={lang}
           kind="subtitles"
           src={url}
-          srclang={lang}
+          srcLang={lang}
           label={lang.toUpperCase()}
           default={lang === defaultSubtitleLang}
         />

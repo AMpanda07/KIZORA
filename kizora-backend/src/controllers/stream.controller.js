@@ -95,9 +95,10 @@ const getLiveStreamSources = async (req, res) => {
       console.log(`[FALLBACK] All servers from ${streamResult.provider} are dead embed hosts`);
     }
 
-    // 3. Fallback to HLS CDN when all providers fail
+    // 3. Fallback to HLS CDN when all providers fail (playlist is
+    // aliveness-probed inside getStreamSource; dead CDNs return success:false)
     console.log(`[FALLBACK] All providers failed, using HLS CDN fallback for anime ${animeId} ep ${episodeNum}`);
-    const hlsSource = getStreamSource(animeId, episodeNum, info);
+    const hlsSource = await getStreamSource(animeId, episodeNum, info);
     
     if (hlsSource && hlsSource.success) {
       return res.status(200).json({
@@ -132,7 +133,7 @@ const getLiveStreamSources = async (req, res) => {
     // Try HLS fallback on error
     try {
       const fallbackInfo = { title: `Anime ${animeId}` };
-      const hlsSource = getStreamSource(animeId, episodeNum || 1, fallbackInfo);
+      const hlsSource = await getStreamSource(animeId, episodeNum || 1, fallbackInfo);
       
       if (hlsSource && hlsSource.success) {
         return res.status(200).json({

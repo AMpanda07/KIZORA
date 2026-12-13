@@ -1,5 +1,6 @@
 const axios = require('axios');
 const BaseAdapter = require('../BaseAdapter');
+const { isDeadEmbedHost } = require('../embedBlocklist');
 
 /**
  * EmbedAnimeAdapter - Priority 1 provider
@@ -249,14 +250,29 @@ class EmbedAnimeAdapter extends BaseAdapter {
     ]);
 
     const usable = candidates.filter(Boolean);
-    const dead = usable.filter((c) => c.status === 'dead');
+
+    // Hosts on the shared embed blocklist (vidsrc.buzz inner-CDN 502s,
+    // 2embed.cc broken anime inner player, ...) must never be returned, not
+    // even as the primary URL: ProviderManager validates stream.url against
+    // the same blocklist and discards the WHOLE payload when it matches -
+    // which would also kill the healthy servers in the array below.
+    const live = [];
+    for (const candidate of usable) {
+      if (isDeadEmbedHost(candidate.url)) {
+        console.log(`[embeds] Dropping blocklisted host: ${candidate.id} (${new URL(candidate.url).hostname})`);
+        continue;
+      }
+      live.push(candidate);
+    }
+
+    const dead = live.filter((c) => c.status === 'dead');
 
     // vidsrc-tv leads whenever it exists (its URL is TMDB-keyed and, when the
     // probe passes, SSR-verified per episode). 2embed/vidlink follow: their
     // "alive" only proves the outer embed page loads, while 2embed's default
     // inner player is broken for a large share of anime titles.
-    const vidsrcTv = usable.find((c) => c.id === 'vidsrc-tv' && c.status !== 'dead');
-    const others = usable.filter((c) => c.id !== 'vidsrc-tv' && c.status !== 'dead');
+    const vidsrcTv = live.find((c) => c.id === 'vidsrc-tv' && c.status !== 'dead');
+    const others = live.filter((c) => c.id !== 'vidsrc-tv' && c.status !== 'dead');
     const aliveOthers = others.filter((c) => c.status === 'alive');
     const unknownOthers = others.filter((c) => c.status === 'unknown');
 
