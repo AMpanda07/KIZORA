@@ -4,7 +4,6 @@ import {
   Menu, Sun, Moon, Bell, ChevronDown, User, LogOut
 } from 'lucide-react';
 import { SideMenu } from '../navigation/SideMenu';
-import { DropSearch } from '../navigation/DropSearch';
 import { LiveClock } from '../common/LiveClock';
 import { useAuth } from '../../providers/AuthProvider';
 import { useTheme } from '../../providers/ThemeProvider';
@@ -83,11 +82,6 @@ export const KizoraNavbar = () => {
               )}
             </NavLink>
           ))}
-        </div>
-
-        {/* Search */}
-        <div className="flex-1 max-w-[11rem] xl:max-w-[13rem] mx-3 xl:mx-4 hidden md:block">
-          <DropSearch placeholder="Search anime..." autoFocus={false} />
         </div>
 
         {/* Right Side Actions */}
