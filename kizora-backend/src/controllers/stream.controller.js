@@ -73,21 +73,26 @@ const getLiveStreamSources = async (req, res) => {
       });
     }
 
-    // Primary URL is dead or missing — promote the first server from the array
+    // Primary URL is dead or missing — promote the first server from the array that isn't dead
     if (streamResult && streamResult.success && streamResult.servers && streamResult.servers.length > 0) {
-      const validServer = streamResult.servers[0];
-      return res.status(200).json({
-        success: true,
-        animeId: String(animeId),
-        episodeNumber: episodeNum,
-        provider: streamResult.provider,
-        url: validServer.url,
-        type: 'iframe',
-        isIframe: true,
-        sources: streamResult.sources || [],
-        servers: streamResult.servers || [],
-        subtitles: streamResult.subtitles || {}
-      });
+      // Find first non-dead server
+      const validServer = streamResult.servers.find(s => s && s.url && !isDeadEmbedHost(s.url));
+      if (validServer) {
+        return res.status(200).json({
+          success: true,
+          animeId: String(animeId),
+          episodeNumber: episodeNum,
+          provider: streamResult.provider,
+          url: validServer.url,
+          type: 'iframe',
+          isIframe: true,
+          sources: streamResult.sources.filter(s => s && s.url && !isDeadEmbedHost(s.url)) || [],
+          servers: streamResult.servers.filter(s => s && s.url && !isDeadEmbedHost(s.url)) || [],
+          subtitles: streamResult.subtitles || {}
+        });
+      }
+      // All servers in the array are dead, will fall through to HLS CDN
+      console.log(`[FALLBACK] All servers from ${streamResult.provider} are dead embed hosts`);
     }
 
     // 3. Fallback to HLS CDN when all providers fail

@@ -6,7 +6,7 @@ const TIMEOUT = 8000;
 
 class AnimeWorldIndiaAdapter extends BaseAdapter {
   constructor() {
-    super('animeworldindia', 3); // Priority 3
+    super('animeworldindia', 5); // Priority 5
     this.client = BASE_URL ? axios.create({
       baseURL: BASE_URL,
       timeout: TIMEOUT,

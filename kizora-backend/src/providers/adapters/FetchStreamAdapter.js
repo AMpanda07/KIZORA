@@ -6,7 +6,7 @@ const TIMEOUT = 12000;
 
 class FetchStreamAdapter extends BaseAdapter {
   constructor() {
-    super('fetch-stream', 2); // Priority 2
+    super('fetch-stream', 4); // Priority 4
     this.client = axios.create({
       baseURL: BASE_URL,
       timeout: TIMEOUT,

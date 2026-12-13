@@ -6,7 +6,7 @@ const TIMEOUT = 15000;
 
 class AnimeWorldAdapter extends BaseAdapter {
   constructor() {
-    super('animeworld', 1); // Priority 1 (highest) - this is the working provider
+    super('animeworld', 2); // Priority 2 (after EmbedAnime)
     this.client = axios.create({
       baseURL: BASE_URL,
       timeout: TIMEOUT,

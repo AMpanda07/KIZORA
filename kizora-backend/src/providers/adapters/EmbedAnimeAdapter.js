@@ -173,11 +173,20 @@ class EmbedAnimeAdapter extends BaseAdapter {
    * Build + probe the vidsrc-tv candidate for an episode using ani.zip
    * mappings. Returns { id, name, url, status } or null when no mapping /
    * episode entry exists.
-   * NOTE: vidsrc.buzz consistently returns 502 from its inner video CDN even
-   * when SSR metadata shows servers. Disabled entirely.
    */
   async buildVidsrcTvCandidate(anilistId, malId, ep) {
-    return null; // vidsrc.buzz disabled - inner CDN consistently returns 502
+    if (!anilistId || Number.isNaN(anilistId)) return null;
+    const mapping = await this.getAnizipMapping(anilistId, malId);
+    if (!mapping) return null;
+    // External ids live inside the nested `mappings` block (with a flat
+    // fallback in case the API shape changes).
+    const ext = mapping.mappings || {};
+    const externalId = ext.themoviedb_id || ext.imdb_id || mapping.themoviedb_id || mapping.imdb_id;
+    const epEntry = mapping.episodes ? mapping.episodes[String(ep)] : null;
+    if (!externalId || !epEntry || !epEntry.seasonNumber || !epEntry.episodeNumber) return null;
+    const url = `https://vidsrc.buzz/embed/tv/${externalId}/${epEntry.seasonNumber}/${epEntry.episodeNumber}`;
+    const status = await this.probeVidsrc(url);
+    return { id: 'vidsrc-tv', name: 'VidSrc TV', url, status };
   }
 
   /**
@@ -194,9 +203,10 @@ class EmbedAnimeAdapter extends BaseAdapter {
       const res = await this.client.get(provider.probePath(malId), { maxRedirects: 4 });
       if (res.status >= 500) {
         status = 'dead';
-      } else if (res.status === 404 || res.status === 410) {
-        // Host is up but does not carry this anime
-        status = 'dead';
+      } else if (res.status === 404 || res.status === 410 || res.status === 403) {
+        // 404 = episode doesn't exist on this host; 403 = region blocked
+        // 403 is treated as 'unknown' since bot-walls often pass in browsers
+        status = res.status === 403 ? 'unknown' : 'dead';
       } else {
         const body = typeof res.data === 'string' ? res.data.toLowerCase() : '';
         status = DEAD_BODY_MARKERS.some((m) => body.includes(m)) ? 'dead' : 'alive';
@@ -291,9 +301,12 @@ class EmbedAnimeAdapter extends BaseAdapter {
       const res = await this.client.get(episodeUrl, { maxRedirects: 4 });
       if (res.status >= 500) {
         episodeStatus = 'dead';
-      } else if (res.status === 404 || res.status === 410 || res.status === 403) {
+      } else if (res.status === 404 || res.status === 410) {
         // 404 = episode doesn't exist on this host; 403 = region blocked
         episodeStatus = 'dead';
+      } else if (res.status === 403) {
+        // 403 = region blocked or bot-wall; inconclusive - let browser decide
+        episodeStatus = 'unknown';
       } else {
         rawBody = typeof res.data === 'string' ? res.data : '';
         const body = rawBody.toLowerCase();
@@ -309,6 +322,9 @@ class EmbedAnimeAdapter extends BaseAdapter {
       const code = err.code || '';
       if (['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'EHOSTUNREACH', 'ENETUNREACH'].includes(code)) {
         episodeStatus = 'dead';
+      } else {
+        // Timeouts etc: inconclusive - let browser decide
+        episodeStatus = 'unknown';
       }
     }
 

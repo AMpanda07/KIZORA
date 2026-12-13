@@ -5,7 +5,7 @@ const BASE_URL = process.env.NEKOSIA_API_URL || 'https://api.nekosia.cat/api/v1'
 
 class NekosiaAdapter extends BaseAdapter {
   constructor() {
-    super('nekosia', 4); // Priority 4
+    super('nekosia', 6); // Priority 6
     this.client = axios.create({
       baseURL: BASE_URL,
       timeout: 5000

@@ -70,7 +70,8 @@ const SAMPLE_STREAMS = [
 const getStreamSource = (animeId, episode, metadata = {}) => {
   const ep = parseInt(episode, 10) || 1;
   const id = animeId || metadata._id || 1;
-  
+  const title = metadata?.title || `Anime ${id}`;
+
   // Try primary DramaHot CDN
   const primaryUrl = ANIME_STREAM_PATTERNS.getHlsUrl(id, ep);
   
@@ -107,6 +108,7 @@ const getStreamSource = (animeId, episode, metadata = {}) => {
     type: 'hls',
     url: `${DRAMAHOT_CDN.primary}/anilist/${id}/${ep}.m3u8`,
     isIframe: false,
+    title: title,
     sources: [
       { url: `${DRAMAHOT_CDN.primary}/anilist/${id}/${ep}.m3u8`, quality: '1080p', format: 'm3u8' },
       { url: `${DRAMAHOT_CDN.backup}/anilist/${id}/${ep}.m3u8`, quality: '720p', format: 'm3u8' }

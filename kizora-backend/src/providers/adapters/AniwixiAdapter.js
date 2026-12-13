@@ -6,7 +6,7 @@ const TIMEOUT = 10000;
 
 class AniwixiAdapter extends BaseAdapter {
   constructor() {
-    super('aniwixi', 1); // Priority 1 (highest)
+    super('aniwixi', 3); // Priority 3 (after EmbedAnime and AnimeWorld)
     this.client = axios.create({
       baseURL: BASE_URL,
       timeout: TIMEOUT,

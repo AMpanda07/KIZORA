@@ -2,7 +2,7 @@ const BaseAdapter = require('../BaseAdapter');
 
 class AnimeStreamingBoostAdapter extends BaseAdapter {
   constructor() {
-    super('anime-streaming-boost', 5); // Priority 5
+    super('anime-streaming-boost', 7); // Priority 7 (lowest - quarantined)
   }
 
   /**

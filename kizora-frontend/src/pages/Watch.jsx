@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Moon, List, ArrowLeft, Tv, Star } from 'lucide-react';
+import { Moon, List, ArrowLeft, Tv, Star, RotateCcw, AlertCircle } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { useSettings } from '../providers/SettingsProvider';
 import { saveWatchProgress } from '../utils/progress';
@@ -18,7 +18,8 @@ export function Watch() {
   const [streamData, setStreamData] = React.useState(null); // Full stream info including iframes
   const [loading, setLoading] = React.useState(true);
   const [streamLoading, setStreamLoading] = React.useState(false);
-  const [error, setError] = React.useState(null);
+  const [pageError, setPageError] = React.useState(null); // Error fetching anime info
+  const [playerError, setPlayerError] = React.useState(null); // Stream/player error
   const [retryKey, setRetryKey] = React.useState(0);
   const [audioLanguage, setAudioLanguage] = React.useState('sub');
   const episodesRef = React.useRef(null);
@@ -31,7 +32,24 @@ export function Watch() {
     /\.(m3u8)(\?|$)/i.test(videoUrl || '');
 
   const handleStreamError = React.useCallback(() => {
-    setError(new Error('This server failed to load. Try another server or retry.'));
+    setPlayerError('This server failed to load. Try another server or retry.');
+  }, []);
+
+  // Clear player error when user switches server
+  const handleServerSwitch = React.useCallback((server) => {
+    setPlayerError(null);
+    setStreamData(prev => ({
+      ...prev,
+      url: server.url,
+      type: server.type,
+      isIframe: server.isIframe,
+    }));
+  }, []);
+
+  // Retry current stream (re-fetch from API)
+  const handleRetryStream = React.useCallback(() => {
+    setPlayerError(null);
+    setRetryKey(k => k + 1);
   }, []);
 
   // Keyboard shortcuts (theater mode 't', lights out 'l', play/pause ' ')
@@ -55,7 +73,7 @@ export function Watch() {
     let cancelled = false;
     const fetchAnime = async () => {
       setLoading(true);
-      setError(null);
+      setPageError(null);
       try {
         const apiUrl = '/api/provider';
 
@@ -76,7 +94,7 @@ export function Watch() {
       } catch (err) {
         if (!cancelled) {
           console.error('Failed to fetch anime:', err);
-          setError(err);
+          setPageError(err);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -93,6 +111,7 @@ export function Watch() {
     const fetchStream = async () => {
       setStreamLoading(true);
       setStreamData(null);
+      setPlayerError(null); // Clear previous player error when loading new episode/server/lang
       try {
         const apiUrl = '/api/provider';
         const epNum = Math.max(1, parseInt(episodeId, 10) || 1);
@@ -105,7 +124,7 @@ export function Watch() {
       } catch (err) {
         if (!cancelled) {
           console.error('Failed to fetch stream:', err);
-          setError(err);
+          setPlayerError(err.message || 'Failed to load video stream.');
         }
       } finally {
         if (!cancelled) setStreamLoading(false);
@@ -133,12 +152,13 @@ export function Watch() {
     return <PageSpinner message="Loading video player..." />;
   }
 
-  if (error) {
+  // Page-level error (anime info failed) - show full page error
+  if (pageError) {
     return (
       <div className="relative min-h-[calc(100vh-5rem)] flex items-center justify-center p-4">
         <ErrorState
           title="Unable to Load Episode"
-          message={error.message || 'An error occurred while loading the video player.'}
+          message={pageError.message || 'An error occurred while loading the video player.'}
           onRetry={() => setRetryKey(k => k + 1)}
           showReset
           onReset={() => navigate(`/anime/${animeId}`)}
@@ -152,6 +172,10 @@ export function Watch() {
     const epId = ep.id || ep._id || ep.number || 1;
     navigate(`/watch/${animeId}/${epId}`);
   };
+
+  // Get available servers for current episode
+  const availableServers = streamData?.servers || [];
+  const currentServerIndex = availableServers.findIndex(s => s.url === videoUrl);
 
   return (
     <div className={`relative min-h-screen ${settings.lightsOut ? 'bg-[#000000]' : 'bg-[var(--color-global-primary-bg)]'}`}>
@@ -212,6 +236,46 @@ export function Watch() {
                 </div>
               )}
 
+              {/* Player Error Overlay - keeps UI accessible */}
+              {playerError && videoUrl && !streamLoading && (
+                <div className="absolute inset-0 flex items-center justify-center z-40 bg-[#000]/95 backdrop-blur-sm border border-[var(--color-primary-accent)]/30">
+                  <div className="text-center space-y-4 p-6 max-w-md">
+                    <AlertCircle className="w-16 h-16 mx-auto text-[var(--color-primary-accent)]" />
+                    <div className="space-y-2">
+                      <p className="text-xl font-bold text-[var(--color-global-text)]">Playback Error</p>
+                      <p className="text-[var(--color-global-text-muted)]">{playerError}</p>
+                    </div>
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                      <button
+                        onClick={handleRetryStream}
+                        className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-bold text-sm transition-all hover:shadow-glow"
+                      >
+                        <RotateCcw className="w-4 h-4" />
+                        Retry Connection
+                      </button>
+                      {availableServers.length > 1 && (
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                          <span className="text-[10px] font-bold uppercase text-[var(--color-global-text-muted)]">Switch Server:</span>
+                          {availableServers.map((server, srvIdx) => (
+                            <button
+                              key={server.url || server.id}
+                              onClick={() => handleServerSwitch(server)}
+                              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
+                                srvIdx === currentServerIndex
+                                  ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)]'
+                                  : 'bg-white/5 text-[var(--color-global-text-muted)] hover:bg-white/10 border-white/5'
+                              }`}
+                            >
+                              {server.name}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {videoUrl ? (
                 isHls ? (
                   <HlsPlayer
@@ -251,7 +315,7 @@ export function Watch() {
                   <div className="text-center space-y-4">
                     <Tv className="w-16 h-16 mx-auto opacity-20" />
                     <p className="text-xl font-medium">No playable stream found</p>
-                    <button onClick={() => setRetryKey(k => k + 1)} className="px-6 py-2 bg-white/5 hover:bg-white/10 rounded-full text-sm transition-colors border border-white/10">Retry Connection</button>
+                    <button onClick={handleRetryStream} className="px-6 py-2 bg-white/5 hover:bg-white/10 rounded-full text-sm transition-colors border border-white/10">Retry Connection</button>
                   </div>
                 </div>
               )}
@@ -282,23 +346,16 @@ export function Watch() {
                 </div>
 
                 {/* Server selection */}
-                {streamData?.servers?.length > 0 && (
+                {availableServers.length > 0 && (
                   <div className="space-y-3">
                     <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--color-global-text-muted)]">Select Server</p>
                     <div className="flex flex-wrap gap-2">
-                      {streamData.servers.map((server) => {
+                      {availableServers.map((server, _srvIdx) => {
                         const isActive = videoUrl === server.url;
                         return (
                           <button
                             key={server.url || server.id}
-                            onClick={() => {
-                              setStreamData(prev => ({
-                                ...prev,
-                                url: server.url,
-                                type: server.type,
-                                isIframe: server.isIframe,
-                              }));
-                            }}
+                            onClick={() => handleServerSwitch(server)}
                             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
                               isActive
                                 ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)] shadow-glow'
