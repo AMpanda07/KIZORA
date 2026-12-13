@@ -190,27 +190,69 @@ npm run dev        # starts on http://localhost:5173
 
 KIZORA is available as an Android APK that can be installed on your device:
 
-### Download & Install
+### ✅ Installation Methods
+
+#### Option 1: Android APK (Native App)
 
 1. **Visit Releases**: Go to [Releases](https://github.com/AMpanda07/KIZORA/releases)
-2. **Download APK**: Find the latest Android release (`kizora-android.apk`)
+2. **Download APK**: Find the latest release asset (e.g., `kizora-android.apk` or `app-debug.apk`)
 3. **Install**:
-   - Allow "Install unknown apps" in your device settings
+   - Enable "Install unknown apps" in your device settings
    - Tap the downloaded APK and follow the installation prompts
 
-### PWA Alternative (No APK Needed)
+#### Option 2: Progressive Web App (PWA)
 
-You can also use KIZORA as a Progressive Web App (PWA):
+No installation required! Use KIZORA directly in your browser:
 1. Open [kizora.vercel.app](https://kizora.vercel.app) in Chrome on Android
-2. Tap the ⋮ menu → **"Install KIZORA"**
-3. The app will be added to your home screen and work offline
+2. Tap the ⋮ menu → **"Add to Home screen"**
+3. The app will be installed as a PWA with offline support
+
+### AP Build Process
+
+The Android APK is built automatically via GitHub Actions:
+
+| Step | Tool | Purpose |
+|------|------|---------|
+| 1 | Capacitor @capacitor/core | Wrap web app as native container |
+| 2 | Gradle | Build unsigned/debug APK |
+| 3 | Signing Keys | Create release keystore for production |
+| 4 | GitHub CLI | Publish to GitHub Releases |
+
+**Workflow**: `.github/workflows/android-release.yml`
 
 ### APK Features
-- Stream anime in HD quality (subbed & dubbed)
-- Watchlist support
-- Episode navigation
-- Multi-server switching
-- Works offline when cached
+- ✅ Stream anime in HD quality (subbed & dubbed)
+- ✅ Watchlist support with local persistence
+- ✅ Episode navigation with progress tracking
+- ✅ Multi-server switching (ArtPlayer, DPlayer, Ruby, Cloudy)
+- ✅ Works offline when cached via service worker
+- ✅ No Google Play Store required - sideload directly
+
+### Development: Building the APK Locally
+
+```bash
+cd kizora-frontend
+
+# Install Capacitor
+npm install @capacitor/core @capacitor/cli
+
+# Initialize (if not done)
+npx cap init kizora com.kizora.anime
+
+# Add Android platform
+npx cap add android
+
+# Copy built web assets
+npx cap copy android
+
+# Open Android Studio (for building)
+npx cap open android
+```
+
+### Requirements for Native Features
+- **Storage**: For offline downloads (planned)
+- **Notifications**: For new episode alerts (planned)
+- **Network**: Internet connection for streaming
 
 ---
 
@@ -362,12 +404,28 @@ ISC © [AMpanda07](https://github.com/AMpanda07)
 
 ## 🎯 Roadmap
 
+### ✅ Completed Features
+- [x] PWA installation with offline caching
+- [x] Android APK build pipeline (GitHub Actions)
+- [x] Anime banner backgrounds with blur effect
+- [x] Glassmorphism UI with backdrop blur
+- [x] Multi-server video player support
+
+### 🚀 In Progress
 - [ ] User authentication with persistent watch history
 - [ ] Cloud sync for cross-device watchlists
-- [ ] Offline episode downloads
-- [ ] Push notifications for new episodes
-- [ ] Chromecast / AirPlay support
-- [ ] Additional language dubs
+
+### 📋 Planned Features
+- [ ] **Offline episode downloads** — Save episodes for offline viewing
+- [ ] **Push notifications** — Alerts for new episode releases
+- [ ] **Chromecast / AirPlay support** — Cast to TV screens
+- [ ] **Additional language dubs** — Expanded audio options
+
+### 🎨 UI/UX Improvements
+- [ ] Theater mode optimization
+- [ ] Lights out/dark theme enhancement
+- [ ] Keyboard shortcuts refinement
+- [ ] Accessibility compliance (WCAG 2.1)
 
 ---
 
