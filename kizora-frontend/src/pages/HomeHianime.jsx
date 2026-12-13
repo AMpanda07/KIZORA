@@ -1,30 +1,27 @@
 import React from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { Menu, Play, Film, Star, ArrowRight, User } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Film, Star, ArrowRight, Calendar } from 'lucide-react';
 import { AnimeCard } from '../components/domain/AnimeCard';
 import { Reveal } from '../components/common/Reveal';
 import { useAnime } from '../hooks/useAnime';
-import { KizoraNavbar } from './HomeHianimeNavbar';
 
-// Top searches - typical trending anime
 const TOP_SEARCHES = [
-  { id: 'solo-leveling-2', title: 'Solo Leveling Season 2: Arise from the Shadow', slug: 'solo-leveling-season-2-arise-from-the-shadow' },
-  { id: 'one-piece', title: 'One Piece', slug: 'one-piece' },
-  { id: 'sakamoto-days', title: 'Sakamoto Days', slug: 'sakamoto-days' },
-  { id: 'naruto-shippuden', title: 'Naruto: Shippuden', slug: 'naruto-shippuden' },
-  { id: 'solo-leveling-1', title: 'Solo Leveling', slug: 'solo-leveling' },
-  { id: 'blue-lock-2', title: 'Blue Lock Season 2', slug: 'blue-lock-season-2' },
-  { id: 'bleach', title: 'Bleach', slug: 'bleach' },
-  { id: 'shangri-la', title: 'Shangri-La Frontier Season 2', slug: 'shangri-la-frontier-season-2' },
-  { id: 'dandadan', title: 'Dandadan', slug: 'dandadan' },
-  { id: 'greatest-alchemist', title: 'Possibly the Greatest Alchemist of All Time', slug: 'possibly-the-greatest-alchemist-of-all-time' },
+  { id: 'solo-leveling-2', title: 'Solo Leveling Season 2' },
+  { id: 'one-piece', title: 'One Piece' },
+  { id: 'sakamoto-days', title: 'Sakamoto Days' },
+  { id: 'naruto-shippuden', title: 'Naruto: Shippuden' },
+  { id: 'solo-leveling-1', title: 'Solo Leveling' },
+  { id: 'blue-lock-2', title: 'Blue Lock Season 2' },
+  { id: 'bleach', title: 'Bleach' },
+  { id: 'shangri-la', title: 'Shangri-La Frontier' },
+  { id: 'dandadan', title: 'Dandadan' },
 ];
 
 export function HomeHianime() {
-  const { anime: trendingData, loading } = useAnime('/trending');
-  const { anime: recentData } = useAnime('/recent');
+  const { anime: trendingData, loading: trendingLoading } = useAnime('/trending');
+  const { anime: recentData, loading: recentLoading } = useAnime('/recent');
+  const [heroImgFailed, setHeroImgFailed] = React.useState(false);
 
-  // Use real data or fallback
   const trending = React.useMemo(() => {
     return Array.isArray(trendingData) ? trendingData.slice(0, 10) : [];
   }, [trendingData]);
@@ -34,189 +31,156 @@ export function HomeHianime() {
   }, [recentData]);
 
   const catalogCount = trending.length + recent.length;
+  const loading = trendingLoading || recentLoading;
 
   return (
-    <div className="min-h-screen bg-[var(--color-global-primary-bg)] text-[var(--color-global-text)]">
-      {/* Desktop Header - hidden on mobile */}
-      <header className="hidden lg:block">
-        <KizoraNavbar />
-      </header>
-
-      {/* Mobile Header - fixed top, no search overlap */}
-      <header className="lg:hidden fixed top-0 left-0 right-0 z-[var(--z-index-navbar)]">
-        <div className="flex items-center justify-between px-4 pt-safe py-2 glass-panel shadow-sm">
-          <button
-            className="flex items-center gap-2 rounded-full px-3 py-1.5 glass-pill text-[var(--color-global-text)] hover:text-[var(--color-primary-accent)] transition-colors"
-            aria-label="Menu"
-            onClick={() => {
-              const sideMenu = document.getElementById('side-menu');
-              if (sideMenu) sideMenu.open = true;
-            }}
-          >
-            <Menu className="w-5 h-5" />
-            <span className="text-sm font-medium">Menu</span>
-          </button>
-          <Link to="/profile" className="rounded-full p-1.5 glass-pill text-[var(--color-global-text)] hover:text-[var(--color-primary-accent)] transition-colors">
-            <User className="w-5 h-5" aria-hidden="true" />
-          </Link>
-        </div>
-      </header>
-
-      {/* Main Content - with safe area padding for mobile header */}
-      <main className="pt-16 lg:pt-0">
-        {/* Hero Section - matches hianimez.org layout */}
-        <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden">
-          {/* Background image with blur overlay */}
+    <div className="space-y-10 md:space-y-14">
+      {/* Hero Section */}
+      <section className="relative rounded-3xl overflow-hidden border border-[var(--color-global-border-color)]/40 bg-[#0A0B10] text-white min-h-[54vh] md:min-h-[62vh] flex items-center justify-center">
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse 75% 60% at 50% 25%, rgba(220, 20, 60, 0.28), transparent 65%), linear-gradient(135deg, #161820 0%, #0A0B10 100%)',
+          }}
+          aria-hidden="true"
+        />
+        {!heroImgFailed && (
           <img
             src="https://images.wallpaperscrape.com/anime/4k-anime-background-4.jpg"
-            alt="Anime streaming background"
-            className="absolute inset-0 w-full h-full object-cover blur-md brightness-50"
+            alt=""
+            onError={() => setHeroImgFailed(true)}
+            className="absolute inset-0 w-full h-full object-cover blur-sm opacity-40 scale-105"
             loading="eager"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-global-primary-bg)]/90 via-[var(--color-global-primary-bg)]/70 to-transparent" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0B10] via-[#0A0B10]/55 to-transparent" aria-hidden="true" />
 
-          {/* Content overlay */}
-          <div className="relative z-10 w-full max-w-4xl mx-auto px-4 text-center">
-            {/* Text Title instead of logo image */}
-            <div className="mb-12">
-              <h1 className="text-5xl md:text-6xl font-bold text-white drop-shadow-2xl mb-4 inline-block">
-                <span className="bg-gradient-to-r from-[#722F37] via-white to-[#722F37]">Ki</span>
-                <span className="bg-gradient-to-r from-white via-[#722F37] to-white">ZORA</span>
-              </h1>
-            </div>
+        <div className="relative z-10 w-full max-w-3xl mx-auto px-5 sm:px-8 py-12 md:py-16 text-center space-y-6">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight drop-shadow-2xl">
+            <span className="bg-gradient-to-r from-rose-300 via-white to-rose-400 bg-clip-text text-transparent">
+              KiZORA
+            </span>
+          </h1>
 
-            {/* Explore Library Button */}
+          <p className="text-sm sm:text-base md:text-lg text-zinc-200 max-w-2xl mx-auto leading-relaxed">
+            Welcome to <strong>KiZORA</strong> — stream high-quality anime from classic series to the latest
+            trending releases, with live schedules and personal watchlists.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1">
             <Link
               to="/search"
-              className="group inline-flex items-center gap-3 px-8 py-4 rounded-full bg-white text-[#722F37] font-bold text-lg shadow-lg hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
+              className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-bold text-base shadow-lg transition-all hover:-translate-y-0.5 active:scale-95"
             >
               Explore Library
-              <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
             </Link>
-
-            {/* Stats */}
-            <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-6 text-sm text-[var(--color-global-text-dim)]">
-              <span className="flex items-center gap-2">
-                <Film className="w-4 h-4 text-[var(--color-primary-accent)]" />
-                {catalogCount > 0 ? `${catalogCount}+` : '—'} Titles Live
-              </span>
-              <span className="flex items-center gap-2">
-                <Star className="w-4 h-4 text-[var(--color-primary-accent)] fill-current" />
-                HD · Sub & Dub
-              </span>
-            </div>
-
-            {/* Description */}
-            <p className="mt-8 max-w-2xl mx-auto text-md text-[var(--color-global-text-muted)] leading-relaxed">
-              Welcome to <strong>KiZORA</strong>, the premier site for free online anime streaming.
-              Whether you are a casual viewer or a die-hard anime fan, <strong>KiZORA</strong> provides
-              an unmatched library of high-quality anime titles. From classic series to the latest trending
-              releases, our platform makes sure you never miss out on the anime content you love.
-            </p>
+            <Link
+              to="/schedule"
+              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md text-white font-semibold text-base transition-all hover:-translate-y-0.5 active:scale-95"
+            >
+              <Calendar className="w-4 h-4" aria-hidden="true" />
+              Release Schedule
+            </Link>
           </div>
-        </section>
 
-        {/* Top Searches Marquee */}
-        <section className="py-8 lg:py-12">
-          <h3 className="text-display-sm text-[var(--color-global-text)] mb-6">Top Searches:</h3>
-          <div className="overflow-x-auto">
-            <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-              {TOP_SEARCHES.map((item, i) => (
-                <Link
-                  key={item.id}
-                  to={`/watch/${item.slug}`}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-pill text-sm text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/10 transition-colors"
-                >
-                  {item.title}
-                </Link>
-              ))}
-            </div>
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-6 text-sm text-zinc-300">
+            <span className="flex items-center gap-2">
+              <Film className="w-4 h-4 text-rose-400" aria-hidden="true" />
+              {catalogCount > 0 ? `${catalogCount}+` : 'Live'} Titles Featured
+            </span>
+            <span className="flex items-center gap-2">
+              <Star className="w-4 h-4 text-rose-400 fill-current" aria-hidden="true" />
+              HD · Sub &amp; Dub
+            </span>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Recent Updates Section */}
-        <section className="py-8 lg:py-12">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-display-md flex items-center gap-3">
-                <span className="w-1 h-7 bg-gradient-to-b from-[var(--color-primary-accent)] to-[var(--color-primary-accent-dk)] rounded-full shadow-glow" />
-                Latest Updates
-              </h2>
-              <Link to="/recent" className="text-sm text-[var(--color-primary-accent)] hover:underline underline-offset-4">
-                View All
-              </Link>
-            </div>
+      {/* Top Searches */}
+      <section aria-labelledby="top-searches-heading">
+        <h2 id="top-searches-heading" className="text-display-sm text-[var(--color-global-text)] mb-4">
+          Top Searches
+        </h2>
+        <div className="flex flex-wrap gap-2.5">
+          {TOP_SEARCHES.map((item) => (
+            <Link
+              key={item.id}
+              to={`/search?q=${encodeURIComponent(item.title)}`}
+              className="inline-flex items-center px-4 py-2 rounded-full glass-pill text-sm text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] transition-colors"
+            >
+              {item.title}
+            </Link>
+          ))}
+        </div>
+      </section>
 
-            {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                {[...Array(12)].map((_, i) => (
-                  <div key={i} className="aspect-[2/3] bg-[var(--color-global-card)]/50 rounded-xl animate-pulse" />
-                ))}
-              </div>
-            ) : recent.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                {recent.map((anime, index) => (
-                  <Reveal key={anime.id} delay={index * 50}>
-                    <Link to={`/watch/${anime.slug || anime.id}`}>
-                      <div className="group relative aspect-[2/3] rounded-xl overflow-hidden border border-white/[.06] bg-[var(--color-global-card)]/85 backdrop-blur-md hover:border-[var(--color-primary-accent-tr)] hover:shadow-glow transition-all">
-                        <img
-                          src={anime.coverImage || anime.image}
-                          alt={anime.title}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          loading="lazy"
-                        />
-                        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/60 to-transparent" />
-                        <div className="absolute bottom-2 left-2 px-2 py-0.5 text-xs font-bold uppercase tracking-wide rounded-full bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)]">
-                          Episode {anime.episode || 'NEW'}
-                        </div>
-                      </div>
-                    </Link>
-                  </Reveal>
-                ))}
-              </div>
-            ) : (
-              <div className="glass-panel rounded-3xl p-12 text-center text-[var(--color-global-text-muted)]">
-                <p className="text-lg">No recent updates available.</p>
-              </div>
-            )}
+      {/* Recent Updates Section */}
+      <section aria-labelledby="latest-updates-heading">
+        <div className="flex items-center justify-between mb-6 gap-4">
+          <h2 id="latest-updates-heading" className="text-display-md flex items-center gap-3">
+            <span className="w-1 h-7 bg-gradient-to-b from-[var(--color-primary-accent)] to-[var(--color-primary-accent-dk)] rounded-full shadow-glow" aria-hidden="true" />
+            Latest Updates
+          </h2>
+          <Link to="/search" className="text-sm font-medium text-[var(--color-primary-accent)] hover:underline underline-offset-4">
+            Browse All
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            {[...Array(12)].map((_, idx) => (
+              <div key={idx} className="aspect-[2/3] bg-[var(--color-global-card)]/60 rounded-xl animate-pulse" />
+            ))}
           </div>
-        </section>
-
-        {/* Trending Section */}
-        <section className="py-8 lg:py-12">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-display-md flex items-center gap-3">
-                <span className="w-1 h-7 bg-gradient-to-b from-[var(--color-primary-accent)] to-[var(--color-primary-accent-dk)] rounded-full shadow-glow" />
-                Trending Now
-              </h2>
-              <Link to="/trending" className="text-sm text-[var(--color-primary-accent)] hover:underline underline-offset-4">
-                View All
-              </Link>
-            </div>
-
-            {loading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                {[...Array(10)].map((_, i) => (
-                  <div key={i} className="aspect-[2/3] bg-[var(--color-global-card)]/50 rounded-xl animate-pulse" />
-                ))}
-              </div>
-            ) : trending.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                {trending.map((anime, index) => (
-                  <Reveal key={anime.id || index} delay={index * 50}>
-                    <AnimeCard anime={anime} variant={index === 0 ? "hero" : "normal"} />
-                  </Reveal>
-                ))}
-              </div>
-            ) : (
-              <div className="glass-panel rounded-3xl p-12 text-center text-[var(--color-global-text-muted)]">
-                <p className="text-lg">No trending anime available.</p>
-              </div>
-            )}
+        ) : recent.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4" role="list">
+            {recent.map((anime, index) => (
+              <Reveal key={anime._id || anime.malId || anime.id || index} delay={index * 40}>
+                <AnimeCard anime={anime} variant="default" />
+              </Reveal>
+            ))}
           </div>
-        </section>
-      </main>
+        ) : (
+          <div className="glass-panel rounded-3xl p-10 text-center text-[var(--color-global-text-muted)]">
+            <p className="text-base">No recent updates available right now.</p>
+          </div>
+        )}
+      </section>
+
+      {/* Trending Section */}
+      <section aria-labelledby="trending-heading">
+        <div className="flex items-center justify-between mb-6 gap-4">
+          <h2 id="trending-heading" className="text-display-md flex items-center gap-3">
+            <span className="w-1 h-7 bg-gradient-to-b from-[var(--color-primary-accent)] to-[var(--color-primary-accent-dk)] rounded-full shadow-glow" aria-hidden="true" />
+            Trending Now
+          </h2>
+          <Link to="/search" className="text-sm font-medium text-[var(--color-primary-accent)] hover:underline underline-offset-4">
+            Explore More
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+            {[...Array(10)].map((_, idx) => (
+              <div key={idx} className="aspect-[2/3] bg-[var(--color-global-card)]/60 rounded-xl animate-pulse" />
+            ))}
+          </div>
+        ) : trending.length > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" role="list">
+            {trending.map((anime, index) => (
+              <Reveal key={anime._id || anime.malId || anime.id || index} delay={index * 40}>
+                <AnimeCard anime={anime} variant={index === 0 ? 'hero' : 'default'} />
+              </Reveal>
+            ))}
+          </div>
+        ) : (
+          <div className="glass-panel rounded-3xl p-10 text-center text-[var(--color-global-text-muted)]">
+            <p className="text-base">No trending anime available right now.</p>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

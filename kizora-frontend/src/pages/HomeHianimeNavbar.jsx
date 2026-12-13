@@ -1,7 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu, Home, Calendar, Star, Flame } from 'lucide-react';
-import { SideMenu } from '../components/navigation/SideMenu';
 
 const navItems = [
   { to: '/', label: 'Home', icon: Home },

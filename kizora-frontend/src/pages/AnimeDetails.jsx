@@ -1,8 +1,7 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, Bookmark, Star, Film, Info, ArrowLeft } from 'lucide-react';
+import { Play, Bookmark, Star, Film, Info } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
-import { AnimeCardGrid } from '../components/domain/AnimeCard';
 import { PageSpinner } from '../components/common/Spinner';
 import { Reveal } from '../components/common/Reveal';
 import { useWatchlist } from '../providers/WatchlistProvider';

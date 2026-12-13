@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, RefreshCw, Bug, FileX } from 'lucide-react';
+import { AlertCircle, RefreshCw, FileX } from 'lucide-react';
 
 export function ErrorState({
   title = 'Something went wrong',

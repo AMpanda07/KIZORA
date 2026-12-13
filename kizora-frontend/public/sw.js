@@ -14,7 +14,7 @@ const urlsToCache = [
   '/icons/icon-512.png',
 ];
 
-const API_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+const _API_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
 // Install event - cache static assets
 self.addEventListener('install', (event) => {

@@ -7,7 +7,7 @@ import {
 export const BottomNav = () => {
   const location = useLocation();
   const navItems = [
-    { to: '/', icon: Home, label: 'Home' },
+    { to: '/home', icon: Home, label: 'Home' },
     { to: '/search', icon: Search, label: 'Search' },
     { to: '/schedule', icon: Calendar, label: 'Schedule' },
     { to: '/watchlist', icon: Bookmark, label: 'Watchlist' },
@@ -16,25 +16,27 @@ export const BottomNav = () => {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-50"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-50 px-3"
       style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 0.75rem)' }}
       aria-label="Bottom navigation"
     >
-      <div className="mx-auto w-fit max-w-[calc(100%-1.5rem)]">
-        <div className="glass-pill rounded-full px-2 py-1.5 flex items-center gap-0.5">
+      <div className="mx-auto w-full max-w-md">
+        <div className="glass-pill rounded-full px-1.5 py-1.5 flex items-center justify-between gap-0.5">
           {navItems.map((item) => {
             const isActive =
-              item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
+              item.to === '/home'
+                ? location.pathname === '/home' || location.pathname === '/'
+                : location.pathname.startsWith(item.to);
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex flex-col items-center justify-center w-[4.25rem] py-1.5 rounded-full
+                className={`relative flex-1 min-w-0 flex flex-col items-center justify-center py-1.5 min-h-[44px] rounded-full
                              text-[10px] font-medium transition-all duration-300
                              ${isActive
                                ? 'text-[var(--color-primary-accent)]'
-                               : 'text-[var(--color-global-text-dim)] hover:text-[var(--color-global-text)]'}`}
+                               : 'text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)]'}`}
               >
                 {isActive && (
                   <span
@@ -46,7 +48,7 @@ export const BottomNav = () => {
                   className={`relative w-5 h-5 transition-transform duration-300 ${isActive ? 'scale-110 -translate-y-0.5' : ''}`}
                   aria-hidden="true"
                 />
-                <span className="relative mt-0.5">{item.label}</span>
+                <span className="relative mt-0.5 truncate max-w-full px-1">{item.label}</span>
               </NavLink>
             );
           })}

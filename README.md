@@ -188,6 +188,8 @@ npm run dev        # starts on http://localhost:5173
 
 ## 📱 Android App
 
+**Status**: ✅ Ready for Release | 🚀 Workflow Configured | 🔧 Local Build Available
+
 KIZORA is available as an Android APK that can be installed on your device:
 
 ### ✅ Installation Methods
@@ -221,12 +223,25 @@ The Android APK is built automatically via GitHub Actions:
 **Workflow**: `.github/workflows/android-release.yml`
 
 ### APK Features
-- ✅ Stream anime in HD quality (subbed & dubbed)
-- ✅ Watchlist support with local persistence
-- ✅ Episode navigation with progress tracking
-- ✅ Multi-server switching (ArtPlayer, DPlayer, Ruby, Cloudy)
-- ✅ Works offline when cached via service worker
-- ✅ No Google Play Store required - sideload directly
+- Stream anime in HD quality (subbed & dubbed)
+- Watchlist support with local persistence
+- Episode navigation with progress tracking
+- Multi-server switching (ArtPlayer, DPlayer, Ruby, Cloudy)
+- Works offline when cached via service worker
+- No Google Play Store required - sideload directly
+
+### 🚀 Release Process
+
+**Manual Trigger (Recommended):**
+1. Go to Actions → "Build and Release Android APK"
+2. Click "Run workflow"
+3. Enter version (e.g., `1.0.0`)
+4. Click "Run workflow"
+
+**Automatic (via GitHub Release):**
+1. Create a new release on GitHub
+2. Tag version (e.g., `v1.0.0`)
+3. Workflow automatically builds and publishes the APK
 
 ### Development: Building the APK Locally
 
@@ -242,17 +257,19 @@ npx cap init kizora com.kizora.anime
 # Add Android platform
 npx cap add android
 
-# Copy built web assets
+# Build the web app
+npm run build
+
+# Copy built web assets to Android project
 npx cap copy android
 
 # Open Android Studio (for building)
 npx cap open android
 ```
 
-### Requirements for Native Features
-- **Storage**: For offline downloads (planned)
-- **Notifications**: For new episode alerts (planned)
-- **Network**: Internet connection for streaming
+In Android Studio:
+1. Build → Build Bundle(s) / APK(s) → Build APK(s)
+2. Find APK at: `android/app/build/outputs/apk/debug/app-debug.apk`
 
 ---
 

@@ -25,8 +25,8 @@
   --color-global-card:             #D3CDC1;
   --color-global-border-color:     #C4BCAF;
   --color-global-text:             var(--color-wine-red);
-  --color-global-text-muted:       #8A6B70;
-  --color-global-text-dim:         #A38D91;
+  --color-global-text-muted:       #634B4F;
+  --color-global-text-dim:         #755B5F;
 
   --color-primary-accent:          var(--color-wine-red);
   --color-primary-accent-dk:       #5C262C;
@@ -60,12 +60,12 @@
   --color-global-surface-dark:     #161820;
   --color-global-card-dark:        #1C1E26;
   --color-global-border-color-dark: #2D303E;
-  --color-global-text-dark:        var(--color-crimson-dark);
-  --color-global-text-muted-dark:  #8A8D9B;
-  --color-global-text-dim-dark:    #5C5F6D;
-  --color-primary-accent-dark:     var(--color-crimson-dark);
-  --color-primary-accent-dark-tr:  #DC143C40;
-  --color-primary-accent-dark-glow: #DC143C99;
+  --color-global-text-dark:        #F4F1EA;
+  --color-global-text-muted-dark:  #A8AAB8;
+  --color-global-text-dim-dark:    #7E8294;
+  --color-primary-accent-dark:     #F43F5E;
+  --color-primary-accent-dark-tr:  #F43F5E38;
+  --color-primary-accent-dark-glow: #F43F5E99;
   --ep-list-max:                   60vh;
 
   /* ── Z-Index Scale ── */
@@ -739,27 +739,35 @@ img {
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
   background: linear-gradient(180deg, color-mix(in srgb, var(--color-global-card) 88%, transparent), color-mix(in srgb, var(--color-global-card) 72%, transparent));
-  border-bottom: 1px solid rgba(255, 255, 255, .04);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-global-border-color) 45%, transparent);
 }
 
 .glass-panel {
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--color-global-card) 62%, transparent), color-mix(in srgb, var(--color-global-card) 55%, transparent));
-  border: 1px solid rgba(255, 255, 255, .05);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-global-card) 72%, transparent), color-mix(in srgb, var(--color-global-card) 60%, transparent));
+  border: 1px solid color-mix(in srgb, var(--color-global-border-color) 45%, transparent);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .03),
-    0 8px 32px rgba(0, 0, 0, .45);
+    inset 0 1px 0 rgba(255, 255, 255, .04),
+    0 8px 32px rgba(0, 0, 0, .28);
 }
 
 .glass-pill {
   -webkit-backdrop-filter: blur(22px) saturate(1.5);
   backdrop-filter: blur(22px) saturate(1.5);
-  background: color-mix(in srgb, var(--color-global-card) 78%, transparent);
-  border: 1px solid rgba(255, 255, 255, .07);
+  background: color-mix(in srgb, var(--color-global-card) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-global-border-color) 55%, transparent);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .05),
-    0 12px 40px rgba(0, 0, 0, .55);
+    inset 0 1px 0 rgba(255, 255, 255, .06),
+    0 8px 28px rgba(0, 0, 0, .24);
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* ── Card lift micro-interaction ── */

@@ -4,7 +4,7 @@ import { Moon, List, ArrowLeft, Tv, Star } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { useSettings } from '../providers/SettingsProvider';
 import { saveWatchProgress } from '../utils/progress';
-import { PageSpinner, Spinner } from '../components/common/Spinner';
+import { PageSpinner } from '../components/common/Spinner';
 import { ErrorState } from '../components/common/ErrorState';
 import { HlsPlayer } from '../components/common/HlsPlayer';
 
@@ -22,12 +22,6 @@ export function Watch() {
   const [retryKey, setRetryKey] = React.useState(0);
   const [audioLanguage, setAudioLanguage] = React.useState('sub');
   const episodesRef = React.useRef(null);
-
-  // Derive current episode from URL episodeId (avoids extra state sync)
-  const currentEpisode = React.useMemo(() => {
-    const n = parseInt(episodeId, 10);
-    return episodes.find((ep) => ep.number === n) || episodes[0] || null;
-  }, [episodes, episodeId]);
 
   // Extract video URL and iframe info from stream data
   const videoUrl = streamData?.url;

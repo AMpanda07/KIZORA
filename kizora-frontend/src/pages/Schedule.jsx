@@ -126,7 +126,7 @@ export function Schedule() {
       {/* Days Tabs */}
       <Reveal delay={80}>
         <div className="glass-panel rounded-2xl p-3">
-          <div className="flex overflow-x-auto gap-1.5 scrollbar-none" role="tablist" aria-label="Days of the week">
+          <div className="flex overflow-x-auto gap-2 pt-2.5 pb-1 scrollbar-none" role="tablist" aria-label="Days of the week">
             {days.map((day) => {
               const isSelected = selectedDay === day.id;
               const isToday = weekOffset === 0 && day.id === todayId;
@@ -136,20 +136,20 @@ export function Schedule() {
                   onClick={() => setSelectedDay(day.id)}
                   role="tab"
                   aria-selected={isSelected}
-                  className={`relative px-4 py-2 rounded-xl font-medium text-sm whitespace-nowrap transition-all duration-200 border ${
+                  className={`relative px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all duration-200 border ${
                     isSelected
-                      ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-transparent shadow-glow'
-                      : 'bg-white/[.03] text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/[.07] border-white/[.05]'
+                      ? 'bg-[var(--color-primary-accent)] text-white border-transparent shadow-glow'
+                      : 'bg-white/[.03] text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/[.07] border-[var(--color-global-border-color)]/30'
                   }`}
                 >
                   <span className="hidden sm:inline">{day.label}</span>
                   <span className="sm:hidden">{day.short}</span>
                   {isToday && (
                     <span
-                      className={`absolute -top-1.5 -right-1.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide ${
+                      className={`absolute -top-2 -right-1 flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide ${
                         isSelected
                           ? 'bg-white text-[var(--color-primary-accent)]'
-                          : 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)]'
+                          : 'bg-[var(--color-primary-accent)] text-white'
                       }`}
                     >
                       Today
