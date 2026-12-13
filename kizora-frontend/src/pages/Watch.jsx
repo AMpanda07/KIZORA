@@ -20,6 +20,7 @@ export function Watch() {
   const [streamLoading, setStreamLoading] = React.useState(false);
   const [pageError, setPageError] = React.useState(null); // Error fetching anime info
   const [playerError, setPlayerError] = React.useState(null); // Stream/player error
+  const [fallbackCount, setFallbackCount] = React.useState(0); // Auto server-fallback attempts
   const [retryKey, setRetryKey] = React.useState(0);
   const [audioLanguage, setAudioLanguage] = React.useState('sub');
   const episodesRef = React.useRef(null);
@@ -32,12 +33,33 @@ export function Watch() {
     /\.(m3u8)(\?|$)/i.test(videoUrl || '');
 
   const handleStreamError = React.useCallback(() => {
+    const servers = streamData?.servers || [];
+    const currentIdx = servers.findIndex((s) => s.url === streamData?.url);
+
+    // Auto-fallback: silently hop to the next untried server before showing
+    // any error UI, so a dead server costs at most a couple of seconds.
+    if (fallbackCount < servers.length - 1) {
+      const next = servers[(currentIdx + 1) % servers.length];
+      if (next && next.url && next.url !== streamData?.url) {
+        setFallbackCount((c) => c + 1);
+        setPlayerError(null);
+        setStreamData((prev) => ({
+          ...prev,
+          url: next.url,
+          type: next.type,
+          isIframe: next.isIframe,
+        }));
+        return;
+      }
+    }
+
     setPlayerError('This server failed to load. Try another server or retry.');
-  }, []);
+  }, [streamData, fallbackCount]);
 
   // Clear player error when user switches server
   const handleServerSwitch = React.useCallback((server) => {
     setPlayerError(null);
+    setFallbackCount(0);
     setStreamData(prev => ({
       ...prev,
       url: server.url,
@@ -49,6 +71,7 @@ export function Watch() {
   // Retry current stream (re-fetch from API)
   const handleRetryStream = React.useCallback(() => {
     setPlayerError(null);
+    setFallbackCount(0);
     setRetryKey(k => k + 1);
   }, []);
 
@@ -112,6 +135,7 @@ export function Watch() {
       setStreamLoading(true);
       setStreamData(null);
       setPlayerError(null); // Clear previous player error when loading new episode/server/lang
+      setFallbackCount(0); // Reset auto-fallback budget
       try {
         const apiUrl = '/api/provider';
         const epNum = Math.max(1, parseInt(episodeId, 10) || 1);
@@ -395,6 +419,7 @@ export function Watch() {
                     >
                       <option value="sub">Sub (JP)</option>
                       <option value="dub">Dub (EN)</option>
+                      <option value="hindi">Hindi (Hindi Dub)</option>
                     </select>
                   </label>
                   <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider cursor-pointer">

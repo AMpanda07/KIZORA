@@ -11,7 +11,6 @@ export function HlsPlayer({ src, poster, autoPlay = false, onError, subtitles, p
   const videoRef = React.useRef(null);
   const hlsRef = React.useRef(null);
   const onErrorRef = React.useRef(onError);
-  const recoveryAttemptedRef = React.useRef(false);
 
   React.useEffect(() => {
     onErrorRef.current = onError;
@@ -25,50 +24,73 @@ export function HlsPlayer({ src, poster, autoPlay = false, onError, subtitles, p
     if (Hls.isSupported()) {
       hls = new Hls({
         enableWorker: true,
-        lowLatencyMode: true,
         backBufferLength: 90,
-        maxBufferLength: 30,
+        // Bigger forward buffer = fewer stalls mid-episode
+        maxBufferLength: 45,
         maxMaxBufferLength: 600,
+        maxBufferSize: 120 * 1000 * 1000,
+        // Prefetch the first fragment while the media element attaches so
+        // playback starts as soon as the source is ready (cuts start delay)
+        startFragPrefetch: true,
+        // Assume a decent connection for the first segments instead of
+        // starting at the lowest quality and ramping up
+        abrEwmaDefaultEstimate: 1500000,
         startLevel: -1, // Auto quality
         capLevelToPlayerSize: true,
         manifestLoadingTimeOut: 10000,
         manifestLoadingMaxRetry: 2,
         manifestLoadingRetryDelay: 1000,
         levelLoadingTimeOut: 10000,
-        levelLoadingMaxRetry: 4,
+        levelLoadingMaxRetry: 3,
         levelLoadingRetryDelay: 1000,
         fragLoadingTimeOut: 20000,
         fragLoadingMaxRetry: 6,
         fragLoadingRetryDelay: 1000,
         fragLoadingLoopThreshold: 3,
-        appendErrorMaxRetry: 3,
-        appendErrorRetryDelay: 500,
       });
       hls.loadSource(src);
       hls.attachMedia(video);
       hlsRef.current = hls;
 
+      // Recovery is bounded: retry a couple of times, then hand the error to
+      // the parent (which can auto-switch to the next server) instead of
+      // retrying forever against a dead stream.
+      let networkRecoveries = 0;
+      let mediaRecoveries = 0;
+      const reportFatal = (details) => {
+        hls.destroy();
+        hlsRef.current = null;
+        if (onErrorRef.current) {
+          onErrorRef.current(new Error(`Stream error: ${details || 'unknown'}`));
+        }
+      };
+
       hls.on(Hls.Events.ERROR, (_, data) => {
         if (data.fatal) {
           switch (data.type) {
             case Hls.ErrorTypes.NETWORK_ERROR:
-              console.warn('[HLS] Fatal network error, attempting recovery...', data.details);
-              // Try to recover network error by restarting load
-              hls.startLoad();
+              if (networkRecoveries < 2) {
+                networkRecoveries += 1;
+                console.warn(`[HLS] Fatal network error (${data.details}), recovery attempt ${networkRecoveries}/2`);
+                hls.startLoad();
+              } else {
+                console.error('[HLS] Network recovery exhausted:', data.details);
+                reportFatal(data.details);
+              }
               break;
             case Hls.ErrorTypes.MEDIA_ERROR:
-              console.warn('[HLS] Fatal media error, attempting recovery...', data.details);
-              // Try to recover media error
-              hls.recoverMediaError();
+              if (mediaRecoveries === 0) {
+                mediaRecoveries += 1;
+                console.warn(`[HLS] Fatal media error (${data.details}), attempting recovery...`);
+                hls.recoverMediaError();
+              } else {
+                console.error('[HLS] Media recovery exhausted:', data.details);
+                reportFatal(data.details);
+              }
               break;
             default:
-              // Cannot recover - destroy and report
               console.error('[HLS] Unrecoverable error:', data.type, data.details);
-              hls.destroy();
-              hlsRef.current = null;
-              if (onErrorRef.current) {
-                onErrorRef.current(new Error(`Stream error: ${data.details || data.type}`));
-              }
+              reportFatal(data.details);
               break;
           }
         } else if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
@@ -77,13 +99,15 @@ export function HlsPlayer({ src, poster, autoPlay = false, onError, subtitles, p
         }
       });
 
+      // A fresh manifest resets the recovery budget for this stream
       hls.on(Hls.Events.MANIFEST_LOADED, () => {
-        recoveryAttemptedRef.current = false;
+        networkRecoveries = 0;
+        mediaRecoveries = 0;
       });
-
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
       // Native HLS (Safari/iOS)
       video.src = src;
+      video.preload = 'auto';
     } else if (onErrorRef.current) {
       onErrorRef.current(new Error('HLS playback is not supported in this browser'));
     }
@@ -122,6 +146,7 @@ export function HlsPlayer({ src, poster, autoPlay = false, onError, subtitles, p
       controls
       playsInline
       autoPlay={autoPlay}
+      preload="auto"
       poster={poster}
       className="w-full h-full object-contain bg-black"
       crossOrigin={needsCrossOrigin ? 'anonymous' : undefined}

@@ -56,9 +56,13 @@ const EMBED_PROVIDERS = [
   {
     id: 'vidlink',
     name: 'Vidlink',
-    // Last path segment selects the audio track: /sub (Japanese + subs)
-    // or /dub (English dub) when the show has one.
-    buildUrl: (malId, ep, language = 'sub') => `https://vidlink.pro/anime/${malId}/${ep}/${language === 'dub' ? 'dub' : 'sub'}`,
+    // Last path segment selects the audio track: /sub (Japanese + subs),
+    // /dub (English dub) or /hindi (Hindi dub when the title has one; the
+    // vidlink player also exposes Hindi audio in its track menu).
+    buildUrl: (malId, ep, language = 'sub') => {
+      const audio = language === 'dub' ? 'dub' : language === 'hindi' ? 'hindi' : 'sub';
+      return `https://vidlink.pro/anime/${malId}/${ep}/${audio}`;
+    },
     probePath: (malId) => `https://vidlink.pro/anime/${malId}/1/sub`,
   },
   {
@@ -264,7 +268,12 @@ class EmbedAnimeAdapter extends BaseAdapter {
 
     const servers = ordered.map((c, i) => ({
       id: c.id,
-      name: language === 'dub' && c.id === 'vidlink' ? 'Vidlink (Dub)' : c.name,
+      name:
+        c.id === 'vidlink' && language === 'dub'
+          ? 'Vidlink (Dub)'
+          : c.id === 'vidlink' && language === 'hindi'
+            ? 'Vidlink (Hindi)'
+            : c.name,
       url: c.url,
       type: 'iframe',
       isIframe: true,
@@ -326,6 +335,14 @@ class EmbedAnimeAdapter extends BaseAdapter {
         // Timeouts etc: inconclusive - let browser decide
         episodeStatus = 'unknown';
       }
+    }
+
+    // Hindi dub not available on this title/host — gracefully degrade to the
+    // English dub player (which carries the Hindi audio track in its menu
+    // when the title has one) instead of returning a dead page.
+    if (episodeStatus === 'dead' && language === 'hindi' && provider.id === 'vidlink') {
+      const dubUrl = provider.buildUrl(malId, ep, 'dub');
+      return { id: provider.id, name: 'Vidlink (Hindi → Dub)', url: dubUrl, status: 'unknown' };
     }
 
     // 2embed passes every outer-page probe, but its DEFAULT inner player for
