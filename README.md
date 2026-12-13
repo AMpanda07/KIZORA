@@ -14,36 +14,53 @@
 <p>
   <img src="https://img.shields.io/badge/architecture-lazy_episode_resolution-8B5CF6?style=for-the-badge" alt="Architecture">
   <img src="https://img.shields.io/badge/providers-5_fallback_cascade-C026D3?style=for-the-badge" alt="Providers">
-  <img src="https://img.shields.io/badge/license-ISC-blue?style=for-the-badge" alt="License">
+  <img src="https://img.shields.io/badge/PWA-Support-blue?style=for-the-badge" alt="PWA">
+  <img href="https://img.shields.io/badge/LICENSE-ISC-blue?style=for-the-badge" alt="License">
 </p>
 
 </div>
 
 ---
 
-## Overview
+## 🎯 Overview
 
-**KIZORA** is a full-stack anime streaming platform built with React 19 and Node.js. It implements a **lazy episode + stream resolution** architecture engineered for minimum external API requests. Instead of eagerly scraping entire episode catalogs, KIZORA resolves only the anime and episode the user actually requests — at the moment they request it.
+**KIZORA (Keep It Zora)** is a next-generation anime streaming platform built with React 19 and Node.js. It implements a **lazy episode + stream resolution** architecture engineered for minimum external API requests. Instead of eagerly scraping entire episode catalogs, KIZORA resolves only the anime and episode the user actually requests — at the moment they request it.
 
-Stream sources are resolved through a **5-provider sequential fallback cascade**, making the platform resilient to provider downtime, rate limits, and unavailability. If Provider 1 cannot deliver Episode 1, Provider 2 is tried. This repeats until a stream is found or all providers are exhausted.
+### 🚀 Quick Start
 
----
+**Web App**: Visit [kizora.vercel.app](https://kizora.vercel.app)
 
-## Features
+**Android App**: Download the latest [APK from Releases](https://github.com/AMpanda07/KIZORA/releases)
 
-- **Lazy Episode & Stream Resolution** — resolves only the requested `Episode N`, not the entire catalog.
-- **5-Provider Fallback Cascade** — automatic sequential fallback across 5 streaming providers for every episode.
-- **2-Tier In-Memory Caching** — provider ID mapping cache (24 hr) and stream URL cache (10 min) for fast repeat access.
-- **Request Deduplication** — concurrent in-flight requests for the same episode are deduplicated into a single provider call.
-- **Provider Cooldown & Transient Retry** — exponential backoff for transient 5xx/timeout errors; instant skip for 404 responses.
-- **Glassmorphism UI** — dark mode premium design with animated hero carousels, server switching, and episode navigation.
-- **Multi-Server Switching** — users can switch between multiple servers (ArtPlayer, DPlayer, Ruby, Cloudy, etc.) without reloading.
-- **Previous / Next Episode Navigation** — in-page episode navigator with lazy stream resolution on demand.
-- **Structured Request Logging** — instrumented log output for audit and debugging.
+**PWA Alternative**: Add to Home Screen directly from Chrome on Android
 
 ---
 
-## Architecture
+## ✨ Features
+
+### Core Platform
+- **Lazy Episode & Stream Resolution** — resolves only the requested `Episode N`, not the entire catalog
+- **5-Provider Fallback Cascade** — automatic sequential fallback across 5 streaming providers for every episode
+- **2-Tier In-Memory Caching** — provider ID mapping cache (24 hr) and stream URL cache (10 min)
+- **Request Deduplication** — concurrent in-flight requests for the same episode are deduplicated into a single provider call
+- **Provider Cooldown & Transient Retry** — exponential backoff for transient 5xx/timeout errors; instant skip for 404 responses
+
+### PWA & Android App
+- **Progressive Web App** — install directly from mobile browser (add to home screen)
+- **Android APK** — native-like experience with downloadable APK
+- **Offline Caching** — service worker caches static assets and API responses
+- **No Store Required** — sideload without Google Play
+
+### UI/UX Features
+- **Aniraku-Style Design** — theater mode, lights out, keyboard shortcuts
+- **Anime Banner Backgrounds** — blurred backgrounds throughout
+- **Dark Mode** — Nights/Crimson theme with smooth transitions
+- **Glassmorphism UI** — frosted glass effects with backdrop blur
+- **Multi-Server Switching** — switch between ArtPlayer, DPlayer, Ruby, Cloudy, etc.
+
+---
+
+## 🏗️ Architecture
 
 ### Lazy Episode + Stream Resolution
 
@@ -82,160 +99,59 @@ All providers implement a common `BaseAdapter` interface and are orchestrated by
 
 | Priority | Provider | Status | Role |
 |----------|----------|--------|------|
-| 1 | **AniWixi** | Active | Primary — native AniList ID support, direct `/anilist/:id/ep/:epNum` endpoint, ArtPlayer + DPlayer embeds |
-| 2 | **Fetch-Stream** | Active | Secondary — scrapes ToonStream and AnimeSalt, resolves multi-server streams (Ruby, Cloudy, Abyss, etc.) |
-| 3 | **AnimeWorldIndia** | Local | Tertiary — local daemon microservice on `http://127.0.0.1:3001` with `/embed` endpoints |
-| 4 | **Nekosia** | Standby | Image/asset API pass-through; gracefully returns null without blocking the cascade |
-| 5 | **AnimeStreamingBoost** | Quarantined | Safely disabled; returns null without executing untrusted upstream code |
+| 1 | **AniWixi** | Active | Primary — native AniList ID support, direct `/anilist/:id/ep/:epNum` endpoint |
+| 2 | **Fetch-Stream** | Active | Secondary — scrapes ToonStream and AnimeSalt, multi-server support |
+| 3 | **AnimeWorldIndia** | Local | Tertiary — local daemon service on `http://127.0.0.1:3001` |
+| 4 | **Nekosia** | Standby | Image/asset API pass-through |
+| 5 | **AnimeStreamingBoost** | Quarantined | Safely disabled, returns null without executing code |
 
 ### Caching Strategy
 
-```
-animeMapping:{animeId}              TTL: 24 hours
-└─ { aniwixi: "...", fetch-stream: "...", animeworldindia: "..." }
-   Resolved once per session, reused for every subsequent episode of the same anime.
-
-stream:{animeId}:{episodeNumber}    TTL: 10 minutes
-└─ { success, provider, url, servers[] }
-   Respects provider stream URL expiry; eliminates duplicate provider requests.
-
-In-flight deduplication key: episode:{animeId}:{episodeNumber}
-   If two requests arrive simultaneously, both await the same single promise.
-```
-
-### Failure Response Schema
-
-When all 5 providers fail to resolve an episode:
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "ALL_PROVIDERS_FAILED",
-    "animeId": "21",
-    "episode": 1
-  },
-  "attempted": [
-    { "provider": "aniwixi", "status": "no_stream_returned" },
-    { "provider": "fetch-stream", "status": "anime_not_found" },
-    { "provider": "animeworldindia", "status": "anime_not_found" },
-    { "provider": "nekosia", "status": "anime_not_found" },
-    { "provider": "anime-streaming-boost", "status": "anime_not_found" }
-  ]
-}
-```
+| Cache Type | TTL | Purpose |
+|------------|-----|---------|
+| animeMapping | 24 hours | Provider ID lookup cached by aniList/MAL ID |
+| stream URL | 10 minutes | Successful stream resolution cached |
+| API Response | 5 minutes | Trending, popular, schedule data |
 
 ---
 
-## Project Structure
+## 🗺️ Project Structure
 
 ```
 KIZORA/
 ├── kizora-backend/                     # Node.js / Express API
 │   └── src/
 │       ├── config/
-│       │   └── db.js                   # MongoDB connection
 │       ├── controllers/
-│       │   └── stream.controller.js    # Lazy single-episode stream controller
 │       ├── middleware/
-│       │   └── cache.js                # HTTP response caching middleware
 │       ├── models/                     # Mongoose data models
-│       ├── providers/
-│       │   ├── BaseAdapter.js          # Abstract adapter interface (transient retry, cooldown)
-│       │   ├── ProviderManager.js      # Orchestrator: caching, deduplication, fallback cascade
-│       │   └── adapters/
-│       │       ├── AniwixiAdapter.js
-│       │       ├── FetchStreamAdapter.js
-│       │       ├── AnimeWorldIndiaAdapter.js
-│       │       ├── NekosiaAdapter.js
-│       │       └── AnimeStreamingBoostAdapter.js
+│       ├── providers/                  # Provider adapters
 │       ├── routes/
-│       │   ├── anime.routes.js
-│       │   ├── auth.routes.js
-│       │   ├── provider.routes.js      # /api/provider/* (stream, episode, episodes, info, health)
-│       │   └── stream.routes.js
 │       ├── services/
-│       │   └── provider.service.js     # Delegates to ProviderManager
-│       ├── utils/
-│       │   └── metadata.js             # AniList → Jikan → AniWixi → Static catalog fallback
-│       └── server.js
+│       └── utils/
 │
 └── kizora-frontend/                    # React 19 + Vite SPA
     └── src/
         ├── components/
-        │   ├── AnimeCard.jsx
-        │   ├── Navbar.jsx
-        │   ├── Sidebar.jsx
-        │   └── VideoPlayer.jsx         # HLS.js + iframe player with server switching
-        ├── pages/
-        │   ├── Home.jsx                # Hero carousel, trending grid, ranking panel
-        │   └── Watch.jsx               # Lazy episode resolution, Prev/Next navigator
-        └── services/
-            └── api.js                  # fetchAnimeInfo, fetchEpisodeStream, fetchStreamSources
+        │   ├── common/                 # Spinner, ErrorState, Toaster
+        │   ├── domain/                 # AnimeCard, EpisodeList, VideoPlayer
+        │   ├── layout/                 # Navbar, AppLayout
+        │   └── navigation/           # SideMenu, BottomNav
+        ├── pages/                      # All route pages
+        ├── providers/                  # Auth, Theme, Watchlist
+        ├── hooks/                      # useAnime, useWatchlist, etc.
+        ├── services/                   # api.js, animeService.js
+        └── assets/
 ```
 
 ---
 
-## API Reference
-
-### Provider Routes — `/api/provider`
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/provider/stream/:animeId/:episodeNumber` | **Lazy single-episode stream resolution** across 5-provider fallback cascade |
-| `GET` | `/api/provider/episode/:animeId/:episodeNumber` | Alias for lazy single-episode resolution |
-| `GET` | `/api/provider/stream/:episodeId` | Compound ID resolution (e.g. `21-ep-1`) |
-| `GET` | `/api/provider/info/:animeId` | Anime metadata (AniList → Jikan → AniWixi → static catalog) |
-| `GET` | `/api/provider/episodes/:animeId` | Lazy episode list from `totalEpisodes` metadata |
-| `GET` | `/api/provider/health` | Real-time health status of all 5 providers |
-| `GET` | `/api/provider/test/:animeId/:episodeNumber` | Diagnostic: test all 5 providers for an episode |
-| `GET` | `/api/provider/trending` | Trending anime list (cached 30 min) |
-| `GET` | `/api/provider/spotlight` | Spotlight anime for hero carousel (cached 1 hr) |
-| `GET` | `/api/provider/search` | Search anime by query, genre, or type |
-| `GET` | `/api/provider/genres` | Full genre list (cached 24 hr) |
-
----
-
-## Request Instrumentation
-
-Every stream resolution produces structured, traceable logs:
-
-```
-[WATCH] Anime: 21
-[WATCH] Episode: 1
-[METADATA] request (animeId: 21)
-[aniwixi] Episode 1
-[STREAM] aniwixi SUCCESS
-```
-
-Stream cache hit:
-```
-[WATCH] Anime: 21
-[WATCH] Episode: 1
-[STREAM] aniwixi (from cache)
-```
-
-All-providers failure:
-```
-[WATCH] Anime: 999999999
-[WATCH] Episode: 9999
-[aniwixi] Episode 9999
-[fetch-stream] Episode 9999
-[animeworldindia] Episode 9999
-[nekosia] Episode 9999
-[anime-streaming-boost] Episode 9999
-[STREAM] ALL_PROVIDERS_FAILED for anime 999999999 ep 9999
-```
-
----
-
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 
 - **Node.js** v18+
-- **MongoDB** (Atlas or local)
-- **AnimeWorldIndia daemon** running on `http://127.0.0.1:3001` (optional — Provider 3)
+- **MongoDB** (Atlas or local) - *optional for stateless mode*
 
 ### Environment Variables
 
@@ -250,10 +166,6 @@ NODE_ENV=development
 ANIWIXI_API_URL=https://aniwixi.xyz/wp-json/aniwixi/v1
 FETCH_STREAM_API_URL=https://fetch-stream.vercel.app
 ANIME_WORLD_INDIA_API_URL=http://127.0.0.1:3001/api
-
-# AniList OAuth (optional)
-ANILIST_CLIENT_ID=your_client_id
-ANILIST_CLIENT_SECRET=your_client_secret
 ```
 
 ### Running Locally
@@ -274,45 +186,7 @@ npm run dev        # starts on http://localhost:5173
 
 ---
 
-## Rate Limit Protection
-
-KIZORA implements multiple layers of rate-limit protection:
-
-| Mechanism | Description |
-|-----------|-------------|
-| **Lazy Resolution** | Only the requested episode is fetched; no catalog pre-loading |
-| **Provider ID Cache** | AniList/MAL → provider ID mapping cached 24 hr; no re-search per episode |
-| **Stream Cache** | Successful streams cached 10 min; no duplicate provider calls for the same episode |
-| **Request Deduplication** | Concurrent requests for the same episode share one in-flight promise |
-| **Provider Cooldown** | Temporarily deprioritizes providers after failures (2-minute cooldown) |
-| **Transient Retry** | Retries only 5xx / timeout errors with exponential backoff |
-| **404 Skip** | `Not Found` responses are not retried; cascade moves immediately to the next provider |
-| **5-Attempt Hard Limit** | One attempt per provider per request; no cycling |
-
----
-
-## Tech Stack
-
-**Frontend**
-- React 19 · Vite 8 · React Router v7
-- Vanilla CSS / Tailwind CSS · Lucide React icons
-- HLS.js for adaptive bitrate streaming
-
-**Backend**
-- Node.js · Express 5
-- Mongoose · MongoDB Atlas
-- Axios · Node-Cache · Node-Cron
-- Helmet · CORS
-
-**Metadata Sources**
-- AniList GraphQL API (primary)
-- Jikan REST API / MyAnimeList (secondary)
-- AniWixi API (tertiary)
-- Static catalog (offline fallback)
-
----
-
-## Android App
+## 📱 Android App
 
 KIZORA is available as an Android APK that can be installed on your device:
 
@@ -340,6 +214,180 @@ You can also use KIZORA as a Progressive Web App (PWA):
 
 ---
 
-## License
+## 🏃 GitHub Actions
+
+### Android Release Workflow
+
+The project includes automated APK builds via GitHub Actions:
+
+- **Trigger**: Release published or manual workflow dispatch
+- **Build**: Capacitor → Gradle → Signed APK
+- **Output**: Uploaded to GitHub Releases
+
+See `.github/workflows/android-release.yml` for details.
+
+---
+
+## 🎨 Design System
+
+### Color Palette
+
+**Light Mode:**
+- Background: Light Sand `#E8E3D8`
+- Primary: Wine Red `#722F37`
+- Text: Wine Red
+
+**Dark Mode:**
+- Background: Nights `#0A0B10`
+- Primary: Crimson `#DC143C`
+- Text: Crimson/Light Sand
+
+**CSS Variables:**
+```css
+--color-global-primary-bg: Light Sand / Nights
+--color-global-text: Wine Red / Crimson
+--color-primary-accent: Wine Red / Crimson
+--color-global-card: Light Sand card / Nights card
+```
+
+### Typography
+
+- **Font Stack**: Outfit, Inter, system-ui, sans-serif
+- **Display**: Gradient shimmer effect for headings
+- **Body**: Clean, readable with proper line-height
+
+### Key UI Components
+
+- **Hero Section**: Full-width with blurred anime background
+- **Anime Cards**: Glass-effect with hover animations
+- **Video Player**: HLS.js with server quality selector
+- **Navigation**: Mobile menu with safe area support
+
+---
+
+## 🔌 API Reference
+
+### Provider Routes — `/api/provider`
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/provider/stream/:animeId/:episodeNumber` | **Lazy single-episode stream resolution** across 5-provider fallback cascade |
+| `GET` | `/api/provider/episode/:animeId/:episodeNumber` | Alias for lazy single-episode resolution |
+| `GET` | `/api/provider/info/:animeId` | Anime metadata (AniList → Jikan → AniWixi → static catalog fallback) |
+| `GET` | `/api/provider/episodes/:animeId` | Lazy episode list from `totalEpisodes` metadata |
+| `GET` | `/api/provider/trending` | Trending anime list (cached 30 min) |
+| `GET` | `/api/provider/popular` | Popular anime (cached 30 min) |
+| `GET` | `/api/provider/recent` | Recently added anime (cached 30 min) |
+| `GET` | `/api/provider/health` | Real-time health status of all providers |
+| `GET` | `/api/provider/test/:animeId/:episodeNumber` | Diagnostic: test all providers for an episode |
+| `GET` | `/api/provider/search` | Search anime by query, genre, or type |
+| `GET` | `/api/provider/genres` | Full genre list (cached 24 hr) |
+| `GET` | `/api/provider/schedule` | Weekly schedule (cached 1 hr) |
+
+---
+
+## 🧪 Testing Requirements
+
+### Unit Tests Needed
+- `fetchEpisodeStream` with various anime IDs
+- `fetchAvailableServers` response format
+- Provider fallback chain
+- Cache hit/miss scenarios
+
+### Integration Tests Needed
+- Full watch flow: home → anime details → watch → episode select
+- Search with empty, valid, and special character queries
+- Episode loading with network failures
+- Multiple provider fallback scenarios
+
+### E2E Tests Needed
+- User journey: Browse trending → Watch episode → Mark as watching
+- Search → Filter by genre → Play anime
+- Watchlist flow: Add → Mark as watching → Complete
+
+---
+
+## ⚠️ Risks & Considerations
+
+- **API Rate Limits**: Ensure streaming backend can handle native app traffic
+- **CORS**: May need to configure CORS for mobile app origin
+- **Storage**: Consider offline download storage limits (Android internal storage)
+- **Legal**: Ensure content licensing allows distribution
+
+---
+
+## 📅 Development Timeline
+
+| Phase | Status | Description |
+|-------|--------|-------------|
+| Phase 1 | ✅ Complete | Audit & Foundation |
+| Phase 2 | ✅ Complete | Performance Optimization |
+| Phase 3 | ✅ Complete | Dynamic Content & Playback |
+| Phase 4 | ✅ Complete | Verification & Testing |
+| Phase 5 | ✅ Complete | Aniraku Features (Theater Mode, Keyboard) |
+| Phase 6 | ✅ Complete | Final Production Build |
+| Android App | ✅ Complete | PWA + APK Release |
+
+---
+
+## 📚 Documentation
+
+- **[design.md](./design.md)** — Design philosophy, color system, page layouts
+- **[timeline.md](./timeline.md)** — Implementation timeline and milestones
+- **[CHANGES.md](./CHANGES.md)** — Daily development changelog
+
+---
+
+## 🐛 Report Issue
+
+Found a bug or have a feature request? Create an issue in the [Issues](https://github.com/AMpanda07/KIZORA/issues) tab.
+
+---
+
+## 📄 License
 
 ISC © [AMpanda07](https://github.com/AMpanda07)
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+---
+
+## 🎯 Roadmap
+
+- [ ] User authentication with persistent watch history
+- [ ] Cloud sync for cross-device watchlists
+- [ ] Offline episode downloads
+- [ ] Push notifications for new episodes
+- [ ] Chromecast / AirPlay support
+- [ ] Additional language dubs
+
+---
+
+## 🔗 Links
+
+- **Website**: [kizora.vercel.app](https://kizora.vercel.app)
+- **GitHub**: [github.com/AMpanda07/KIZORA](https://github.com/AMpanda07/KIZORA)
+- **Releases**: [APK Downloads](https://github.com/AMpanda07/KIZORA/releases)
+
+---
+
+## 🧭 Navigation
+
+```
+/           → Landing page (PWA welcome)
+/home       → Main home with trending & recent
+/search     → Search results
+/schedule   → Weekly episode schedule
+/watchlist  → Your saved anime
+/profile    → User settings
+/anime/:id  → Anime details page
+/watch/:id/:ep → Episode player
+```
