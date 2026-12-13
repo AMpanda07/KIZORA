@@ -55,18 +55,6 @@ export function Search() {
 
   return (
     <div className="space-y-8">
-      {/* Hero Search Section - Title only */}
-      <Reveal>
-        <div className="text-center space-y-6 py-6">
-          <h1 className="text-display-xl">
-            Find Your <span className="text-shimmer">Anime</span>
-          </h1>
-          <p className="text-lead max-w-2xl mx-auto">
-            Search through thousands of anime titles, genres, and keywords to discover your next favorite series.
-          </p>
-        </div>
-      </Reveal>
-
       {/* Results Section */}
       {isLoading ? (
         <div className="glass-panel rounded-3xl p-6">

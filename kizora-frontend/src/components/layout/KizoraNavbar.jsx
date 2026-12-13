@@ -196,11 +196,6 @@ export const KizoraNavbar = () => {
           </div>
         </div>
       </nav>
-
-      {/* Mobile Search Bar */}
-      <div className="lg:hidden fixed top-16 left-0 right-0 px-4 pb-3 pt-1 z-[var(--z-index-navbar)] bg-gradient-to-b from-[#161820cc] to-transparent backdrop-blur-md">
-        <DropSearch placeholder="Search anime..." autoFocus={false} />
-      </div>
     </>
   );
 };
