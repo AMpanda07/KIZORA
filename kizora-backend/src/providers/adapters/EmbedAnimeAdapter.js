@@ -19,13 +19,13 @@ const { isDeadEmbedHost } = require('../embedBlocklist');
  *  - vidsrc-su : MAL-keyed, same family as vidsrc-tv, reachable from our infra.
  *
  * Every server is probed for aliveness before being returned:
- *  - maintenance / error stub in body        -> dropped
- *  - 5xx                                     -> dropped
- *  - 404 for this MAL id                     -> dropped (host lacks this anime)
- *  - 2embed default inner player = "ssr":null vidsrc page -> dropped
- *  - vidsrc SSR metadata with server list    -> kept (real sources exist)
- *  - alive (2xx/3xx/403 bot-wall) / timeout  -> kept (bot-walls often pass in browsers)
- *  - network unreachable from our infra      -> kept as 'unknown' (client may reach it)
+ *  - maintenance / error stub in body                      -> dropped
+ *  - 5xx / 404 / 410                                       -> dropped
+ *  - 2embed embedtv page keyed to the wrong title, or carrying
+ *    a movie/{digits} inner player (the rot signature)     -> dropped
+ *  - vidsrc SSR metadata with server list                  -> kept (real sources exist)
+ *  - alive (2xx/3xx/403 bot-wall) / timeout                -> kept (bot-walls often pass in browsers)
+ *  - network unreachable from our infra                    -> kept as 'unknown' (client may reach it)
  */
 
 const PROBE_TIMEOUT = 6000;
@@ -36,6 +36,10 @@ const PROBE_TTL = 15 * 60 * 1000; // 15 minutes
 // ongoing shows appear in the mapping soon after they air.
 const ANIZIP_URL = 'https://api.ani.zip/mappings';
 const MAPPING_TTL = 30 * 60 * 1000; // 30 minutes
+// Failed/empty mapping lookups are cached only briefly: a title ani.zip does
+// not know YET (or a transient ani.zip hiccup) must start resolving as soon
+// as the mapping appears, instead of being locked out for the full TTL.
+const MAPPING_MISS_TTL = 60 * 1000; // 1 minute
 
 // Body markers of dead/error stub pages (from the rotted player host family)
 const DEAD_BODY_MARKERS = [
@@ -91,9 +95,10 @@ const EMBED_PROVIDERS = [
 
 // Order for candidates with the same probe status. VidSrc TV leads only when
 // its SSR probe verified real per-episode sources ('alive'); otherwise the
-// anime-accurate vidlink (sub/dub/hindi) goes first, then the generic
-// MAL-keyed embeds. 'unknown' candidates are demoted behind verified ones -
-// the frontend auto-hops off an embed that never loads.
+// anime-accurate vidlink (sub/dub/hindi) goes first, then 2embed's
+// TMDB-keyed embedtv player and the MAL-keyed vidsrc-su. 'unknown'
+// candidates are demoted behind verified ones - the frontend auto-hops off
+// an embed that never loads.
 const SERVER_PREFERENCE = ['vidsrc-tv', 'vidlink', '2embed', 'vidsrc-su'];
 
 // 2embed's OLD /embed/anime/ route served a vidsrc-family "movie/{mal}{ep}"
@@ -148,12 +153,24 @@ class EmbedAnimeAdapter extends BaseAdapter {
     for (const params of ids) {
       const cacheKey = `anizip:${params.anilist_id || params.mal_id}`;
       const cached = this.mappingCache.get(cacheKey);
-      if (cached && Date.now() < cached.expiry) return cached.mapping;
+      if (cached) {
+        // Verified hit: return it. A cached MISS (null) must NOT short-circuit
+        // the remaining id fallbacks - ani.zip may not know the AniList id but
+        // still map the MAL id, so a miss only skips THIS id, and it expires
+        // quickly so newly mapped titles recover instead of being locked out
+        // for the full TTL.
+        if (cached.mapping && Date.now() < cached.expiry) return cached.mapping;
+        if (!cached.mapping && Date.now() < cached.missExpiry) continue;
+      }
 
       try {
         const res = await this.client.get(ANIZIP_URL, { params, timeout: 8000 });
         const mapping = res.status === 200 && res.data && res.data.mappings ? res.data : null;
-        this.mappingCache.set(cacheKey, { mapping, expiry: Date.now() + MAPPING_TTL });
+        // Hits get the full MAPPING_TTL; misses only MAPPING_MISS_TTL.
+        // Network errors are never cached - the next request retries ani.zip.
+        this.mappingCache.set(cacheKey, mapping
+          ? { mapping, expiry: Date.now() + MAPPING_TTL }
+          : { mapping: null, missExpiry: Date.now() + MAPPING_MISS_TTL });
         if (mapping) return mapping;
       } catch (err) {
         console.warn(`[embeds] ani.zip mapping lookup failed (${JSON.stringify(params)}): ${err.message}`);
@@ -198,7 +215,8 @@ class EmbedAnimeAdapter extends BaseAdapter {
    * episode entry exists.
    */
   async buildVidsrcTvCandidate(anilistId, malId, ep) {
-    if (!anilistId || Number.isNaN(anilistId)) return null;
+    // anilistId may be null when metadata carried only a MAL id -
+    // getAnizipMapping falls back to the MAL-id lookup.
     const mapping = await this.getAnizipMapping(anilistId, malId);
     if (!mapping) return null;
     // External ids live inside the nested `mappings` block (with a flat
