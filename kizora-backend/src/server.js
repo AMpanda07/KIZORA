@@ -26,10 +26,14 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:5176',
   'http://localhost:5178',
+  'http://localhost:5182',
+  'http://localhost:5183',
   'http://localhost:5185',
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5176',
   'http://127.0.0.1:5178',
+  'http://127.0.0.1:5182',
+  'http://127.0.0.1:5183',
   'http://127.0.0.1:5185',
   'https://kizora-zeta.vercel.app'
 ];

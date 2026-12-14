@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "kizora-frontend/vite.config.js",
+      "use": "@vercel/static",
+      "config": {
+        "distDir": "kizora-frontend/dist"
+      }
+    },
+    {
+      "src": "kizora-backend/src/server.js",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": ["kizora-backend/src/**/*", "kizora-backend/package.json"]
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "^/api/(.*)$",
+      "dest": "/kizora-backend/src/server.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/kizora-frontend/dist/$1"
+    }
+  ],
+  "functions": {
+    "kizora-backend/src/server.js": {
+      "maxDuration": 30,
+      "memory": 512
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "geolocation=(), microphone=(), camera=()" }
+      ]
+    },
+    {
+      "source": "/manifest\\.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json" }
+      ]
+    }
+  ]
+}
