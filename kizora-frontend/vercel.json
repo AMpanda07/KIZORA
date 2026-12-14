@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/health",
+      "destination": "https://kizora-9eku.onrender.com/health"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "https://kizora-9eku.onrender.com/api/$1"
     },

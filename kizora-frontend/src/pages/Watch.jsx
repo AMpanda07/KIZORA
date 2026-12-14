@@ -135,60 +135,68 @@ export function Watch() {
 
   // Effect 1: Fetch anime info + episode list once per anime
   useEffect(() => {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    let cancelled = false;
+    mountedRef.current = true;
 
     const fetchAnime = async () => {
       setLoading(true);
       setPageError(null);
-      try {
-        const apiUrl = '/api/provider';
-        const infoUrl = `${apiUrl}/info/${animeId}`;
+      // The backend can be asleep (Render free tier spins down when idle).
+      // Retry timeouts quietly a couple of times to let it wake up before
+      // showing the error UI. Never leave `loading` stuck on true.
+      for (let attempt = 1; attempt <= 3 && !cancelled; attempt++) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        try {
+          const infoUrl = `/api/provider/info/${animeId}`;
 
-        const animeRes = await fetch(infoUrl, {
-          headers: { 'Accept': 'application/json' },
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
+          const animeRes = await fetch(infoUrl, {
+            headers: { 'Accept': 'application/json' },
+            signal: controller.signal
+          });
 
-        if (!animeRes.ok) {
-          const text = await animeRes.text();
-          throw new Error(`Failed to fetch anime: ${animeRes.status}`);
+          if (!animeRes.ok) {
+            throw new Error(`Failed to fetch anime: ${animeRes.status}`);
+          }
+          const animeData = await animeRes.json();
+
+          if (cancelled || !mountedRef.current) return;
+          setAnime(animeData);
+
+          const total = parseInt(animeData?.totalEpisodes, 10) || 12;
+          const eps = Array.from({ length: total }, (_, i) => ({
+            id: String(i + 1),
+            number: i + 1,
+            title: `Episode ${i + 1}`,
+          }));
+          setEpisodes(eps);
+          setLoading(false);
+          return;
+        } catch (err) {
+          if (cancelled || !mountedRef.current) return;
+          if (attempt < 3 && err.name === 'AbortError') {
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+            continue;
+          }
+          setPageError(err);
+          setLoading(false);
+          return;
+        } finally {
+          clearTimeout(timeoutId);
         }
-        const animeData = await animeRes.json();
-
-        if (!mountedRef.current) return;
-        setAnime(animeData);
-
-        const total = parseInt(animeData?.totalEpisodes, 10) || 12;
-        const eps = Array.from({ length: total }, (_, i) => ({
-          id: String(i + 1),
-          number: i + 1,
-          title: `Episode ${i + 1}`,
-        }));
-        if (!mountedRef.current) return;
-        setEpisodes(eps);
-        setLoading(false);
-      } catch (err) {
-        clearTimeout(timeoutId);
-        if (!mountedRef.current || err.name === 'AbortError') return;
-        setPageError(err);
-        setLoading(false);
       }
     };
 
     if (animeId) fetchAnime();
     return () => {
-      clearTimeout(timeoutId);
-      controller.abort();
+      cancelled = true;
       mountedRef.current = false;
     };
-  }, [animeId]);
+  }, [animeId, retryKey]);
 
   // Effect 2: Fetch stream for the selected episode (on demand)
   useEffect(() => {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    let cancelled = false;
 
     const fetchStream = async () => {
       setStreamLoading(true);
@@ -200,37 +208,47 @@ export function Watch() {
         const epNum = Math.max(1, parseInt(episodeId, 10) || 1);
         const streamUrl = `${apiUrl}/stream/${animeId}/${epNum}?language=${audioLanguage}`;
 
-        const streamRes = await fetch(streamUrl, {
-          headers: { 'Accept': 'application/json' },
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
+        // Same wake-up retries as Effect 1: a sleeping backend must not leave
+        // the player stuck. On final failure, always surface a playable error.
+        for (let attempt = 1; attempt <= 3 && !cancelled; attempt++) {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 12000);
+          try {
+            const streamRes = await fetch(streamUrl, {
+              headers: { 'Accept': 'application/json' },
+              signal: controller.signal
+            });
 
-        if (!streamRes.ok) {
-          const text = await streamRes.text();
-          throw new Error(`Failed to fetch stream: ${streamRes.status}`);
+            if (!streamRes.ok) {
+              throw new Error(`Failed to fetch stream: ${streamRes.status}`);
+            }
+            const data = await streamRes.json();
+            if (cancelled || !mountedRef.current) return;
+            if (!data.success) throw new Error(data.error?.message || 'No stream available');
+            setStreamData(data);
+            return;
+          } catch (err) {
+            if (cancelled || !mountedRef.current) return;
+            if (attempt < 3 && err.name === 'AbortError') {
+              await new Promise((resolve) => setTimeout(resolve, 2000));
+              continue;
+            }
+            setPlayerError(err.message || 'Failed to load video stream.');
+            return;
+          } finally {
+            clearTimeout(timeoutId);
+          }
         }
-        const data = await streamRes.json();
-        if (!mountedRef.current || !data.success) {
-          if (!data.success) throw new Error(data.error?.message || 'No stream available');
-          return;
-        }
-        setStreamData(data);
-      } catch (err) {
-        clearTimeout(timeoutId);
-        if (!mountedRef.current || err.name === 'AbortError') return;
-        setPlayerError(err.message || 'Failed to load video stream.');
       } finally {
-        if (mountedRef.current) setStreamLoading(false);
+        if (!cancelled && mountedRef.current) setStreamLoading(false);
       }
     };
 
     if (animeId && episodeId) fetchStream();
     return () => {
-      clearTimeout(timeoutId);
-      controller.abort();
+      cancelled = true;
     };
-  }, [animeId, episodeId, audioLanguage]);  // Effect 3: Save watch progress
+  }, [animeId, episodeId, audioLanguage, retryKey]);  // Effect 3: Save watch progress
 
   useEffect(() => {
     if (!anime) return;
