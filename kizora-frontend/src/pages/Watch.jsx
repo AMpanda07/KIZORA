@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Moon, List, ArrowLeft, Tv, Star, RotateCcw, AlertCircle } from 'lucide-react';
+import { Moon, List, ArrowLeft, Tv, Star, RotateCcw, AlertCircle, Play } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { useSettings } from '../providers/SettingsProvider';
 import { saveWatchProgress } from '../utils/progress';
@@ -56,6 +56,13 @@ export function Watch() {
     setPlayerError('This server failed to load. Try another server or retry.');
   }, [streamData, fallbackCount]);
 
+  // Keep a ref to the latest error handler so the iframe watchdog (armed in an
+  // effect keyed only by URL) always hops with fresh server data.
+  const streamErrorHandlerRef = React.useRef(handleStreamError);
+  React.useEffect(() => {
+    streamErrorHandlerRef.current = handleStreamError;
+  }, [handleStreamError]);
+
   // Clear player error when user switches server
   const handleServerSwitch = React.useCallback((server) => {
     setPlayerError(null);
@@ -73,6 +80,36 @@ export function Watch() {
     setPlayerError(null);
     setFallbackCount(0);
     setRetryKey(k => k + 1);
+  }, []);
+
+  // Embed loading state: true once the current iframe fired `load`.
+  const [iframeReady, setIframeReady] = React.useState(false);
+  const iframeLoadedRef = React.useRef(false);
+  const iframeWatchdogRef = React.useRef(null);
+
+  // Watchdog: if the embed iframe never fires `load` (unreachable host,
+  // hang), auto-hop to the next server instead of leaving a black frame.
+  React.useEffect(() => {
+    if (!videoUrl || !isIframe || isHls) {
+      setIframeReady(false);
+      return undefined;
+    }
+    iframeLoadedRef.current = false;
+    setIframeReady(false);
+    clearTimeout(iframeWatchdogRef.current);
+    iframeWatchdogRef.current = setTimeout(() => {
+      if (!iframeLoadedRef.current) {
+        iframeLoadedRef.current = true; // hop only once per watchdog
+        streamErrorHandlerRef.current();
+      }
+    }, 12000);
+    return () => clearTimeout(iframeWatchdogRef.current);
+  }, [videoUrl, isIframe, isHls]);
+
+  const handleIframeLoad = React.useCallback(() => {
+    iframeLoadedRef.current = true;
+    clearTimeout(iframeWatchdogRef.current);
+    setIframeReady(true);
   }, []);
 
   // Keyboard shortcuts (theater mode 't', lights out 'l', play/pause ' ')
@@ -251,11 +288,29 @@ export function Watch() {
           {/* Player Side */}
           <div className={`space-y-4 sm:space-y-6 ${settings.theaterMode ? 'lg:col-span-4' : 'lg:col-span-3'}`}>
             <div className="relative aspect-video bg-black rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/5 group">
-              {streamLoading && (
-                <div className="absolute inset-0 flex items-center justify-center z-50 bg-[#000]/90 backdrop-blur-sm">
-                  <div className="flex flex-col items-center gap-4">
-                    <div className="w-12 h-12 border-4 border-[var(--color-primary-accent-tr)] border-t-[var(--color-primary-accent)] rounded-full animate-spin" />
-                    <p className="text-[var(--color-primary-accent)] font-bold tracking-widest uppercase text-xs">Initializing Stream</p>
+              {/* Player loading overlay - signal rings, minimal text */}
+              {(streamLoading || (videoUrl && isIframe && !isHls && !iframeReady && !playerError)) && (
+                <div className="absolute inset-0 flex items-center justify-center z-50 bg-[#000]/95 backdrop-blur-sm">
+                  <div className="flex flex-col items-center gap-5">
+                    <div className="relative w-24 h-24">
+                      <span
+                        className="absolute inset-0 rounded-full border-2 border-[var(--color-primary-accent)]/50 animate-ping"
+                        style={{ animationDuration: '1.8s' }}
+                      />
+                      <span
+                        className="absolute inset-0 rounded-full border-2 border-[var(--color-primary-accent)]/30 animate-ping"
+                        style={{ animationDuration: '1.8s', animationDelay: '0.45s' }}
+                      />
+                      <span className="absolute inset-0 rounded-full bg-[var(--color-primary-accent)]/10 border border-[var(--color-primary-accent)]/25" />
+                      <span className="absolute inset-0 flex items-center justify-center">
+                        <Play className="w-9 h-9 text-[var(--color-primary-accent)] fill-current" />
+                      </span>
+                    </div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-[var(--color-global-text-muted)]">
+                      {streamLoading
+                        ? 'Finding servers'
+                        : `${availableServers.find((s) => s.url === videoUrl)?.name || 'Stream'} — starting`}
+                    </p>
                   </div>
                 </div>
               )}
@@ -322,6 +377,14 @@ export function Watch() {
                     title={`${anime?.title} - Ep ${episodeId}`}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                     allowFullScreen
+                    // No sandbox attribute: Vidora-family players (vidsrc.su,
+                    // vidsrc-tv) probe their own iframe sandbox and refuse to
+                    // run when storage access is blocked (any sandboxed
+                    // cross-origin iframe fails that probe). Keeping the
+                    // player playable takes priority over sandbox hardening;
+                    // resilience comes from the auto-hop watchdog above and
+                    // the server pills below.
+                    onLoad={handleIframeLoad}
                     className="w-full h-full border-0"
                   />
                 ) : (

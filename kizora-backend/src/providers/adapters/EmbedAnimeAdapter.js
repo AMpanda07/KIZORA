@@ -5,22 +5,24 @@ const { isDeadEmbedHost } = require('../embedBlocklist');
 /**
  * EmbedAnimeAdapter - Priority 1 provider
  *
- * Primary server: "vidsrc-tv" - vidsrc.buzz's TV embed keyed by TMDB/IMDb id
- * (resolved per-anime via api.ani.zip mappings). This family serves real
- * multi-CDN sources per episode, unlike 2embed whose DEFAULT inner player for
- * anime routes to nonexistent vidsrc.buzz "movie/MAL+ep" pages (the player
- * then shows "No content available for this title").
+ * Four embed players are returned per episode (the user picks or the frontend
+ * auto-hops when one fails to load):
+ *  - vidsrc-tv : vidsrc.buzz TV embed keyed by TMDB/IMDb id (api.ani.zip
+ *                mappings). Leads ONLY when its SSR probe verified real
+ *                per-episode sources; bot-walls our datacenter IP (403).
+ *  - vidlink   : MAL-keyed, anime-accurate, carries sub/dub/hindi tracks.
+ *  - 2embed    : MAL-keyed; inner player is SSR-checked (broken
+ *                vidsrc "movie/MAL+ep" pages get demoted).
+ *  - vidsrc-su : MAL-keyed, same family as vidsrc-tv, reachable from our infra.
  *
- * MAL-keyed embeds (vidlink, 2embed) are kept as fallback servers. Every
- * server is probed for aliveness before being returned:
- *  - DNS failure / connection refused        -> inconclusive (kept, ordered last;
- *                                              playback happens in the user's browser)
+ * Every server is probed for aliveness before being returned:
  *  - maintenance / error stub in body        -> dropped
  *  - 5xx                                     -> dropped
  *  - 404 for this MAL id                     -> dropped (host lacks this anime)
  *  - 2embed default inner player = "ssr":null vidsrc page -> dropped
  *  - vidsrc SSR metadata with server list    -> kept (real sources exist)
  *  - alive (2xx/3xx/403 bot-wall) / timeout  -> kept (bot-walls often pass in browsers)
+ *  - network unreachable from our infra      -> kept as 'unknown' (client may reach it)
  */
 
 const PROBE_TIMEOUT = 6000;
@@ -58,8 +60,7 @@ const EMBED_PROVIDERS = [
     id: 'vidlink',
     name: 'Vidlink',
     // Last path segment selects the audio track: /sub (Japanese + subs),
-    // /dub (English dub) or /hindi (Hindi dub when the title has one; the
-    // vidlink player also exposes Hindi audio in its track menu).
+    // /dub (English dub) or /hindi (Hindi dub when the title has one).
     buildUrl: (malId, ep, language = 'sub') => {
       const audio = language === 'dub' ? 'dub' : language === 'hindi' ? 'hindi' : 'sub';
       return `https://vidlink.pro/anime/${malId}/${ep}/${audio}`;
@@ -72,9 +73,25 @@ const EMBED_PROVIDERS = [
     buildUrl: (malId, ep) => `https://www.2embed.cc/embed/anime/${malId}/${ep}`,
     probePath: (malId) => `https://www.2embed.cc/embed/anime/${malId}/1`,
   },
+  {
+    id: 'vidsrc-su',
+    name: 'VidSrc SU',
+    // Same family as vidsrc-tv but MAL-keyed: real per-episode sources
+    // without needing ani.zip mappings, and reachable from our infra
+    // (unlike vidsrc.to/.cc/.net which reset datacenter connections).
+    buildUrl: (malId, ep) => `https://vidsrc.su/embed/anime/${malId}/${ep}`,
+    probePath: (malId) => `https://vidsrc.su/embed/anime/${malId}/1`,
+  },
   // vidsrc.xyz removed: DNS dead from our infra and blocklisted in
-  // ProviderManager.DEAD_EMBED_HOSTS; replaced by the vidsrc-tv server above.
+  // embedBlocklist.DEAD_EMBED_HOSTS; replaced by the vidsrc-tv server above.
 ];
+
+// Order for candidates with the same probe status. VidSrc TV leads only when
+// its SSR probe verified real per-episode sources ('alive'); otherwise the
+// anime-accurate vidlink (sub/dub/hindi) goes first, then the generic
+// MAL-keyed embeds. 'unknown' candidates are demoted behind verified ones -
+// the frontend auto-hops off an embed that never loads.
+const SERVER_PREFERENCE = ['vidsrc-tv', 'vidlink', '2embed', 'vidsrc-su'];
 
 // 2embed's default inner player for anime often points at a vidsrc family
 // "movie/{MAL-id}{ep}" page. That movie does not exist (it's an id-concatenation
@@ -217,13 +234,11 @@ class EmbedAnimeAdapter extends BaseAdapter {
         status = DEAD_BODY_MARKERS.some((m) => body.includes(m)) ? 'dead' : 'alive';
       }
     } catch (err) {
-      const code = err.code || '';
-      if (['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'EHOSTUNREACH', 'ENETUNREACH'].includes(code)) {
-        status = 'dead';
-      } else {
-        // Timeouts etc: inconclusive - keep the server, order it last
-        status = 'unknown';
-      }
+      // Reachability varies by region/network: several embed hosts reset
+      // datacenter connections but serve real browsers. Playback happens in
+      // the user's browser, so our own network failure is inconclusive -
+      // keep the server, order it behind verified ones.
+      status = 'unknown';
     }
 
     this.probeCache.set(cacheKey, { status, expiry: Date.now() + PROBE_TTL });
@@ -267,16 +282,16 @@ class EmbedAnimeAdapter extends BaseAdapter {
 
     const dead = live.filter((c) => c.status === 'dead');
 
-    // vidsrc-tv leads whenever it exists (its URL is TMDB-keyed and, when the
-    // probe passes, SSR-verified per episode). 2embed/vidlink follow: their
-    // "alive" only proves the outer embed page loads, while 2embed's default
-    // inner player is broken for a large share of anime titles.
-    const vidsrcTv = live.find((c) => c.id === 'vidsrc-tv' && c.status !== 'dead');
-    const others = live.filter((c) => c.id !== 'vidsrc-tv' && c.status !== 'dead');
-    const aliveOthers = others.filter((c) => c.status === 'alive');
-    const unknownOthers = others.filter((c) => c.status === 'unknown');
+    // Alive (probe-verified) candidates first in SERVER_PREFERENCE order, then
+    // 'unknown' ones (bot-walled / unreachable from our infra - they may still
+    // play in the user's browser). Dead candidates are dropped entirely.
+    const nonDead = live.filter((c) => c.status !== 'dead');
+    const byPreference = (a, b) =>
+      SERVER_PREFERENCE.indexOf(a.id) - SERVER_PREFERENCE.indexOf(b.id);
+    const alive = nonDead.filter((c) => c.status === 'alive').sort(byPreference);
+    const unknown = nonDead.filter((c) => c.status === 'unknown').sort(byPreference);
 
-    const ordered = vidsrcTv ? [vidsrcTv, ...aliveOthers, ...unknownOthers] : [...aliveOthers, ...unknownOthers];
+    const ordered = [...alive, ...unknown];
 
     if (ordered.length === 0) {
       throw new Error(`No live embed servers found for MAL ${malId} ep ${ep}. Dead providers: ${dead.map((d) => d.id).join(', ')}`);
@@ -344,13 +359,9 @@ class EmbedAnimeAdapter extends BaseAdapter {
         }
       }
     } catch (err) {
-      const code = err.code || '';
-      if (['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'EHOSTUNREACH', 'ENETUNREACH'].includes(code)) {
-        episodeStatus = 'dead';
-      } else {
-        // Timeouts etc: inconclusive - let browser decide
-        episodeStatus = 'unknown';
-      }
+      // Same rationale as probeProvider: network-level failures from our
+      // infra are inconclusive, the user's browser may still reach the host.
+      episodeStatus = 'unknown';
     }
 
     // Hindi dub not available on this title/host — gracefully degrade to the
