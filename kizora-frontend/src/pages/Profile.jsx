@@ -76,7 +76,7 @@ export function Profile() {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white/[.05] text-[var(--color-global-text)] border border-white/[.08] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-accent-tr)] transition-all"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--color-surface-subtle)] text-[var(--color-global-text)] border border-[var(--color-border-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-accent-tr)] transition-all"
                   disabled={!isEditing}
                   placeholder="Enter your name"
                 />
@@ -88,7 +88,7 @@ export function Profile() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-white/[.05] text-[var(--color-global-text)] border border-white/[.08] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-accent-tr)] transition-all"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--color-surface-subtle)] text-[var(--color-global-text)] border border-[var(--color-border-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-accent-tr)] transition-all"
                   disabled={!isEditing}
                   placeholder="Enter your email"
                 />
@@ -104,7 +104,7 @@ export function Profile() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-semibold hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95 shadow-glow"
+                  className="px-4 py-2 rounded-xl bg-[var(--color-primary-accent)] text-white font-semibold hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95 shadow-glow"
                 >
                   Save Changes
                 </button>
@@ -118,7 +118,7 @@ export function Profile() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Account Details Card */}
         <div className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="text-display-sm text-[var(--color-global-text)] flex items-center gap-2 border-b border-white/5 pb-3">
+          <h2 className="text-display-sm text-[var(--color-global-text)] flex items-center gap-2 border-b border-[var(--color-border-subtle)] pb-3">
             <User className="w-5 h-5 text-[var(--color-primary-accent)]" />
             Account Details
           </h2>
@@ -137,13 +137,13 @@ export function Profile() {
 
         {/* Playback & Preferences Card */}
         <div className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="text-display-sm text-[var(--color-global-text)] flex items-center gap-2 border-b border-white/5 pb-3">
+          <h2 className="text-display-sm text-[var(--color-global-text)] flex items-center gap-2 border-b border-[var(--color-border-subtle)] pb-3">
             <Settings className="w-5 h-5 text-[var(--color-primary-accent)]" />
             Playback Preferences
           </h2>
 
           <div className="space-y-4">
-            <div className="flex items-center justify-between p-3 rounded-xl bg-white/[.04] border border-white/[.06]">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)]">
               <div>
                 <p className="font-medium text-[var(--color-global-text)] flex items-center gap-2">
                   {settings.autoplay ? <Play className="w-4 h-4 text-[var(--color-primary-accent)]" /> : <Pause className="w-4 h-4 text-[var(--color-primary-accent)]" />}
@@ -156,10 +156,11 @@ export function Profile() {
                 checked={settings.autoplay}
                 onChange={(e) => updateSetting('autoplay', e.target.checked)}
                 className="w-5 h-5 accent-[var(--color-primary-accent)] cursor-pointer"
+                aria-label="Autoplay Episodes"
               />
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-white/[.04] border border-white/[.06]">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)]">
               <div>
                 <p className="font-medium text-[var(--color-global-text)] flex items-center gap-2">
                   <RotateCcw className="w-4 h-4 text-[var(--color-primary-accent)]" />
@@ -172,22 +173,26 @@ export function Profile() {
                 checked={settings.skipIntro}
                 onChange={(e) => updateSetting('skipIntro', e.target.checked)}
                 className="w-5 h-5 accent-[var(--color-primary-accent)] cursor-pointer"
+                aria-label="Skip Intro"
               />
             </div>
 
-            <div className="flex items-center justify-between p-3 rounded-xl bg-white/[.04] border border-white/[.06]">
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)]">
               <div>
                 <p className="font-medium text-[var(--color-global-text)] flex items-center gap-2">
                   {theme === 'dark' ? <Moon className="w-4 h-4 text-[var(--color-primary-accent)]" /> : <Sun className="w-4 h-4 text-[var(--color-primary-accent)]" />}
                   {theme === 'dark' ? 'Dark Theme' : 'Light Theme'}
                 </p>
-                <p className="text-xs text-[var(--color-global-text-dim)]">Toggle visual theme</p>
+                <p className="text-xs text-[var(--color-global-text-dim)]">Switch between dark and light mode</p>
               </div>
               <button
+                type="button"
                 onClick={toggleTheme}
-                className="p-2 rounded-full glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] transition-colors"
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="flex items-center gap-2 px-3 py-2 rounded-full glass-pill text-xs font-semibold text-[var(--color-global-text)] hover:text-[var(--color-primary-accent)] transition-colors"
               >
-                {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                {theme === 'dark' ? <Sun className="w-4 h-4" aria-hidden="true" /> : <Moon className="w-4 h-4" aria-hidden="true" />}
+                <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
               </button>
             </div>
           </div>

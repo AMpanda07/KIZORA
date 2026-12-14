@@ -27,9 +27,9 @@ export function EpisodeList({
       case 'playing':
         return 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] border-[var(--color-primary-accent-tr)] shadow-glow';
       case 'watched':
-        return 'bg-emerald-500/10 text-emerald-300/90 border-emerald-500/20';
+        return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
       default:
-        return 'bg-white/[.03] text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/[.07] border-white/[.06]';
+        return 'bg-[var(--color-surface-subtle)] text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)] border-[var(--color-border-subtle)]';
     }
   };
 
@@ -86,7 +86,7 @@ export function EpisodeList({
               {!isWatched && !isCurrent && onEpisodeClick && (
                 <button
                   onClick={() => onEpisodeClick(episode)}
-                  className="px-3 py-1.5 text-sm font-medium rounded-lg bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] hover:brightness-110 transition-all active:scale-95"
+                  className="px-3 py-1.5 text-sm font-medium rounded-lg bg-[var(--color-primary-accent)] text-white hover:brightness-110 transition-all active:scale-95"
                 >
                   Play
                 </button>
@@ -160,8 +160,8 @@ export function EpisodeSelector({
                 onClick={() => setActiveRangeStart(chunk.start - 1)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all border ${
                   isActive
-                    ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)] shadow-glow font-semibold'
-                    : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-white/5 hover:border-white/10'
+                    ? 'bg-[var(--color-primary-accent)] text-white border-[var(--color-primary-accent)] shadow-glow font-semibold'
+                    : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-[var(--color-border-subtle)] hover:border-[var(--color-border-strong)]'
                 }`}
               >
                 {chunk.start}–{chunk.end}
@@ -187,7 +187,7 @@ export function EpisodeSelector({
               className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all duration-200 border ${
                 isCurrent
                   ? 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] border-[var(--color-primary-accent-tr)] shadow-glow'
-                  : 'text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/[.06] hover:border-[var(--color-primary-accent-tr)] border-transparent'
+                  : 'text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)] hover:border-[var(--color-primary-accent-tr)] border-transparent'
               }`}
               aria-current={isCurrent ? 'true' : undefined}
               aria-label={`Episode ${epNum}: ${epTitle}`}
@@ -197,7 +197,7 @@ export function EpisodeSelector({
               </span>
               <span className="flex-1 truncate font-medium">{epTitle}</span>
               {isCurrent && (
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] flex items-center gap-1">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--color-primary-accent)] text-white flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true" />
                   Now
                 </span>

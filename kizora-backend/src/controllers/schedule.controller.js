@@ -222,7 +222,7 @@ const getWeeklySchedule = async (req, res) => {
       success: false,
       source: 'anilist',
       error: 'SCHEDULE_UNAVAILABLE',
-      message: error.message
+      message: 'Schedule unavailable'
     });
   }
 };

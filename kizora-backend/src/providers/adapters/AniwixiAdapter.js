@@ -177,7 +177,7 @@ class AniwixiAdapter extends BaseAdapter {
         name: this.name,
         priority: this.priority,
         status: 'down',
-        error: err.message,
+        error: 'Adapter error',
         failureCount: this.failureCount
       };
     }

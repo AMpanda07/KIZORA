@@ -120,7 +120,7 @@ export const KizoraNavbar = () => {
                   `px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200
                    ${isActive
                       ? 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] shadow-[inset_0_1px_0_rgba(255,255,255,.08)]'
-                      : 'text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/5'}`
+                      : 'text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)]'}`
                 }
               >
                 {({ isActive }) => (
@@ -145,7 +145,7 @@ export const KizoraNavbar = () => {
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2.5 rounded-full text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] hover:bg-white/5 transition-colors"
+              className="p-2.5 rounded-full text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] hover:bg-[var(--color-surface-hover)] transition-colors"
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {theme === 'dark' ? <Sun className="w-5 h-5" aria-hidden="true" /> : <Moon className="w-5 h-5" aria-hidden="true" />}
@@ -155,7 +155,7 @@ export const KizoraNavbar = () => {
             <button
               type="button"
               onClick={handleNotifications}
-              className="p-2.5 rounded-full text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] hover:bg-white/5 transition-colors relative"
+              className="p-2.5 rounded-full text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] hover:bg-[var(--color-surface-hover)] transition-colors relative"
               aria-label="Notifications"
             >
               <Bell className="w-5 h-5" aria-hidden="true" />
@@ -208,7 +208,7 @@ export const KizoraNavbar = () => {
                         <NavLink
                           to="/profile"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/5 transition-colors"
+                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
                         >
                           <User className="w-4 h-4" aria-hidden="true" />
                           Profile
@@ -216,7 +216,7 @@ export const KizoraNavbar = () => {
                         <NavLink
                           to="/watchlist"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/5 transition-colors"
+                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
                         >
                           <Bell className="w-4 h-4" aria-hidden="true" />
                           Watchlist

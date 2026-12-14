@@ -1,8 +1,8 @@
 // Service Worker for KIZORA Anime PWA
 
-const CACHE_NAME = 'kizora-v1';
-const API_CACHE = 'kizora-api-v1';
-const STATIC_CACHE = 'kizora-static-v1';
+const CACHE_NAME = 'kizora-v2';
+const API_CACHE = 'kizora-api-v2';
+const STATIC_CACHE = 'kizora-static-v2';
 
 // Cache strategies
 const urlsToCache = [

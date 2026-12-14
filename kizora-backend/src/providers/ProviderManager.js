@@ -267,7 +267,7 @@ class ProviderManager {
         } catch (err) {
           adapter.recordFailure(err);
           console.warn(`[${adapter.name}] Episode ${epNum} failed: ${err.message}`);
-          attempted.push({ provider: adapter.name, status: 'error', message: err.message });
+          attempted.push({ provider: adapter.name, status: 'error' });
         }
       }
 
@@ -327,7 +327,7 @@ class ProviderManager {
           priority: adapter.priority,
           latencyMs: Date.now() - start,
           success: false,
-          error: err.message
+          error: 'Provider error'
         });
       }
     }

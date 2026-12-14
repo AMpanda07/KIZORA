@@ -94,7 +94,7 @@ router.get('/spotlight', cacheMiddleware(3600), async (req, res) => {
     return res.status(200).json(catalog);
   } catch (error) {
     console.warn(`[API] Spotlight fetch failed: ${error.message}`);
-    return res.status(500).json({ error: 'Spotlight catalog temporarily unavailable', message: error.message });
+    return res.status(500).json({ error: 'Spotlight catalog temporarily unavailable' });
   }
 });
 
@@ -108,7 +108,7 @@ router.get('/trending', cacheMiddleware(1800), async (req, res) => {
     return res.status(200).json(catalog);
   } catch (error) {
     console.warn(`[API] Trending fetch failed: ${error.message}`);
-    return res.status(500).json({ error: 'Trending catalog temporarily unavailable', message: error.message });
+    return res.status(500).json({ error: 'Trending catalog temporarily unavailable' });
   }
 });
 
@@ -122,7 +122,7 @@ router.get('/recent', cacheMiddleware(900), async (req, res) => {
     return res.status(200).json(catalog);
   } catch (error) {
     console.warn(`[API] Recent fetch failed: ${error.message}`);
-    return res.status(500).json({ error: 'Recent releases catalog temporarily unavailable', message: error.message });
+    return res.status(500).json({ error: 'Recent releases catalog temporarily unavailable' });
   }
 });
 
@@ -136,7 +136,7 @@ router.get('/popular', cacheMiddleware(3600), async (req, res) => {
     return res.status(200).json(catalog);
   } catch (error) {
     console.warn(`[API] Popular fetch failed: ${error.message}`);
-    return res.status(500).json({ error: 'Popular catalog temporarily unavailable', message: error.message });
+    return res.status(500).json({ error: 'Popular catalog temporarily unavailable' });
   }
 });
 
@@ -218,7 +218,7 @@ router.get('/info/:animeId', cacheMiddleware(1800), async (req, res) => {
     return res.status(200).json(normalized);
   } catch (error) {
     console.error(`[ERROR] Anime Info API error: ${error.message}`);
-    return res.status(500).json({ error: 'Unable to load anime information', message: error.message });
+    return res.status(500).json({ error: 'Unable to load anime information' });
   }
 });
 

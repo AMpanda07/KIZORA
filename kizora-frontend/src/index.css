@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 /* ─────────────────────────────────────────────────────────────────────────────
    KIZORA Design System (Wine Red #722F37 / Light Sand #E8E3D8 — Nights #0A0B10 / Crimson #DC143C)
@@ -24,6 +25,10 @@
   --color-global-surface:          #DCD6C9;
   --color-global-card:             #D3CDC1;
   --color-global-border-color:     #C4BCAF;
+  --color-surface-subtle:          rgba(114, 47, 55, 0.055);
+  --color-surface-hover:           rgba(114, 47, 55, 0.11);
+  --color-border-subtle:           rgba(114, 47, 55, 0.16);
+  --color-border-strong:           rgba(114, 47, 55, 0.28);
   --color-global-text:             var(--color-wine-red);
   --color-global-text-muted:       #634B4F;
   --color-global-text-dim:         #755B5F;
@@ -122,6 +127,7 @@ body {
   margin: 0;
   line-height: 1.6;
   font-weight: 400;
+  transition: background-color 0.25s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 [data-theme="dark"] {
@@ -133,6 +139,10 @@ body {
   --color-global-surface:          var(--color-global-surface-dark);
   --color-global-card:             var(--color-global-card-dark);
   --color-global-border-color:     var(--color-global-border-color-dark);
+  --color-surface-subtle:          rgba(255, 255, 255, 0.045);
+  --color-surface-hover:           rgba(255, 255, 255, 0.09);
+  --color-border-subtle:           rgba(255, 255, 255, 0.08);
+  --color-border-strong:           rgba(255, 255, 255, 0.16);
   --color-global-text:             var(--color-global-text-dark);
   --color-global-text-muted:       var(--color-global-text-muted-dark);
   --color-global-text-dim:         var(--color-global-text-dim-dark);
@@ -581,8 +591,8 @@ img {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--color-global-text) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-global-text) 5%, transparent) 1px, transparent 1px);
   background-size: 64px 64px;
   -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, black 25%, transparent 78%);
   mask-image: radial-gradient(ellipse 90% 65% at 50% 0%, black 25%, transparent 78%);

@@ -36,12 +36,12 @@ export function HomeHianime() {
   return (
     <div className="space-y-10 md:space-y-14">
       {/* Hero Section */}
-      <section className="relative rounded-3xl overflow-hidden border border-[var(--color-global-border-color)]/40 bg-[#0A0B10] text-white min-h-[54vh] md:min-h-[62vh] flex items-center justify-center">
+      <section className="relative rounded-3xl overflow-hidden border border-[var(--color-border-subtle)] bg-[var(--color-global-surface)] text-[var(--color-global-text)] min-h-[54vh] md:min-h-[62vh] flex items-center justify-center">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(ellipse 75% 60% at 50% 25%, rgba(220, 20, 60, 0.28), transparent 65%), linear-gradient(135deg, #161820 0%, #0A0B10 100%)',
+              'radial-gradient(ellipse 75% 60% at 50% 25%, color-mix(in srgb, var(--color-primary-accent) 22%, transparent), transparent 65%), linear-gradient(135deg, var(--color-global-card) 0%, var(--color-global-primary-bg) 100%)',
           }}
           aria-hidden="true"
         />
@@ -50,48 +50,46 @@ export function HomeHianime() {
             src="https://images.wallpaperscrape.com/anime/4k-anime-background-4.jpg"
             alt=""
             onError={() => setHeroImgFailed(true)}
-            className="absolute inset-0 w-full h-full object-cover blur-sm opacity-40 scale-105"
+            className="absolute inset-0 w-full h-full object-cover blur-sm opacity-25 dark:opacity-40 scale-105"
             loading="eager"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0B10] via-[#0A0B10]/55 to-transparent" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-global-primary-bg)] via-[var(--color-global-primary-bg)]/55 to-transparent" aria-hidden="true" />
 
         <div className="relative z-10 w-full max-w-3xl mx-auto px-5 sm:px-8 py-12 md:py-16 text-center space-y-6">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight drop-shadow-2xl">
-            <span className="bg-gradient-to-r from-rose-300 via-white to-rose-400 bg-clip-text text-transparent">
-              KiZORA
-            </span>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight">
+            <span className="text-shimmer">KiZORA</span>
           </h1>
 
-          <p className="text-sm sm:text-base md:text-lg text-zinc-200 max-w-2xl mx-auto leading-relaxed">
-            Welcome to <strong>KiZORA</strong> — stream high-quality anime from classic series to the latest
+          <p className="text-sm sm:text-base md:text-lg text-[var(--color-global-text-muted)] max-w-2xl mx-auto leading-relaxed">
+            Welcome to <strong className="text-[var(--color-global-text)]">KiZORA</strong> — stream high-quality anime from classic series to the latest
             trending releases, with live schedules and personal watchlists.
           </p>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-1">
             <Link
               to="/search"
-              className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-bold text-base shadow-lg transition-all hover:-translate-y-0.5 active:scale-95"
+              className="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[var(--color-primary-accent)] hover:brightness-110 text-white font-bold text-base shadow-glow transition-all hover:-translate-y-0.5 active:scale-95"
             >
               Explore Library
               <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
             </Link>
             <Link
               to="/schedule"
-              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md text-white font-semibold text-base transition-all hover:-translate-y-0.5 active:scale-95"
+              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full glass-pill text-[var(--color-global-text)] hover:text-[var(--color-primary-accent)] font-semibold text-base transition-all hover:-translate-y-0.5 active:scale-95"
             >
               <Calendar className="w-4 h-4" aria-hidden="true" />
               Release Schedule
             </Link>
           </div>
 
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-6 text-sm text-zinc-300">
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-6 text-sm text-[var(--color-global-text-muted)]">
             <span className="flex items-center gap-2">
-              <Film className="w-4 h-4 text-rose-400" aria-hidden="true" />
+              <Film className="w-4 h-4 text-[var(--color-primary-accent)]" aria-hidden="true" />
               {catalogCount > 0 ? `${catalogCount}+` : 'Live'} Titles Featured
             </span>
             <span className="flex items-center gap-2">
-              <Star className="w-4 h-4 text-rose-400 fill-current" aria-hidden="true" />
+              <Star className="w-4 h-4 text-[var(--color-primary-accent)] fill-current" aria-hidden="true" />
               HD · Sub &amp; Dub
             </span>
           </div>

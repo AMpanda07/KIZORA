@@ -155,7 +155,7 @@ export function AnimeDetails() {
 
                 <div className="flex flex-wrap justify-center md:justify-start gap-2">
                   {genres.map((genre, idx) => (
-                    <span key={idx} className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full border border-white/10 bg-white/5 text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:border-[var(--color-primary-accent)] transition-all">
+                    <span key={idx} className="px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)] text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:border-[var(--color-primary-accent)] transition-all">
                       {genre}
                     </span>
                   ))}
@@ -165,7 +165,7 @@ export function AnimeDetails() {
               <Reveal className="flex flex-wrap items-center justify-center md:justify-start gap-3 sm:gap-4">
                 <button
                   onClick={handlePlayFirst}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-3 px-6 sm:px-10 py-3.5 sm:py-4 rounded-2xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-black uppercase tracking-widest text-sm shadow-glow hover:brightness-110 hover:-translate-y-1 transition-all active:scale-95"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-3 px-6 sm:px-10 py-3.5 sm:py-4 rounded-2xl bg-[var(--color-primary-accent)] text-white font-black uppercase tracking-widest text-sm shadow-glow hover:brightness-110 hover:-translate-y-1 transition-all active:scale-95"
                 >
                   <Play className="w-6 h-6 fill-current" />
                   Watch Now
@@ -174,8 +174,8 @@ export function AnimeDetails() {
                   onClick={handleToggleWatchlist}
                   className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-8 py-3.5 sm:py-4 rounded-2xl font-bold text-sm transition-all border ${
                     isWatchlisted(id)
-                      ? 'bg-[var(--color-primary-accent)]/10 text-[var(--color-primary-accent)] border-[var(--color-primary-accent)]/30'
-                      : 'bg-white/5 text-[var(--color-global-text)] border-white/10 hover:bg-white/10'
+                      ? 'bg-[var(--color-primary-accent)]/15 text-[var(--color-primary-accent)] border-[var(--color-primary-accent)]/40'
+                      : 'bg-[var(--color-surface-subtle)] text-[var(--color-global-text)] border-[var(--color-border-subtle)] hover:bg-[var(--color-surface-hover)]'
                   }`}
                 >
                   <Bookmark className={`w-5 h-5 ${isWatchlisted(id) ? 'fill-current' : ''}`} />
@@ -197,7 +197,7 @@ export function AnimeDetails() {
               <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
               Synopsis
             </h2>
-            <div className="glass-panel p-6 rounded-2xl border border-white/5">
+            <div className="glass-panel p-6 rounded-2xl border border-[var(--color-border-subtle)]">
               <p className="text-lg leading-relaxed text-[var(--color-global-text-muted)] font-medium">
                 {description.replace(/<[^>]*>/g, '')}
               </p>
@@ -216,19 +216,19 @@ export function AnimeDetails() {
                   <button
                     key={rel.id}
                     onClick={() => navigate(`/anime/${rel.id}`)}
-                    className="group relative aspect-[2/3] rounded-xl overflow-hidden border border-white/5 hover:border-[var(--color-primary-accent)] transition-all text-left"
+                    className="group relative aspect-[2/3] rounded-xl overflow-hidden border border-[var(--color-border-subtle)] hover:border-[var(--color-primary-accent)] transition-all text-left"
                   >
                     {rel.coverImage ? (
-                      <img src={rel.coverImage} alt={rel.title} className="w-full h-full object-cover opacity-60 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500" />
+                      <img src={rel.coverImage} alt={rel.title} className="w-full h-full object-cover opacity-75 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500" />
                     ) : (
-                      <div className="w-full h-full bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-colors">
-                        <Film className="w-8 h-8 text-white/20" />
+                      <div className="w-full h-full bg-[var(--color-surface-subtle)] flex items-center justify-center group-hover:bg-[var(--color-surface-hover)] transition-colors">
+                        <Film className="w-8 h-8 text-[var(--color-global-text-dim)]" />
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                     <div className="absolute bottom-0 left-0 right-0 p-3">
-                      <p className="text-[10px] font-black uppercase text-[var(--color-primary-accent)] mb-0.5">{(rel.relationType || 'Related').replace(/_/g, ' ')}</p>
-                      <p className="text-xs font-bold text-[var(--color-global-text)] line-clamp-2 leading-tight">{rel.title}</p>
+                      <p className="text-[10px] font-black uppercase text-rose-400 mb-0.5">{(rel.relationType || 'Related').replace(/_/g, ' ')}</p>
+                      <p className="text-xs font-bold text-white line-clamp-2 leading-tight">{rel.title}</p>
                     </div>
                   </button>
                 ))}
@@ -243,11 +243,11 @@ export function AnimeDetails() {
                 <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
                 Episodes
               </h2>
-              <span className="text-[10px] font-bold text-[var(--color-global-text-muted)] bg-white/5 px-3 py-1.5 rounded-full border border-white/5 uppercase tracking-tighter">
+              <span className="text-[10px] font-bold text-[var(--color-global-text-muted)] bg-[var(--color-surface-subtle)] px-3 py-1.5 rounded-full border border-[var(--color-border-subtle)] uppercase tracking-tighter">
                 {episodes.length} Episodes Available
               </span>
             </div>
-            <div className="glass-panel p-4 rounded-3xl border border-white/5 overflow-hidden">
+            <div className="glass-panel p-4 rounded-3xl border border-[var(--color-border-subtle)] overflow-hidden">
               <EpisodeSelector
                 episodes={episodes}
                 onSelect={handleSelectEpisode}
@@ -258,8 +258,8 @@ export function AnimeDetails() {
 
         {/* Right Column - Information Sidebar */}
         <aside className="space-y-8">
-          <section className="glass-panel p-6 rounded-3xl border border-white/5 space-y-6">
-            <h3 className="text-lg font-black text-[var(--color-global-text)] italic uppercase tracking-widest flex items-center gap-3 border-b border-white/5 pb-4">
+          <section className="glass-panel p-6 rounded-3xl border border-[var(--color-border-subtle)] space-y-6">
+            <h3 className="text-lg font-black text-[var(--color-global-text)] italic uppercase tracking-widest flex items-center gap-3 border-b border-[var(--color-border-subtle)] pb-4">
               <Info className="w-5 h-5 text-[var(--color-primary-accent)]" />
               Details
             </h3>
@@ -293,9 +293,9 @@ export function AnimeDetails() {
                   <button
                     key={rec._id}
                     onClick={() => navigate(`/anime/${rec._id}`)}
-                    className="w-full flex gap-3 p-2 rounded-xl hover:bg-white/5 transition-all text-left group"
+                    className="w-full flex gap-3 p-2 rounded-xl hover:bg-[var(--color-surface-hover)] transition-all text-left group"
                   >
-                    <div className="w-16 h-20 flex-shrink-0 rounded-lg overflow-hidden border border-white/5">
+                    <div className="w-16 h-20 flex-shrink-0 rounded-lg overflow-hidden border border-[var(--color-border-subtle)]">
                       <img src={rec.coverImage} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col justify-center">

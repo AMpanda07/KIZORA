@@ -59,7 +59,7 @@ export function Watchlist() {
             </p>
             <Link
               to="/search"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-semibold shadow-glow hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--color-primary-accent)] text-white font-semibold shadow-glow hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
             >
               <Compass className="w-4 h-4" aria-hidden="true" />
               Browse Popular Anime

@@ -161,7 +161,7 @@ export const DropSearch = ({
                   className={`w-full px-3 py-2 text-left rounded-xl transition-colors flex items-center gap-3 ${
                     isActive
                       ? 'bg-[var(--color-primary-accent-tr)]'
-                      : 'hover:bg-white/5'
+                      : 'hover:bg-[var(--color-surface-hover)]'
                   }`}
                   role="option"
                   aria-selected={isActive}
@@ -174,7 +174,7 @@ export const DropSearch = ({
                       loading="lazy"
                     />
                   ) : (
-                    <div className="w-10 h-14 rounded-lg bg-white/5 ring-1 ring-white/10 flex-shrink-0" aria-hidden="true" />
+                    <div className="w-10 h-14 rounded-lg bg-[var(--color-surface-subtle)] ring-1 ring-[var(--color-border-subtle)] flex-shrink-0" aria-hidden="true" />
                   )}
                   <div className="flex-1 min-w-0">
                     <p className={`font-medium line-clamp-1 ${isActive ? 'text-[var(--color-primary-accent)]' : 'text-[var(--color-global-text)]'}`}>
@@ -194,13 +194,13 @@ export const DropSearch = ({
             })}
           </div>
           {onSearch && (
-            <div className="p-2 border-t border-white/5">
+            <div className="p-2 border-t border-[var(--color-border-subtle)]">
               <button
                 onClick={() => {
                   navigate(`/search?q=${encodeURIComponent(query)}`);
                   setShowResults(false);
                 }}
-                className="w-full text-center text-sm text-[var(--color-primary-accent)] hover:brightness-110 font-medium py-1.5 rounded-xl hover:bg-white/5 transition-colors"
+                className="w-full text-center text-sm text-[var(--color-primary-accent)] hover:brightness-110 font-medium py-1.5 rounded-xl hover:bg-[var(--color-surface-hover)] transition-colors"
               >
                 See all results for &quot;{query}&quot;
               </button>

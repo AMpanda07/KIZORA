@@ -14,7 +14,7 @@ export function Skeleton({ className = '', style, ...props }) {
 
 export function AnimeCardSkeleton() {
   return (
-    <div className="relative flex flex-col bg-white/[.04] rounded-xl overflow-hidden border border-white/[.06] backdrop-blur-sm">
+    <div className="relative flex flex-col bg-[var(--color-surface-subtle)] rounded-xl overflow-hidden border border-[var(--color-border-subtle)] backdrop-blur-sm">
       <Skeleton className="aspect-[2/3] w-full" />
       <div className="p-3 space-y-2">
         <Skeleton className="h-4 w-3/4 rounded" />

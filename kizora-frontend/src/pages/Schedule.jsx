@@ -139,7 +139,7 @@ export function Schedule() {
                   className={`relative px-4 py-2.5 rounded-xl font-medium text-sm whitespace-nowrap transition-all duration-200 border ${
                     isSelected
                       ? 'bg-[var(--color-primary-accent)] text-white border-transparent shadow-glow'
-                      : 'bg-white/[.03] text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/[.07] border-[var(--color-global-border-color)]/30'
+                      : 'bg-[var(--color-surface-subtle)] text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)] border-[var(--color-border-subtle)]'
                   }`}
                 >
                   <span className="hidden sm:inline">{day.label}</span>
@@ -199,10 +199,10 @@ export function Schedule() {
                 <Reveal key={event.id || index} delay={Math.min(index * 40, 240)}>
                   <Link
                     to={`/anime/${event.malId || event.animeId}`}
-                    className="group flex items-center gap-4 p-3 sm:p-4 rounded-2xl border border-white/[.06] bg-[var(--color-global-card)]/85 backdrop-blur-md hover:border-[var(--color-primary-accent-tr)] hover:shadow-glow transition-all"
+                    className="group flex items-center gap-4 p-3 sm:p-4 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-global-card)]/85 backdrop-blur-md hover:border-[var(--color-primary-accent-tr)] hover:shadow-glow transition-all"
                   >
                     {/* Poster */}
-                    <div className="relative w-14 h-20 sm:w-16 sm:h-24 flex-shrink-0 rounded-lg overflow-hidden border border-white/10">
+                    <div className="relative w-14 h-20 sm:w-16 sm:h-24 flex-shrink-0 rounded-lg overflow-hidden border border-[var(--color-border-subtle)]">
                       {event.coverImage ? (
                         <img
                           src={event.coverImage}
@@ -249,7 +249,7 @@ export function Schedule() {
                       <span
                         className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide border ${
                           event.status === 'AIRED'
-                            ? 'text-[var(--color-global-text-muted)] bg-white/[.04] border-white/[.08]'
+                            ? 'text-[var(--color-global-text-muted)] bg-[var(--color-surface-subtle)] border-[var(--color-border-subtle)]'
                             : 'text-[var(--color-primary-accent)] bg-[var(--color-primary-accent)]/10 border-[var(--color-primary-accent)]/25'
                         }`}
                       >

@@ -12,10 +12,10 @@ const icons = {
 };
 
 const colors = {
-  success: 'text-green-400 bg-green-900/30 border-green-700/50',
-  error: 'text-red-400 bg-red-900/30 border-red-700/50',
-  warning: 'text-yellow-400 bg-yellow-900/30 border-yellow-700/50',
-  info: 'text-[var(--color-global-text)] bg-[var(--color-primary-accent)]/12 border-[var(--color-primary-accent)]/30',
+  success: 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/35',
+  error: 'text-red-700 dark:text-red-300 bg-red-500/15 border-red-500/35',
+  warning: 'text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/35',
+  info: 'text-[var(--color-global-text)] bg-[var(--color-global-card)]/90 border-[var(--color-primary-accent)]/35',
 };
 
 function ToastItem({ toast, onRemove }) {
@@ -24,7 +24,7 @@ function ToastItem({ toast, onRemove }) {
 
   return (
     <div
-      className={`flex items-start gap-3 p-4 rounded-xl border ${colorClass} animate-slide-up backdrop-blur`}
+      className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl border ${colorClass} animate-slide-up backdrop-blur-md shadow-lg`}
       role="alert"
       aria-live="polite"
     >

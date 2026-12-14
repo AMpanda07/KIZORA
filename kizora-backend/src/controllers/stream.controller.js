@@ -158,7 +158,7 @@ const getLiveStreamSources = async (req, res) => {
       success: false,
       error: {
         code: 'SERVER_ERROR',
-        message: e.message,
+        message: 'Internal server error',
         animeId: String(animeId),
         episodeNumber: episodeNum
       }
@@ -210,8 +210,8 @@ const getAvailableServers = async (req, res) => {
       servers
     });
   } catch (e) {
-    console.error(`[STREAM CONTROLLER] Error fetching servers: ${e.message}`);
-    return res.status(500).json({ success: false, message: e.message });
+    console.error(`[STREAM CONTROLLER] Error fetching servers:`, e);
+    return res.status(500).json({ success: false, error: { code: 'SERVER_ERROR', message: 'Internal server error' } });
   }
 };
 

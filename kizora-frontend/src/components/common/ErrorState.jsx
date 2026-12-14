@@ -59,7 +59,7 @@ export function ErrorState({
             {showReset && onReset && (
               <button
                 onClick={onReset}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 text-[var(--color-global-text-muted)] font-medium hover:bg-white/10 transition-colors border border-white/10"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--color-surface-subtle)] text-[var(--color-global-text-muted)] font-medium hover:bg-[var(--color-surface-hover)] transition-colors border border-[var(--color-border-subtle)]"
                 aria-label="Reset view to default"
               >
                 <FileX className="w-4 h-4" aria-hidden="true" />

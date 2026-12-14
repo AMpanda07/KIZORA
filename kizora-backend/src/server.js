@@ -26,9 +26,11 @@ const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:5176',
   'http://localhost:5178',
+  'http://localhost:5185',
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5176',
   'http://127.0.0.1:5178',
+  'http://127.0.0.1:5185',
   'https://kizora-zeta.vercel.app'
 ];
 if (process.env.FRONTEND_URL) {
@@ -88,7 +90,8 @@ app.use((err, req, res, next) => {
   }
   const status = err.status || err.statusCode || 500;
   if (status >= 500) console.error('[ERROR]', err);
-  res.status(status).json({ message: status >= 500 ? 'Internal server error' : err.message });
+  const isProd = process.env.NODE_ENV === 'production';
+  res.status(status).json({ message: status >= 500 || isProd ? 'Internal server error' : err.message });
 });
 
 // ─── Start Server ─────────────────────────────────────────────────────────────

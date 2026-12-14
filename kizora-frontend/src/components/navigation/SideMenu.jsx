@@ -66,7 +66,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/5 transition-colors"
+            className="p-2 rounded-full text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
             aria-label="Close menu"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -83,7 +83,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
                 `flex items-center gap-3 px-3 py-3 rounded-xl transition-colors
                  ${isActive
                     ? 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] font-medium'
-                    : 'text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/5'}`
+                    : 'text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)]'}`
               }
             >
               <item.icon className="w-5 h-5" aria-hidden="true" />
@@ -95,7 +95,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
             <button
               type="button"
               onClick={randomAnime}
-              className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/5 transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
             >
               <DicesIcon className="w-5 h-5" aria-hidden="true" />
               Random Anime
@@ -107,7 +107,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
                 toast.info("You're all caught up — no new notifications.");
                 onClose();
               }}
-              className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/5 transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
             >
               <Bell className="w-5 h-5" aria-hidden="true" />
               Notifications
@@ -116,7 +116,7 @@ export const SideMenu = ({ isOpen, onClose }) => {
             <button
               type="button"
               onClick={toggleTheme}
-              className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-white/5 transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
             >
               {theme === 'dark' ? <Sun className="w-5 h-5" aria-hidden="true" /> : <Moon className="w-5 h-5" aria-hidden="true" />}
               <span>Theme ({theme === 'dark' ? 'Dark' : 'Light'})</span>

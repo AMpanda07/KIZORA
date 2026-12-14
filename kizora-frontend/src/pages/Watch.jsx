@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Moon, List, ArrowLeft, Tv, Star, RotateCcw, AlertCircle, Play } from 'lucide-react';
+import { Moon, Sun, List, ArrowLeft, Tv, Star, RotateCcw, AlertCircle, Play } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { useSettings } from '../providers/SettingsProvider';
+import { useTheme } from '../providers/ThemeProvider';
 import { saveWatchProgress } from '../utils/progress';
 import { PageSpinner } from '../components/common/Spinner';
 import { ErrorState } from '../components/common/ErrorState';
@@ -11,19 +12,25 @@ import { HlsPlayer } from '../components/common/HlsPlayer';
 export function Watch() {
   const { animeId, episodeId } = useParams();
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
   const { settings, updateSetting } = useSettings();
 
-  const [anime, setAnime] = React.useState(null);
-  const [episodes, setEpisodes] = React.useState([]);
-  const [streamData, setStreamData] = React.useState(null); // Full stream info including iframes
-  const [loading, setLoading] = React.useState(true);
-  const [streamLoading, setStreamLoading] = React.useState(false);
-  const [pageError, setPageError] = React.useState(null); // Error fetching anime info
-  const [playerError, setPlayerError] = React.useState(null); // Stream/player error
-  const [fallbackCount, setFallbackCount] = React.useState(0); // Auto server-fallback attempts
-  const [retryKey, setRetryKey] = React.useState(0);
-  const [audioLanguage, setAudioLanguage] = React.useState('sub');
-  const episodesRef = React.useRef(null);
+  console.log('[Watch] Component rendering, animeId:', animeId, 'episodeId:', episodeId);
+
+  // Direct body log - should run on every render
+  console.log('[Watch] BODY executing, loading will be:', true);
+
+  const [anime, setAnime] = useState(null);
+  const [episodes, setEpisodes] = useState([]);
+  const [streamData, setStreamData] = useState(null); // Full stream info including iframes
+  const [loading, setLoading] = useState(true);
+  const [streamLoading, setStreamLoading] = useState(false);
+  const [pageError, setPageError] = useState(null); // Error fetching anime info
+  const [playerError, setPlayerError] = useState(null); // Stream/player error
+  const [fallbackCount, setFallbackCount] = useState(0); // Auto server-fallback attempts
+  const [retryKey, setRetryKey] = useState(0);
+  const [audioLanguage, setAudioLanguage] = useState('sub');
+  const episodesRef = useRef(null);
 
   // Extract video URL and iframe info from stream data
   const videoUrl = streamData?.url;
@@ -32,7 +39,13 @@ export function Watch() {
     streamData?.type === 'hls' ||
     /\.(m3u8)(\?|$)/i.test(videoUrl || '');
 
-  const handleStreamError = React.useCallback(() => {
+  // Debug: This should run on every render
+  useEffect(() => {
+    console.log('[Watch] Debug useEffect running');
+    return () => console.log('[Watch] Debug useEffect cleanup');
+  });
+
+  const handleStreamError = useCallback(() => {
     const servers = streamData?.servers || [];
     const currentIdx = servers.findIndex((s) => s.url === streamData?.url);
 
@@ -58,13 +71,13 @@ export function Watch() {
 
   // Keep a ref to the latest error handler so the iframe watchdog (armed in an
   // effect keyed only by URL) always hops with fresh server data.
-  const streamErrorHandlerRef = React.useRef(handleStreamError);
-  React.useEffect(() => {
+  const streamErrorHandlerRef = useRef(handleStreamError);
+  useEffect(() => {
     streamErrorHandlerRef.current = handleStreamError;
   }, [handleStreamError]);
 
   // Clear player error when user switches server
-  const handleServerSwitch = React.useCallback((server) => {
+  const handleServerSwitch = useCallback((server) => {
     setPlayerError(null);
     setFallbackCount(0);
     setStreamData(prev => ({
@@ -76,20 +89,20 @@ export function Watch() {
   }, []);
 
   // Retry current stream (re-fetch from API)
-  const handleRetryStream = React.useCallback(() => {
+  const handleRetryStream = useCallback(() => {
     setPlayerError(null);
     setFallbackCount(0);
     setRetryKey(k => k + 1);
   }, []);
 
   // Embed loading state: true once the current iframe fired `load`.
-  const [iframeReady, setIframeReady] = React.useState(false);
-  const iframeLoadedRef = React.useRef(false);
-  const iframeWatchdogRef = React.useRef(null);
+  const [iframeReady, setIframeReady] = useState(false);
+  const iframeLoadedRef = useRef(false);
+  const iframeWatchdogRef = useRef(null);
 
   // Watchdog: if the embed iframe never fires `load` (unreachable host,
   // hang), auto-hop to the next server instead of leaving a black frame.
-  React.useEffect(() => {
+  useEffect(() => {
     if (!videoUrl || !isIframe || isHls) {
       setIframeReady(false);
       return undefined;
@@ -106,14 +119,14 @@ export function Watch() {
     return () => clearTimeout(iframeWatchdogRef.current);
   }, [videoUrl, isIframe, isHls]);
 
-  const handleIframeLoad = React.useCallback(() => {
+  const handleIframeLoad = useCallback(() => {
     iframeLoadedRef.current = true;
     clearTimeout(iframeWatchdogRef.current);
     setIframeReady(true);
   }, []);
 
   // Keyboard shortcuts (theater mode 't', lights out 'l', play/pause ' ')
-  React.useEffect(() => {
+  useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key.toLowerCase() === 't') {
@@ -129,17 +142,36 @@ export function Watch() {
   }, [settings.theaterMode, settings.lightsOut, updateSetting]);
 
   // Effect 1: Fetch anime info + episode list once per anime
-  React.useEffect(() => {
+  useEffect(() => {
+    console.log('[Watch] Effect 1 running, animeId:', animeId, 'episodeId:', episodeId, 'retryKey:', retryKey);
     let cancelled = false;
     const fetchAnime = async () => {
+      console.log('[Watch] fetchAnime called');
       setLoading(true);
       setPageError(null);
       try {
         const apiUrl = '/api/provider';
-
-        const animeRes = await fetch(`${apiUrl}/info/${animeId}`);
-        if (!animeRes.ok) throw new Error(`Failed to fetch anime: ${animeRes.status}`);
+        const infoUrl = `${apiUrl}/info/${animeId}`;
+        console.log('[Watch] Fetching anime from:', infoUrl);
+        
+        // Add timeout to prevent hanging
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        
+        const animeRes = await fetch(infoUrl, {
+          headers: { 'Accept': 'application/json' },
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        
+        console.log('[Watch] Anime fetch response:', animeRes.status, animeRes.ok, animeRes.url, animeRes.type);
+        if (!animeRes.ok) {
+          const text = await animeRes.text();
+          console.error('[Watch] Anime fetch failed with:', text);
+          throw new Error(`Failed to fetch anime: ${animeRes.status}`);
+        }
         const animeData = await animeRes.json();
+        console.log('[Watch] Anime data received:', animeData?.title);
         if (cancelled) return;
         setAnime(animeData);
 
@@ -153,10 +185,11 @@ export function Watch() {
         setEpisodes(eps);
       } catch (err) {
         if (!cancelled) {
-          console.error('Failed to fetch anime:', err);
+          console.error('[Watch] Failed to fetch anime:', err, err?.name, err?.message);
           setPageError(err);
         }
       } finally {
+        console.log('[Watch] Effect 1 finally, cancelled:', cancelled);
         if (!cancelled) setLoading(false);
       }
     };
@@ -166,7 +199,8 @@ export function Watch() {
   }, [animeId, retryKey]);
 
   // Effect 2: Fetch stream for the selected episode (on demand)
-  React.useEffect(() => {
+  useEffect(() => {
+    console.log('[Watch] Effect 2 running, animeId:', animeId, 'episodeId:', episodeId, 'audioLanguage:', audioLanguage);
     let cancelled = false;
     const fetchStream = async () => {
       setStreamLoading(true);
@@ -176,15 +210,33 @@ export function Watch() {
       try {
         const apiUrl = '/api/provider';
         const epNum = Math.max(1, parseInt(episodeId, 10) || 1);
-        const streamRes = await fetch(`${apiUrl}/stream/${animeId}/${epNum}?language=${audioLanguage}`);
-        if (!streamRes.ok) throw new Error(`Failed to fetch stream: ${streamRes.status}`);
+        const streamUrl = `${apiUrl}/stream/${animeId}/${epNum}?language=${audioLanguage}`;
+        console.log('[Watch] Fetching stream from:', streamUrl);
+        
+        // Add timeout to prevent hanging
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        
+        const streamRes = await fetch(streamUrl, { 
+          headers: { 'Accept': 'application/json' },
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        
+        console.log('[Watch] Stream fetch response:', streamRes.status, streamRes.ok, streamRes.url);
+        if (!streamRes.ok) {
+          const text = await streamRes.text();
+          console.error('[Watch] Stream fetch failed with:', text);
+          throw new Error(`Failed to fetch stream: ${streamRes.status}`);
+        }
         const data = await streamRes.json();
+        console.log('[Watch] Stream data received:', data?.success, data?.url, data?.servers?.length);
         if (cancelled) return;
         if (!data.success) throw new Error(data.error?.message || 'No stream available');
         setStreamData(data);
       } catch (err) {
         if (!cancelled) {
-          console.error('Failed to fetch stream:', err);
+          console.error('[Watch] Failed to fetch stream:', err);
           setPlayerError(err.message || 'Failed to load video stream.');
         }
       } finally {
@@ -197,7 +249,7 @@ export function Watch() {
   }, [animeId, episodeId, retryKey, audioLanguage]);
 
   // Effect 3: Persist watch progress for the Continue Watching rail (real data)
-  React.useEffect(() => {
+  useEffect(() => {
     if (!anime) return;
     const epNum = Math.max(1, parseInt(episodeId, 10) || 1);
     saveWatchProgress({
@@ -251,7 +303,7 @@ export function Watch() {
         <div className="flex items-center justify-between mb-6 gap-2 sm:gap-4">
           <button
             onClick={() => navigate(`/anime/${animeId}`)}
-            className="group flex items-center gap-2 sm:gap-3 text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] transition-all glass-pill px-3 sm:px-4 py-2 rounded-full border border-white/5 min-w-0"
+            className="group flex items-center gap-2 sm:gap-3 text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] transition-all glass-pill px-3 sm:px-4 py-2 rounded-full border border-[var(--color-border-subtle)] min-w-0"
           >
             <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform flex-shrink-0" />
             <span className="font-medium truncate max-w-[40vw] sm:max-w-xs md:max-w-md">{anime?.title || 'Back'}</span>
@@ -259,11 +311,19 @@ export function Watch() {
 
           <div className="flex items-center gap-2">
             <button
+              onClick={toggleTheme}
+              className="p-2.5 rounded-full glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] border border-[var(--color-border-subtle)] transition-all"
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? <Sun className="w-5 h-5" aria-hidden="true" /> : <Moon className="w-5 h-5" aria-hidden="true" />}
+            </button>
+            <button
               onClick={() => updateSetting('theaterMode', !settings.theaterMode)}
               className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider border transition-all ${
                 settings.theaterMode
-                  ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)] shadow-glow'
-                  : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-white/10'
+                  ? 'bg-[var(--color-primary-accent)] text-white border-[var(--color-primary-accent)] shadow-glow'
+                  : 'glass-pill text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] border-[var(--color-border-subtle)]'
               }`}
               title="Theater Mode (T)"
             >
@@ -274,9 +334,11 @@ export function Watch() {
               onClick={() => updateSetting('lightsOut', !settings.lightsOut)}
               className={`p-2.5 rounded-full border transition-all ${
                 settings.lightsOut
-                  ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)] shadow-glow'
-                  : 'glass-pill text-[var(--color-global-text-muted)] border-white/10'
+                  ? 'bg-[var(--color-primary-accent)] text-white border-[var(--color-primary-accent)] shadow-glow'
+                  : 'glass-pill text-[var(--color-global-text-muted)] border-[var(--color-border-subtle)]'
               }`}
+              aria-label="Toggle Lights Out (L)"
+              title="Lights Out (L)"
             >
               <Moon className="w-5 h-5" />
             </button>
@@ -410,14 +472,14 @@ export function Watch() {
             </div>
 
             {/* Info and Servers Below Player */}
-            <div className="glass-panel p-4 sm:p-6 rounded-2xl border border-white/5 space-y-6">
+            <div className="glass-panel p-4 sm:p-6 rounded-2xl border border-[var(--color-border-subtle)] space-y-6">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="space-y-2 min-w-0">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-[var(--color-global-text)] tracking-tight uppercase italic break-words min-w-0">
                       {anime?.title}
                     </h1>
-                    <span className="px-2 py-0.5 rounded bg-white/10 text-[var(--color-global-text-muted)] text-[10px] font-bold uppercase">
+                    <span className="px-2 py-0.5 rounded bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] text-[var(--color-global-text-muted)] text-[10px] font-bold uppercase">
                       Ep {episodeId}
                     </span>
                   </div>
@@ -426,9 +488,9 @@ export function Watch() {
                       <Star className="w-4 h-4 text-[var(--color-primary-accent)] fill-current" />
                       {anime?.score || 'N/A'}
                     </span>
-                    <span className="w-1 h-1 rounded-full bg-white/20" />
+                    <span className="w-1 h-1 rounded-full bg-[var(--color-border-strong)]" />
                     <span>{anime?.status}</span>
-                    <span className="w-1 h-1 rounded-full bg-white/20" />
+                    <span className="w-1 h-1 rounded-full bg-[var(--color-border-strong)]" />
                     <span className="text-[var(--color-primary-accent)] font-bold">{anime?.format}</span>
                   </div>
                 </div>
@@ -446,8 +508,8 @@ export function Watch() {
                             onClick={() => handleServerSwitch(server)}
                             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
                               isActive
-                                ? 'bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] border-[var(--color-primary-accent)] shadow-glow'
-                                : 'bg-white/5 text-[var(--color-global-text-muted)] hover:bg-white/10 border-white/5'
+                                ? 'bg-[var(--color-primary-accent)] text-white border-[var(--color-primary-accent)] shadow-glow'
+                                : 'bg-[var(--color-surface-subtle)] text-[var(--color-global-text-muted)] hover:bg-[var(--color-surface-hover)] border-[var(--color-border-subtle)]'
                             }`}
                           >
                             {server.name}
@@ -462,7 +524,7 @@ export function Watch() {
                   <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
                     Subtitle:
                     <select
-                      className="rounded-lg border border-white/15 bg-[var(--color-global-surface)] text-[var(--color-global-text)] text-[11px] px-2 py-1.5 cursor-pointer"
+                      className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-global-surface)] text-[var(--color-global-text)] text-[11px] px-2 py-1.5 cursor-pointer"
                       value={settings.subtitleLanguage}
                       onChange={(e) => updateSetting('subtitleLanguage', e.target.value)}
                       disabled={!settings.subtitlesEnabled}
@@ -477,7 +539,7 @@ export function Watch() {
                   <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
                     Audio:
                     <select
-                      className="rounded-lg border border-white/15 bg-[var(--color-global-surface)] text-[var(--color-global-text)] text-[11px] px-2 py-1.5 cursor-pointer"
+                      className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-global-surface)] text-[var(--color-global-text)] text-[11px] px-2 py-1.5 cursor-pointer"
                       value={audioLanguage}
                       onChange={(e) => setAudioLanguage(e.target.value)}
                     >
@@ -499,21 +561,21 @@ export function Watch() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/5">
+              <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[var(--color-border-subtle)]">
                 <button
                   onClick={() => {
                     const nextEp = episodes.find(e => e.number === parseInt(episodeId) + 1);
                     if (nextEp) handleSelectEpisode(nextEp);
                   }}
                   disabled={parseInt(episodeId) >= episodes.length}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-[var(--color-global-text)] font-bold text-sm border border-white/5 transition-all disabled:opacity-20"
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--color-surface-subtle)] hover:bg-[var(--color-surface-hover)] text-[var(--color-global-text)] font-bold text-sm border border-[var(--color-border-subtle)] transition-all disabled:opacity-20"
                 >
                   Next Episode
                   <ArrowLeft className="w-4 h-4 rotate-180" />
                 </button>
                 <button
                   onClick={() => episodesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                  className="lg:hidden flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-bold text-sm transition-all"
+                  className="lg:hidden flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-white font-bold text-sm transition-all"
                 >
                   <List className="w-4 h-4" />
                   Episodes
@@ -530,12 +592,12 @@ export function Watch() {
                   <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
                   Episodes
                 </h3>
-                <span className="text-[10px] font-bold text-[var(--color-global-text-muted)] bg-white/5 px-2 py-1 rounded">
+                <span className="text-[10px] font-bold text-[var(--color-global-text-muted)] bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] px-2 py-1 rounded">
                   {episodes.length} TOTAL
                 </span>
               </div>
 
-              <div className="glass-panel p-4 rounded-2xl border border-white/5 max-h-[700px] overflow-hidden flex flex-col">
+              <div className="glass-panel p-4 rounded-2xl border border-[var(--color-border-subtle)] max-h-[700px] overflow-hidden flex flex-col">
                 <EpisodeSelector
                   episodes={episodes}
                   currentEpisodeId={episodeId}
@@ -555,11 +617,11 @@ export function Watch() {
                   <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
                   Episodes
                 </h3>
-                <span className="text-[10px] font-bold text-[var(--color-global-text-muted)] bg-white/5 px-2 py-1 rounded">
+                <span className="text-[10px] font-bold text-[var(--color-global-text-muted)] bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] px-2 py-1 rounded">
                   {episodes.length} TOTAL
                 </span>
               </div>
-              <div className="glass-panel p-4 rounded-2xl border border-white/5">
+              <div className="glass-panel p-4 rounded-2xl border border-[var(--color-border-subtle)]">
                 <EpisodeSelector
                   episodes={episodes}
                   currentEpisodeId={episodeId}
