@@ -377,17 +377,25 @@ export function Watch() {
                     title={`${anime?.title} - Ep ${episodeId}`}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                     allowFullScreen
-                    // No sandbox attribute: Vidora-family players (vidsrc.su,
-                    // vidsrc-tv) probe their own iframe sandbox and refuse to
-                    // run when storage access is blocked (any sandboxed
-                    // cross-origin iframe fails that probe). Keeping the
-                    // player playable takes priority over sandbox hardening;
-                    // resilience comes from the auto-hop watchdog above and
-                    // the server pills below.
                     onLoad={handleIframeLoad}
                     className="w-full h-full border-0"
                   />
                 ) : (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                    <p className="text-[var(--color-primary-accent)] font-bold mb-2">Provider Blocked</p>
+                    <p className="text-xs text-[var(--color-global-text-muted)] mb-6 max-w-sm">
+                      The video provider is blocking this browser. Click below to watch directly.
+                    </p>
+                    <a
+                      href={videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-6 py-3 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-bold text-sm transition-all hover:shadow-glow"
+                    >
+                      Open in New Window
+                    </a>
+                  </div>
+                )
                   <video
                     src={videoUrl}
                     controls
