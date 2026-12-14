@@ -18,6 +18,10 @@
   ],
   "routes": [
     {
+      "src": "^/health$",
+      "dest": "/kizora-backend/src/server.js"
+    },
+    {
       "src": "^/api/(.*)$",
       "dest": "/kizora-backend/src/server.js"
     },
