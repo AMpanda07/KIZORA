@@ -332,6 +332,14 @@ export function Watch() {
                         <RotateCcw className="w-4 h-4" />
                         Retry Connection
                       </button>
+                      <a
+                        href={videoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-white/5 text-[var(--color-global-text)] font-bold text-sm transition-all hover:bg-white/10 border border-white/10"
+                      >
+                        Open Directly
+                      </a>
                       {availableServers.length > 1 && (
                         <div className="flex flex-wrap items-center justify-center gap-2">
                           <span className="text-[10px] font-bold uppercase text-[var(--color-global-text-muted)]">Switch Server:</span>
@@ -381,21 +389,6 @@ export function Watch() {
                     className="w-full h-full border-0"
                   />
                 ) : (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                    <p className="text-[var(--color-primary-accent)] font-bold mb-2">Provider Blocked</p>
-                    <p className="text-xs text-[var(--color-global-text-muted)] mb-6 max-w-sm">
-                      The video provider is blocking this browser. Click below to watch directly.
-                    </p>
-                    <a
-                      href={videoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-6 py-3 rounded-xl bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)] font-bold text-sm transition-all hover:shadow-glow"
-                    >
-                      Open in New Window
-                    </a>
-                  </div>
-                )
                   <video
                     src={videoUrl}
                     controls
