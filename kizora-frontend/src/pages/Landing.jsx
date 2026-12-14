@@ -2,11 +2,23 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Search, Sparkles, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../providers/ThemeProvider';
+import { useAnime } from '../hooks/useAnime';
+
+const FALLBACK_ANIME_BG = 'https://s4.anilist.co/file/anilistcdn/media/anime/banner/16498-8jpFCOcDmneX.jpg';
 
 export function Landing() {
   const { theme, toggleTheme } = useTheme();
+  const { anime: spotlightData } = useAnime('/spotlight');
   const [imgFailed, setImgFailed] = React.useState(false);
   const isDark = theme === 'dark';
+
+  const bgImage = React.useMemo(() => {
+    if (Array.isArray(spotlightData) && spotlightData.length > 0) {
+      const match = spotlightData.find((a) => a?.bannerImage || a?.coverImage);
+      if (match) return match.bannerImage || match.coverImage;
+    }
+    return FALLBACK_ANIME_BG;
+  }, [spotlightData]);
 
   return (
     <div className="relative min-h-screen bg-[var(--color-global-primary-bg)] text-[var(--color-global-text)] flex flex-col overflow-hidden transition-colors duration-300">
@@ -21,20 +33,20 @@ export function Landing() {
         aria-hidden="true"
       />
 
-      {/* Anime banner background with blur */}
-      {!imgFailed && (
+      {/* Blurred anime background image */}
+      {!imgFailed && bgImage && (
         <img
-          src="https://images.wallpaperscrape.com/anime/4k-anime-background-4.jpg"
+          src={bgImage}
           alt=""
           onError={() => setImgFailed(true)}
-          className={`absolute inset-0 w-full h-full object-cover blur-sm scale-105 transition-opacity duration-300 ${
-            isDark ? 'opacity-40' : 'opacity-20'
+          className={`absolute inset-0 w-full h-full object-cover blur-md scale-110 transition-opacity duration-500 pointer-events-none ${
+            isDark ? 'opacity-45 brightness-75' : 'opacity-30 brightness-95 saturate-110'
           }`}
           loading="eager"
         />
       )}
       <div
-        className="absolute inset-0 bg-gradient-to-b from-[var(--color-global-primary-bg)]/45 via-[var(--color-global-primary-bg)]/55 to-[var(--color-global-primary-bg)]"
+        className="absolute inset-0 bg-gradient-to-b from-[var(--color-global-primary-bg)]/50 via-[var(--color-global-primary-bg)]/45 to-[var(--color-global-primary-bg)]/95 pointer-events-none"
         aria-hidden="true"
       />
 
@@ -74,7 +86,7 @@ export function Landing() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-2">
             <Link
               to="/home"
-              className="group inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-full bg-[var(--color-primary-accent)] hover:brightness-110 text-white font-bold text-base sm:text-lg shadow-glow transition-all hover:-translate-y-0.5 active:scale-95"
+              className="group inline-flex items-center justify-center gap-3 px-8 py-3.5 rounded-full bg-[var(--color-primary-accent)] hover:bg-[var(--color-primary-accent-dk)] text-white hover:text-white font-bold text-base sm:text-lg shadow-glow transition-all hover:-translate-y-0.5 active:scale-95"
             >
               Start Watching
               <ArrowRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />

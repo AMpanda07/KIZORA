@@ -17,9 +17,6 @@ export function Watch() {
 
   console.log('[Watch] Component rendering, animeId:', animeId, 'episodeId:', episodeId);
 
-  // Direct body log - should run on every render
-  console.log('[Watch] BODY executing, loading will be:', true);
-
   const [anime, setAnime] = useState(null);
   const [episodes, setEpisodes] = useState([]);
   const [streamData, setStreamData] = useState(null); // Full stream info including iframes
@@ -38,12 +35,6 @@ export function Watch() {
   const isHls =
     streamData?.type === 'hls' ||
     /\.(m3u8)(\?|$)/i.test(videoUrl || '');
-
-  // Debug: This should run on every render
-  useEffect(() => {
-    console.log('[Watch] Debug useEffect running');
-    return () => console.log('[Watch] Debug useEffect cleanup');
-  });
 
   const handleStreamError = useCallback(() => {
     const servers = streamData?.servers || [];
