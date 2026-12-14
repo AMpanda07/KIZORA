@@ -11,8 +11,11 @@ const { isDeadEmbedHost } = require('../embedBlocklist');
  *                mappings). Leads ONLY when its SSR probe verified real
  *                per-episode sources; bot-walls our datacenter IP (403).
  *  - vidlink   : MAL-keyed, anime-accurate, carries sub/dub/hindi tracks.
- *  - 2embed    : MAL-keyed; inner player is SSR-checked (broken
- *                vidsrc "movie/MAL+ep" pages get demoted).
+ *  - 2embed    : TMDB-keyed via ani.zip mappings (embedtv route, s/e per
+ *                episode). The old /embed/anime/{mal}/{ep} route is DEAD:
+ *                it now serves a "movie/{mal}{ep}" id-concatenation page
+ *                (verified 2026-12: anime/21/1 -> vidsrc.buzz movie 211
+ *                "Berlin is in Germany"), so MAL-keyed URLs are never built.
  *  - vidsrc-su : MAL-keyed, same family as vidsrc-tv, reachable from our infra.
  *
  * Every server is probed for aliveness before being returned:
@@ -68,12 +71,6 @@ const EMBED_PROVIDERS = [
     probePath: (malId) => `https://vidlink.pro/anime/${malId}/1/sub`,
   },
   {
-    id: '2embed',
-    name: '2Embed',
-    buildUrl: (malId, ep) => `https://www.2embed.cc/embed/anime/${malId}/${ep}`,
-    probePath: (malId) => `https://www.2embed.cc/embed/anime/${malId}/1`,
-  },
-  {
     id: 'vidsrc-su',
     name: 'VidSrc SU',
     // Same family as vidsrc-tv but MAL-keyed: real per-episode sources
@@ -82,6 +79,12 @@ const EMBED_PROVIDERS = [
     buildUrl: (malId, ep) => `https://vidsrc.su/embed/anime/${malId}/${ep}`,
     probePath: (malId) => `https://vidsrc.su/embed/anime/${malId}/1`,
   },
+  // 2embed removed from the MAL-keyed list (2026-12): its /embed/anime/
+  // route no longer maps MAL ids to anime - it concatenates mal+ep digits
+  // into a TMDB MOVIE id and serves that (anime/21/1 -> movie 211 "Berlin
+  // is in Germany", anime/1/1 -> movie 11 "Star Wars"). The live route is
+  // the TMDB-keyed /embedtv/{tmdbId}&s={s}&e={e}, built per-episode from
+  // the ani.zip mappings in build2embedCandidate() below.
   // vidsrc.xyz removed: DNS dead from our infra and blocklisted in
   // embedBlocklist.DEAD_EMBED_HOSTS; replaced by the vidsrc-tv server above.
 ];
@@ -93,11 +96,9 @@ const EMBED_PROVIDERS = [
 // the frontend auto-hops off an embed that never loads.
 const SERVER_PREFERENCE = ['vidsrc-tv', 'vidlink', '2embed', 'vidsrc-su'];
 
-// 2embed's default inner player for anime often points at a vidsrc family
-// "movie/{MAL-id}{ep}" page. That movie does not exist (it's an id-concatenation
-// artifact), so the player shows "No content available for this title" even
-// though the outer 2embed page passes every status/marker probe.
-const TWEMBED_BROKEN_INNER_HOSTS = /vidsrc\.buzz|videm\.buzz/;
+// 2embed's OLD /embed/anime/ route served a vidsrc-family "movie/{mal}{ep}"
+// page (an id-concatenation artifact). That route is no longer used at all:
+// 2embed candidates are TMDB-keyed via build2embedCandidate().
 
 class EmbedAnimeAdapter extends BaseAdapter {
   constructor() {
@@ -212,6 +213,79 @@ class EmbedAnimeAdapter extends BaseAdapter {
   }
 
   /**
+   * Build + probe the 2embed candidate for an episode using ani.zip
+   * mappings (same source as vidsrc-tv, so no extra request when cached).
+   *
+   * 2embed's anime is only reachable through its TMDB-keyed TV route:
+   *   https://www.2embed.cc/embedtv/{tmdbId}&s={season}&e={episode}
+   * The old MAL-keyed /embed/anime/{mal}/{ep} route concatenates mal+ep
+   * digits into a TMDB movie id and serves the wrong title (verified
+   * 2026-12), so MAL-keyed URLs are never constructed.
+   *
+   * The probe verifies the page is keyed to THIS tmdb id/season/episode:
+   * the raw HTML must reference `embed/tv/{tmdb}/{s}/{e}` or
+   * `tmdb={tmdbId}` (2embed's own server dropdown), and must NOT carry a
+   * `movie/{digits}` inner player (the concatenation-artifact signature).
+   * Returns { id, name, url, status } or null when no usable mapping.
+   */
+  async build2embedCandidate(anilistId, malId, ep) {
+    const mapping = await this.getAnizipMapping(anilistId, malId);
+    if (!mapping) return null;
+    const ext = mapping.mappings || {};
+    const tmdbId = ext.themoviedb_id || mapping.themoviedb_id;
+    const epEntry = mapping.episodes ? mapping.episodes[String(ep)] : null;
+    if (!tmdbId || !epEntry || !epEntry.seasonNumber || !epEntry.episodeNumber) return null;
+
+    const url = `https://www.2embed.cc/embedtv/${tmdbId}&s=${epEntry.seasonNumber}&e=${epEntry.episodeNumber}`;
+    const status = await this.probe2embed(url, tmdbId, epEntry.seasonNumber, epEntry.episodeNumber);
+    return { id: '2embed', name: '2Embed', url, status };
+  }
+
+  /**
+   * Probe a 2embed embedtv page. Returns 'alive' | 'unknown' | 'dead'.
+   * - 5xx/404/410 or error/maintenance markers            -> 'dead'
+   * - 403                                                  -> 'unknown' (bot-wall)
+   * - 200 but inner player is a movie/{digits} page        -> 'dead' (verified artifact)
+   * - 200 keyed to the requested tmdb/s/e                  -> 'alive'
+   * - 200 with unrecognizable keying                       -> 'unknown' (let browser decide)
+   */
+  async probe2embed(url, tmdbId, season, episode) {
+    const cacheKey = `2embed:${tmdbId}:${season}:${episode}`;
+    const cached = this.probeCache.get(cacheKey);
+    if (cached && Date.now() < cached.expiry) return cached.status;
+
+    let status = 'unknown';
+    try {
+      const res = await this.client.get(url, { maxRedirects: 4 });
+      if (res.status >= 500 || res.status === 404 || res.status === 410) {
+        status = 'dead';
+      } else if (res.status === 403) {
+        status = 'unknown'; // bot-wall: often passes in browsers
+      } else {
+        const body = typeof res.data === 'string' ? res.data : '';
+        const lower = body.toLowerCase();
+        if (DEAD_BODY_MARKERS.some((m) => lower.includes(m))) {
+          status = 'dead';
+        } else if (/data-src="[^"]*\/embed\/movie\/\d+/.test(lower)) {
+          // Concatenation-artifact signature: inner player is a MOVIE page.
+          status = 'dead';
+        } else {
+          const keyed = body.includes(`embed/tv/${tmdbId}/${season}/${episode}`) ||
+            body.includes(`tmdb=${tmdbId}`);
+          status = keyed ? 'alive' : 'unknown';
+        }
+      }
+    } catch (err) {
+      // Network-level failures from our infra are inconclusive; playback
+      // happens in the user's browser (same rationale as probeProvider).
+      status = 'unknown';
+    }
+
+    this.probeCache.set(cacheKey, { status, expiry: Date.now() + PROBE_TTL });
+    return status;
+  }
+
+  /**
    * Probe an embed host for aliveness for a specific MAL id.
    * Returns 'alive' | 'unknown' | 'dead'.
    */
@@ -248,8 +322,9 @@ class EmbedAnimeAdapter extends BaseAdapter {
   /**
    * Build iframe stream across live embed providers for a MAL id + episode.
    * The vidsrc-tv candidate (TMDB/IMDb-keyed, real per-episode sources) is
-   * preferred; MAL-keyed embeds (vidlink, 2embed) act as fallbacks. Each
-   * candidate is probed for the SPECIFIC episode before being returned.
+   * preferred; the 2embed embedtv candidate (TMDB-keyed) and MAL-keyed
+   * embeds (vidlink, vidsrc-su) act as fallbacks. Each candidate is probed
+   * for the SPECIFIC episode before being returned.
    */
   async getStream(providerAnimeId, episodeNumber, providerEpisodeId, metadata = {}, language = 'sub') {
     const malId = parseInt(metadata.malId, 10) || parseInt(providerAnimeId, 10);
@@ -261,13 +336,14 @@ class EmbedAnimeAdapter extends BaseAdapter {
 
     const candidates = await Promise.all([
       this.buildVidsrcTvCandidate(anilistId, malId, ep),
+      this.build2embedCandidate(anilistId, malId, ep),
       ...EMBED_PROVIDERS.map((provider) => this.probeMalProvider(provider, malId, ep, language)),
     ]);
 
     const usable = candidates.filter(Boolean);
 
-    // Hosts on the shared embed blocklist (vidsrc.buzz inner-CDN 502s,
-    // 2embed.cc broken anime inner player, ...) must never be returned, not
+    // Hosts on the shared embed blocklist (vidsrc.xyz, zephyrflick.top, ...)
+    // must never be returned, not
     // even as the primary URL: ProviderManager validates stream.url against
     // the same blocklist and discards the WHOLE payload when it matches -
     // which would also kill the healthy servers in the array below.
@@ -323,7 +399,7 @@ class EmbedAnimeAdapter extends BaseAdapter {
   }
 
   /**
-   * Probe a MAL-keyed embed provider (vidlink, 2embed) for a specific
+   * Probe a MAL-keyed embed provider (vidlink, vidsrc-su) for a specific
    * episode. Returns { id, name, url, status }.
    */
   async probeMalProvider(provider, malId, ep, language = 'sub') {
@@ -336,7 +412,6 @@ class EmbedAnimeAdapter extends BaseAdapter {
     // Now probe the specific episode to catch 404s per-episode
     const episodeUrl = provider.buildUrl(malId, ep, language);
     let episodeStatus = 'alive';
-    let rawBody = '';
     try {
       const res = await this.client.get(episodeUrl, { maxRedirects: 4 });
       if (res.status >= 500) {
@@ -348,10 +423,9 @@ class EmbedAnimeAdapter extends BaseAdapter {
         // 403 = region blocked or bot-wall; inconclusive - let browser decide
         episodeStatus = 'unknown';
       } else {
-        rawBody = typeof res.data === 'string' ? res.data : '';
-        const body = rawBody.toLowerCase();
+        const body = typeof res.data === 'string' ? res.data.toLowerCase() : '';
         // Check for maintenance/error stubs OR episode-level 404 pages
-        // vidlink/2embed can return HTTP 200 with a Next.js error template
+        // vidlink can return HTTP 200 with a Next.js error template
         const isErrorPage = DEAD_BODY_MARKERS.some(m => body.includes(m)) ||
           EPISODE_ERROR_MARKERS.some(m => body.includes(m));
         if (isErrorPage) {
@@ -370,21 +444,6 @@ class EmbedAnimeAdapter extends BaseAdapter {
     if (episodeStatus === 'dead' && language === 'hindi' && provider.id === 'vidlink') {
       const dubUrl = provider.buildUrl(malId, ep, 'dub');
       return { id: provider.id, name: 'Vidlink (Hindi → Dub)', url: dubUrl, status: 'unknown' };
-    }
-
-    // 2embed passes every outer-page probe, but its DEFAULT inner player for
-    // anime frequently points at a vidsrc "movie/MAL+ep" page that doesn't
-    // exist - the user then sees "No content available for this title" even
-    // though /stream returned success. Probe that inner page's SSR state.
-    if (episodeStatus === 'alive' && provider.id === '2embed' && rawBody) {
-      const match = rawBody.match(/data-src="([^"]+)"/);
-      const innerUrl = match && match[1];
-      if (innerUrl && TWEMBED_BROKEN_INNER_HOSTS.test(innerUrl)) {
-        const innerStatus = await this.probeVidsrc(innerUrl);
-        if (innerStatus !== 'alive') {
-          episodeStatus = innerStatus === 'dead' ? 'dead' : 'unknown';
-        }
-      }
     }
 
     return { id: provider.id, name: provider.name, url: episodeUrl, status: episodeStatus };
