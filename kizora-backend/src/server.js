@@ -106,21 +106,35 @@ const server = app.listen(PORT, HOST, () => {
   console.log(`[SERVER] KIZORA API running on ${HOST}:${PORT} (${process.env.NODE_ENV || 'development'})`);
 });
 
-// ─── Graceful Shutdown ────────────────────────────────────────────────────────
-// Render sends SIGTERM before replacing/restarting the instance
-const shutdown = (signal) => {
-  console.log(`[SERVER] ${signal} received — shutting down gracefully`);
-  server.close(() => {
-    console.log('[SERVER] HTTP server closed');
-    process.exit(0);
+// ─── Export for Vercel Serverless ───────────────────────────────────────────────
+// Vercel's @vercel/node expects module.exports = app
+module.exports = app;
+
+// ─── Start Server (only when run directly, not when imported by Vercel) ─────────
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  const HOST = '0.0.0.0'; // Required for Render — do not change to localhost
+
+  const server = app.listen(PORT, HOST, () => {
+    console.log(`[SERVER] KIZORA API running on ${HOST}:${PORT} (${process.env.NODE_ENV || 'development'})`);
   });
 
-  // Force exit if graceful shutdown takes longer than 10 s
-  setTimeout(() => {
-    console.warn('[SERVER] Shutdown timeout exceeded — forcing exit');
-    process.exit(1);
-  }, 10000);
-};
+  // ─── Graceful Shutdown ────────────────────────────────────────────────────────
+  // Render sends SIGTERM before replacing/restarting the instance
+  const shutdown = (signal) => {
+    console.log(`[SERVER] ${signal} received — shutting down gracefully`);
+    server.close(() => {
+      console.log('[SERVER] HTTP server closed');
+      process.exit(0);
+    });
 
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT',  () => shutdown('SIGINT'));
+    // Force exit if graceful shutdown takes longer than 10 s
+    setTimeout(() => {
+      console.warn('[SERVER] Shutdown timeout exceeded — forcing exit');
+      process.exit(1);
+    }, 10000);
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT',  () => shutdown('SIGINT'));
+}

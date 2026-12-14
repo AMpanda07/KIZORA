@@ -2,10 +2,10 @@
   "version": 2,
   "builds": [
     {
-      "src": "kizora-frontend/vite.config.js",
-      "use": "@vercel/static",
+      "src": "kizora-frontend/package.json",
+      "use": "@vercel/static-build",
       "config": {
-        "distDir": "kizora-frontend/dist"
+        "distDir": "dist"
       }
     },
     {
@@ -23,7 +23,7 @@
     },
     {
       "src": "/(.*)",
-      "dest": "/kizora-frontend/dist/$1"
+      "dest": "/index.html"
     }
   ],
   "functions": {
