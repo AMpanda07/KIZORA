@@ -38,13 +38,20 @@ export function Watch() {
     /\.(m3u8)(\?|$)/i.test(videoUrl || '');
 
   const handleStreamError = useCallback(() => {
-    const servers = streamData?.servers || [];
-    const currentIdx = servers.findIndex((s) => s.url === streamData?.url);
+    // Only ever hop within the selected audio language. Each server carries
+    // the actual language it serves (`audioLanguage` from the backend);
+    // servers without the tag are treated as 'sub' (the TMDB-keyed hosts).
+    // This stops the auto-fallback from landing a dub/hindi selection on a
+    // Japanese server.
+    const compatible = (streamData?.servers || []).filter(
+      (s) => (s.audioLanguage || 'sub') === audioLanguage
+    );
+    const currentIdx = compatible.findIndex((s) => s.url === streamData?.url);
 
-    // Auto-fallback: silently hop to the next untried server before showing
-    // any error UI, so a dead server costs at most a couple of seconds.
-    if (fallbackCount < servers.length - 1) {
-      const next = servers[(currentIdx + 1) % servers.length];
+    // Auto-fallback: silently hop to the next untried compatible server before
+    // showing any error UI, so a dead server costs at most a couple of seconds.
+    if (currentIdx >= 0 && fallbackCount < compatible.length - 1) {
+      const next = compatible[(currentIdx + 1) % compatible.length];
       if (next && next.url && next.url !== streamData?.url) {
         setFallbackCount((c) => c + 1);
         setPlayerError(null);
@@ -58,8 +65,23 @@ export function Watch() {
       }
     }
 
+    if (compatible.length === 0) {
+      // No server carries the selected language at all (e.g. /dub or /hindi
+      // on a title the language-aware host no longer serves).
+      const langLabel = audioLanguage === 'dub'
+        ? 'English dub'
+        : audioLanguage === 'hindi'
+          ? 'Hindi dub'
+          : 'Japanese audio';
+      setPlayerError(
+        `No ${langLabel} stream is available for this episode right now. ` +
+        `Try the Japanese/sub servers, or switch back and try another episode.`
+      );
+      return;
+    }
+
     setPlayerError('This server failed to load. Try another server or retry.');
-  }, [streamData, fallbackCount]);
+  }, [streamData, fallbackCount, audioLanguage]);
 
   // Keep a ref to the latest error handler so the iframe watchdog (armed in an
   // effect keyed only by URL) always hops with fresh server data.

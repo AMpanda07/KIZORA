@@ -10,7 +10,15 @@ const { isDeadEmbedHost } = require('../embedBlocklist');
  *  - vidsrc-tv : vidsrc.buzz TV embed keyed by TMDB/IMDb id (api.ani.zip
  *                mappings). Leads ONLY when its SSR probe verified real
  *                per-episode sources; bot-walls our datacenter IP (403).
- *  - vidlink   : MAL-keyed, anime-accurate, carries sub/dub/hindi tracks.
+ *  - vidlink   : MAL-keyed, the only language-aware host - the URL suffix
+ *                selects the track (/sub JP, /dub EN, /hindi HI). Its player
+ *                page is currently provider-broken (client fetches
+ *                http://localhost:8080, fails in any browser); the probe
+ *                keeps it as 'unknown' and the frontend hops off it.
+ *                The other hosts carry NO language info - their players are
+ *                plain Japanese/sub in every request, so for dub/hindi
+ *                requests only vidlink is language-compatible (see
+ *                audioLanguage tagging in getStream).
  *  - 2embed    : TMDB-keyed via ani.zip mappings (embedtv route, s/e per
  *                episode). The old /embed/anime/{mal}/{ep} route is DEAD:
  *                it now serves a "movie/{mal}{ep}" id-concatenation page
@@ -50,9 +58,15 @@ const DEAD_BODY_MARKERS = [
 ];
 
 // Episode-specific error patterns (404 pages that return 200 status)
+// NOTE: vidlink.pro ships the Next.js error template (incl. 'next-error-h1'
+// CSS and '404: this page could not be found') inside *every* page shell -
+// valid episode IDs and bogus IDs return byte-for-byte identical HTML, so
+// these markers cannot distinguish a real 404. They are removed here to stop
+// falsely killing vidlink (and every other Next.js embed host). vidlink's
+// own player pipeline is provider-side broken (fetches http://localhost:8080
+// which fails in any real browser); it stays in the list as 'unknown' so the
+// frontend watchdog can hop off it if it never loads.
 const EPISODE_ERROR_MARKERS = [
-  '404: this page could not be found',
-  'next-error-h1',  // Next.js error template
   'not found</',    // Next.js notFound array
 ];
 
@@ -403,6 +417,11 @@ class EmbedAnimeAdapter extends BaseAdapter {
       type: 'iframe',
       isIframe: true,
       priority: i + 1,
+      // Actual audio language of this source ('sub' | 'dub' | 'hindi').
+      // Vidlink encodes it in the URL; the TMDB-keyed hosts have none ('sub').
+      // The frontend uses this to avoid hopping across languages.
+      audioLanguage: c.audioLanguage || (c.id === 'vidlink' && language === 'dub' ? 'dub'
+        : c.id === 'vidlink' && language === 'hindi' ? 'hindi' : 'sub'),
     }));
 
     return {
@@ -456,15 +475,22 @@ class EmbedAnimeAdapter extends BaseAdapter {
       episodeStatus = 'unknown';
     }
 
-    // Hindi dub not available on this title/host — gracefully degrade to the
-    // English dub player (which carries the Hindi audio track in its menu
-    // when the title has one) instead of returning a dead page.
-    if (episodeStatus === 'dead' && language === 'hindi' && provider.id === 'vidlink') {
-      const dubUrl = provider.buildUrl(malId, ep, 'dub');
-      return { id: provider.id, name: 'Vidlink (Hindi → Dub)', url: dubUrl, status: 'unknown' };
-    }
+    // NOTE: a previous version silently swapped a dead /hindi URL for the
+    // /dub URL and labeled it "Hindi". Removed - never substitute a different
+    // language's source for the selected one. Hindi is served only by
+    // vidlink's /hindi route; if that probe fails, no Hindi server is listed
+    // and the frontend shows a clear unavailable-language message.
 
-    return { id: provider.id, name: provider.name, url: episodeUrl, status: episodeStatus };
+    // Attach the actual audio language this candidate serves so the frontend
+    // can gate auto-hop: vidlink is the only language-aware host (URL suffix);
+    // its name is language-specific. The TMDB-keyed hosts (vidsrc-tv, 2embed)
+    // and vidsrc-su carry no language param - they are plain Japanese/sub
+    // players in every request, so they only match 'sub' requests.
+    const audioLanguage = provider.id === 'vidlink'
+      ? (language === 'dub' ? 'dub' : language === 'hindi' ? 'hindi' : 'sub')
+      : 'sub';
+
+    return { id: provider.id, name: provider.name, url: episodeUrl, status: episodeStatus, audioLanguage };
   }
 
   async healthCheck() {
