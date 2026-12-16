@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 
 const WatchlistContext = createContext(null);
 
@@ -6,7 +6,7 @@ const STORAGE_KEY = 'kizora-watchlist';
 
 /** Normalize any anime object (catalog, schedule, details) into a storable entry. */
 const normalize = (anime) => ({
-  id: String(anime.id ?? anime.malId ?? anime._id ?? ''),
+  id: String(anime.malId ?? anime.id ?? anime._id ?? ''),
   title: anime.title || anime.title_english || anime.title_romaji || 'Unknown',
   coverImage: anime.coverImage || anime.image || '',
   genres: anime.genres || [],
@@ -29,9 +29,15 @@ const load = () => {
 
 export function WatchlistProvider({ children }) {
   const [watchlist, setWatchlist] = useState(load);
+  const watchlistRef = useRef(watchlist);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(watchlist));
+    watchlistRef.current = watchlist;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(watchlist));
+    } catch {
+      /* ignore storage quota / private mode errors */
+    }
   }, [watchlist]);
 
   const isWatchlisted = useCallback(
@@ -40,15 +46,16 @@ export function WatchlistProvider({ children }) {
   );
 
   const toggleWatchlist = useCallback((anime) => {
+    if (!anime) return false;
     const entry = normalize(anime);
-    let added = false;
+    if (!entry.id) return false;
+    const exists = watchlistRef.current.some((item) => item.id === entry.id);
+    const added = !exists;
     setWatchlist((prev) => {
-      const exists = prev.some((item) => item.id === entry.id);
-      if (exists) {
-        added = false;
+      const prevExists = prev.some((item) => item.id === entry.id);
+      if (prevExists) {
         return prev.filter((item) => item.id !== entry.id);
       }
-      added = true;
       return [entry, ...prev];
     });
     return added;

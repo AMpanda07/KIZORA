@@ -1,5 +1,4 @@
-import React from 'react';
-import { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
 import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from 'lucide-react';
 
 const ToastContext = createContext(null);
@@ -48,30 +47,60 @@ function ToastItem({ toast, onRemove }) {
 
 export function ToasterProvider({ children }) {
   const [toasts, setToasts] = useState([]);
-
-  const addToast = useCallback((toast) => {
-    const id = Date.now() + Math.random();
-    const newToast = { ...toast, id };
-    setToasts(prev => [...prev, newToast]);
-    return id;
-  }, []);
+  const timersRef = useRef(new Map());
 
   const removeToast = useCallback((id) => {
-    setToasts(prev => prev.filter(t => t.id !== id));
+    const timer = timersRef.current.get(id);
+    if (timer) {
+      clearTimeout(timer);
+      timersRef.current.delete(id);
+    }
+    setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const toast = useCallback((options) => {
-    if (typeof options === 'string') {
-      return addToast({ type: 'info', message: options });
-    }
-    return addToast({
-      type: 'info',
-      title: '',
-      message: '',
-      duration: 5000,
-      ...options,
-    });
-  }, [addToast]);
+  const addToast = useCallback(
+    (toast) => {
+      const id = Date.now() + Math.random();
+      const duration = toast.duration ?? 5000;
+      const newToast = { ...toast, id };
+      setToasts((prev) => [...prev, newToast]);
+
+      if (duration > 0) {
+        const timer = setTimeout(() => {
+          timersRef.current.delete(id);
+          setToasts((prev) => prev.filter((t) => t.id !== id));
+        }, duration);
+        timersRef.current.set(id, timer);
+      }
+
+      return id;
+    },
+    []
+  );
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer));
+      timers.clear();
+    };
+  }, []);
+
+  const toast = useCallback(
+    (options) => {
+      if (typeof options === 'string') {
+        return addToast({ type: 'info', message: options, duration: 5000 });
+      }
+      return addToast({
+        type: 'info',
+        title: '',
+        message: '',
+        duration: 5000,
+        ...options,
+      });
+    },
+    [addToast]
+  );
 
   toast.success = (message, title) => addToast({ type: 'success', message, title, duration: 4000 });
   toast.error = (message, title) => addToast({ type: 'error', message, title, duration: 6000 });
@@ -86,10 +115,10 @@ export function ToasterProvider({ children }) {
         aria-live="polite"
         aria-atomic="true"
       >
-        {toasts.map(toast => (
+        {toasts.map((t) => (
           <ToastItem
-            key={toast.id}
-            toast={toast}
+            key={t.id}
+            toast={t}
             onRemove={removeToast}
           />
         ))}
@@ -105,11 +134,3 @@ export function useToast() {
   }
   return context;
 }
-
-// Export a simple toast function for non-component usage
-export const toast = {
-  success: (message, title) => console.log('toast.success:', message, title),
-  error: (message, title) => console.log('toast.error:', message, title),
-  warning: (message, title) => console.log('toast.warning:', message, title),
-  info: (message, title) => console.log('toast.info:', message, title),
-};

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const SettingsContext = createContext(null);
 
@@ -13,26 +13,36 @@ const defaultSettings = {
   lightsOut: false,
 };
 
-export function SettingsProvider({ children }) {
-  const [settings, setSettings] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('kizora-settings');
-      return stored ? { ...defaultSettings, ...JSON.parse(stored) } : defaultSettings;
-    }
+function loadSettings() {
+  if (typeof window === 'undefined') return defaultSettings;
+  try {
+    const stored = localStorage.getItem('kizora-settings');
+    if (!stored) return defaultSettings;
+    const parsed = JSON.parse(stored);
+    return parsed && typeof parsed === 'object' ? { ...defaultSettings, ...parsed } : defaultSettings;
+  } catch {
     return defaultSettings;
-  });
+  }
+}
+
+export function SettingsProvider({ children }) {
+  const [settings, setSettings] = useState(loadSettings);
 
   useEffect(() => {
-    localStorage.setItem('kizora-settings', JSON.stringify(settings));
+    try {
+      localStorage.setItem('kizora-settings', JSON.stringify(settings));
+    } catch {
+      /* ignore storage errors */
+    }
   }, [settings]);
 
-  const updateSetting = (key, value) => {
-    setSettings(prev => ({ ...prev, [key]: value }));
-  };
+  const updateSetting = useCallback((key, value) => {
+    setSettings((prev) => ({ ...prev, [key]: value }));
+  }, []);
 
-  const resetSettings = () => {
+  const resetSettings = useCallback(() => {
     setSettings(defaultSettings);
-  };
+  }, []);
 
   return (
     <SettingsContext.Provider value={{ settings, updateSetting, resetSettings }}>

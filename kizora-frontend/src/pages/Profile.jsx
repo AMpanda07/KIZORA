@@ -15,9 +15,18 @@ export function Profile() {
   const [name, setName] = React.useState(user?.name || 'Anime Fan');
   const [email, setEmail] = React.useState(user?.email || 'fan@kizora.app');
 
+  React.useEffect(() => {
+    setName(user?.name || 'Anime Fan');
+    setEmail(user?.email || 'fan@kizora.app');
+  }, [user]);
+
   const handleSaveProfile = (e) => {
     e.preventDefault();
-    login({ ...user, name, email });
+    const trimmedName = name.trim() || 'Anime Fan';
+    const trimmedEmail = email.trim() || 'fan@kizora.app';
+    setName(trimmedName);
+    setEmail(trimmedEmail);
+    login({ ...user, name: trimmedName, email: trimmedEmail });
     setIsEditing(false);
     toast.success('Profile updated successfully!');
   };

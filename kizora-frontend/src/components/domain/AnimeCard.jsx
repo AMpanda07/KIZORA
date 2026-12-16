@@ -25,6 +25,7 @@ export function AnimeCard({
   };
 
   const id = anime._id || anime.malId || anime.id || '';
+  const watchlistId = anime.malId ?? anime.id ?? anime._id ?? '';
   const title = anime.title || anime.title_english || anime.title_romaji || 'Unknown';
   const image = anime.coverImage || anime.image || '';
   const genres = anime.genres || [];
@@ -32,7 +33,7 @@ export function AnimeCard({
   const episodes = anime.episodes || anime.totalEpisodes || '';
   const score = anime.averageScore || anime.score || '';
   const progress = anime.progress || 0;
-  const watchlisted = inWatchlist(anime.malId || anime.id || anime._id);
+  const watchlisted = inWatchlist(watchlistId);
 
   const handleToggleWatchlist = (e) => {
     e.preventDefault();

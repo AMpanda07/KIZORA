@@ -172,8 +172,9 @@ const getLiveStreamSources = async (req, res) => {
  */
 const invalidateStreamCache = (req, res) => {
   const { animeId, episodeNumber } = req.params;
-  providerManager.invalidateStreamCache(animeId, episodeNumber);
-  return res.status(200).json({ success: true, message: `Cache invalidated for anime ${animeId} Ep ${episodeNumber}` });
+  const language = req.query.language || 'sub';
+  providerManager.invalidateStreamCache(animeId, episodeNumber, language);
+  return res.status(200).json({ success: true, message: `Cache invalidated for anime ${animeId} Ep ${episodeNumber} lang ${language}` });
 };
 
 /**

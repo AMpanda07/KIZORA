@@ -44,6 +44,9 @@ export function Search() {
         const response = await fetch(`${apiUrl}/search?q=${encodeURIComponent(query)}`, {
           signal: controller.signal,
         });
+        if (!response.ok) {
+          throw new Error(`Search failed: ${response.status}`);
+        }
         const data = await response.json();
         setResults(Array.isArray(data) ? data : []);
       } catch (err) {

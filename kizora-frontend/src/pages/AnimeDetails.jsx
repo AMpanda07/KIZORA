@@ -18,14 +18,22 @@ export function AnimeDetails() {
   const toast = useToast();
 
   React.useEffect(() => {
+    if (!id) return undefined;
+    const controller = new AbortController();
+    let cancelled = false;
+
     const fetchDetails = async () => {
       setLoading(true);
       try {
         const apiUrl = '/api/provider';
-        const res = await fetch(`${apiUrl}/info/${id}`);
+        const res = await fetch(`${apiUrl}/info/${id}`, { signal: controller.signal });
+        if (!res.ok) {
+          throw new Error(`Failed to fetch anime details: ${res.status}`);
+        }
         const data = await res.json();
+        if (cancelled) return;
 
-        if (data) {
+        if (data && !data.error) {
           setAnime(data);
           const total = parseInt(data.episodes || data.totalEpisodes, 10) || 12;
           const eps = Array.from({ length: total }, (_, i) => ({
@@ -34,26 +42,41 @@ export function AnimeDetails() {
             title: `Episode ${i + 1}`,
           }));
           setEpisodes(eps);
+        } else {
+          setAnime(null);
         }
 
         try {
-          const recRes = await fetch(`${apiUrl}/trending`);
-          const recData = await recRes.json();
-          setRecommendations(Array.isArray(recData) ? recData.slice(0, 6) : []);
+          const recRes = await fetch(`${apiUrl}/trending`, { signal: controller.signal });
+          if (recRes.ok) {
+            const recData = await recRes.json();
+            if (!cancelled) {
+              setRecommendations(Array.isArray(recData) ? recData.slice(0, 6) : []);
+            }
+          }
         } catch (recErr) {
-          console.error('Failed to fetch recommendations:', recErr);
-          setRecommendations([]);
+          if (recErr.name !== 'AbortError' && !cancelled) {
+            console.error('Failed to fetch recommendations:', recErr);
+            setRecommendations([]);
+          }
         }
       } catch (err) {
-        console.error('Failed to fetch anime details:', err);
+        if (err.name !== 'AbortError' && !cancelled) {
+          console.error('Failed to fetch anime details:', err);
+          setAnime(null);
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
-    if (id) {
-      fetchDetails();
-    }
+    fetchDetails();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
   }, [id]);
 
   if (loading) {

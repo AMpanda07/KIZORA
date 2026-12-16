@@ -5,6 +5,8 @@ const NekosiaAdapter = require('./adapters/NekosiaAdapter');
 const AnimeStreamingBoostAdapter = require('./adapters/AnimeStreamingBoostAdapter');
 const AnimeWorldAdapter = require('./adapters/AnimeWorldAdapter');
 const EmbedAnimeAdapter = require('./adapters/EmbedAnimeAdapter');
+const AnimeVerseAdapter = require('./adapters/AnimeVerseAdapter');
+const DirectCdnAdapter = require('./adapters/DirectCdnAdapter');
 
 const { isDeadEmbedHost } = require('./embedBlocklist');
 
@@ -17,7 +19,9 @@ class ProviderManager {
       new FetchStreamAdapter(),         // Priority 4
       new AnimeWorldIndiaAdapter(),     // Priority 5
       new NekosiaAdapter(),             // Priority 6
-      new AnimeStreamingBoostAdapter()  // Priority 7
+      new AnimeStreamingBoostAdapter(), // Priority 7
+      new AnimeVerseAdapter(),          // Priority 8 - index/layering provider
+      new DirectCdnAdapter()            // Priority 9 - direct CDN fallback
     ];
 
     // In-flight promise deduplication
@@ -311,6 +315,18 @@ class ProviderManager {
       const start = Date.now();
       try {
         const searchId = await adapter.searchAnime(metadata.title, metadata.japaneseTitle, metadata.synonyms);
+        
+        if (!searchId) {
+          diagnostic.push({
+            provider: adapter.name,
+            priority: adapter.priority,
+            latencyMs: Date.now() - start,
+            success: false,
+            error: 'Provider not found'
+          });
+          continue;
+        }
+        
         const stream = await adapter.getStream(searchId, episodeNumber, `${episodeNumber}`);
         diagnostic.push({
           provider: adapter.name,

@@ -97,6 +97,62 @@ const EMBED_PROVIDERS = [
     buildUrl: (malId, ep) => `https://vidsrc.su/embed/anime/${malId}/${ep}`,
     probePath: (malId) => `https://vidsrc.su/embed/anime/${malId}/1`,
   },
+  {
+    id: 'vidsrc-vn',
+    name: 'VidSrc VN',
+    // Vietnamese mirror of vidsrc family - MAL-keyed, often reachable when others fail
+    buildUrl: (malId, ep) => `https://vidsrc.vn/embed/anime/${malId}/${ep}`,
+    probePath: (malId) => `https://vidsrc.vn/embed/anime/${malId}/1`,
+  },
+  {
+    id: 'vidsrc-to',
+    name: 'VidSrc TO',
+    // Alternative vidsrc domain - MAL-keyed
+    buildUrl: (malId, ep) => `https://vidsrc.to/embed/anime/${malId}/${ep}`,
+    probePath: (malId) => `https://vidsrc.to/embed/anime/${malId}/1`,
+  },
+  {
+    id: 'vidsrc-cc',
+    name: 'VidSrc CC',
+    // Another vidsrc mirror - MAL-keyed
+    buildUrl: (malId, ep) => `https://vidsrc.cc/embed/anime/${malId}/${ep}`,
+    probePath: (malId) => `https://vidsrc.cc/embed/anime/${malId}/1`,
+  },
+  {
+    id: 'vidsrc-net',
+    name: 'VidSrc NET',
+    // Another vidsrc mirror - MAL-keyed
+    buildUrl: (malId, ep) => `https://vidsrc.net/embed/anime/${malId}/${ep}`,
+    probePath: (malId) => `https://vidsrc.net/embed/anime/${malId}/1`,
+  },
+  {
+    id: 'vidsrc-xyz-alt',
+    name: 'VidSrc XYZ',
+    // Another vidsrc domain variant - MAL-keyed (different from dead vidsrc.xyz)
+    buildUrl: (malId, ep) => `https://vidsrc.xyz/embed/anime/${malId}/${ep}`,
+    probePath: (malId) => `https://vidsrc.xyz/embed/anime/${malId}/1`,
+  },
+  {
+    id: 'gogoanime-direct',
+    name: 'GogoAnime Direct',
+    // Direct embed from gogoanime domain - sometimes provides clean embeds
+    buildUrl: (malId, ep) => `https://gogotoon.net/anime/watch/${malId}/episode-${ep}`,
+    probePath: (malId) => `https://gogotoon.net/anime/watch/${malId}/episode-1`,
+  },
+  {
+    id: 'gogoanime-vip',
+    name: 'GogoAnime VIP',
+    // Alternative gogoanime domain
+    buildUrl: (malId, ep) => `https://gogoanime.vip/anime/${malId}-episode-${ep}`,
+    probePath: (malId) => `https://gogoanime.vip/anime/${malId}-episode-1`,
+  },
+  {
+    id: 'kissanime-rp',
+    name: 'KissAnime RP',
+    // kissanime.ru mirrors - MAL-keyed format
+    buildUrl: (malId, ep) => `https://kissanime-rp.com/ani/${malId}-${ep}`,
+    probePath: (malId) => `https://kissanime-rp.com/ani/${malId}-1`,
+  },
   // 2embed removed from the MAL-keyed list (2026-12): its /embed/anime/
   // route no longer maps MAL ids to anime - it concatenates mal+ep digits
   // into a TMDB MOVIE id and serves that (anime/21/1 -> movie 211 "Berlin
@@ -113,7 +169,26 @@ const EMBED_PROVIDERS = [
 // TMDB-keyed embedtv player and the MAL-keyed vidsrc-su. 'unknown'
 // candidates are demoted behind verified ones - the frontend auto-hops off
 // an embed that never loads.
-const SERVER_PREFERENCE = ['vidsrc-tv', 'vidlink', '2embed', 'vidsrc-su'];
+//
+// IMPORTANT: vidlink is the ONLY language-aware host (supports /sub, /dub, /hindi).
+// All other providers are sub-only. When language='dub' or 'hindi', vidlink servers
+// (language-matched) are included FIRST, then sub-only servers as FALLBACK
+// (since vidlink's player may be broken). The frontend displays the actual
+// server's audioLanguage so the user knows what they're getting.
+const SERVER_PREFERENCE = [
+  'vidlink',   // Language-aware: serves sub/dub/hindi based on URL suffix
+  'vidsrc-tv', // Sub-only (TMDB-keyed)
+  '2embed',    // Sub-only (TMDB-keyed)
+  'vidsrc-su', // Sub-only (MAL-keyed)
+  'vidsrc-vn', // Sub-only (MAL-keyed)
+  'vidsrc-to', // Sub-only (MAL-keyed)
+  'vidsrc-cc', // Sub-only (MAL-keyed)
+  'vidsrc-net',// Sub-only (MAL-keyed)
+  'vidsrc-xyz-alt', // Sub-only (MAL-keyed)
+  'gogoanime-direct', // Sub-only (MAL-keyed)
+  'gogoanime-vip',    // Sub-only (MAL-keyed)
+  'kissanime-rp',     // Sub-only (MAL-keyed)
+];
 
 // 2embed's OLD /embed/anime/ route served a vidsrc-family "movie/{mal}{ep}"
 // page (an id-concatenation artifact). That route is no longer used at all:
@@ -241,7 +316,7 @@ class EmbedAnimeAdapter extends BaseAdapter {
     if (!externalId || !epEntry || !epEntry.seasonNumber || !epEntry.episodeNumber) return null;
     const url = `https://vidsrc.buzz/embed/tv/${externalId}/${epEntry.seasonNumber}/${epEntry.episodeNumber}`;
     const status = await this.probeVidsrc(url);
-    return { id: 'vidsrc-tv', name: 'VidSrc TV', url, status };
+    return { id: 'vidsrc-tv', name: 'VidSrc TV', url, status, audioLanguage: 'sub' };
   }
 
   /**
@@ -270,7 +345,7 @@ class EmbedAnimeAdapter extends BaseAdapter {
 
     const url = `https://www.2embed.cc/embedtv/${tmdbId}&s=${epEntry.seasonNumber}&e=${epEntry.episodeNumber}`;
     const status = await this.probe2embed(url, tmdbId, epEntry.seasonNumber, epEntry.episodeNumber);
-    return { id: '2embed', name: '2Embed', url, status };
+    return { id: '2embed', name: '2Embed', url, status, audioLanguage: 'sub' };
   }
 
   /**
@@ -388,6 +463,76 @@ class EmbedAnimeAdapter extends BaseAdapter {
       live.push(candidate);
     }
 
+    // LANGUAGE HANDLING: vidlink is the ONLY language-aware host (supports /sub, /dub, /hindi).
+    // All other providers are sub-only (Japanese audio). Behavior:
+    // - For 'sub' language: include all servers (sub-only ones don't need filtering)
+    // - For 'dub'/'hindi': include vidlink servers (language-matched) PLUS sub-only servers as fallback
+    //   (since vidlink's player may be broken, we need working sub servers as backup)
+    // The frontend displays the actual server's audioLanguage so user knows what they're getting.
+    const isDubOrHindi = language !== 'sub';
+    
+    if (isDubOrHindi) {
+      // Separate vidlink servers by their actual audio track
+      const vidlinkDub = live.filter(c =>
+        c.id === 'vidlink' && c.audioLanguage === 'dub'
+      );
+      const vidlinkHindi = live.filter(c =>
+        c.id === 'vidlink' && c.audioLanguage === 'hindi'
+      );
+      const vidlinkSub = live.filter(c =>
+        c.id === 'vidlink' && c.audioLanguage === 'sub'
+      );
+      
+      // For dub requests: try dub first, then sub (which has Japanese audio)
+      // For hindi requests: try hindi first, then sub (which has Japanese audio)
+      const primaryVidlink = language === 'dub' ? vidlinkDub : vidlinkHindi;
+      
+      // Include all vidlink servers in preference order
+      const orderedVidlink = [...primaryVidlink, ...vidlinkSub]
+        .filter(c => c.status !== 'dead')
+        .sort((a, b) => SERVER_PREFERENCE.indexOf(a.id) - SERVER_PREFERENCE.indexOf(b.id));
+      
+      // Get all sub-only servers (non-vidlink, or vidlink with 'sub' audioLanguage - already included above)
+      const subOnlyServers = live.filter(c =>
+        c.id !== 'vidlink' && c.status !== 'dead'
+      ).sort((a, b) => SERVER_PREFERENCE.indexOf(a.id) - SERVER_PREFERENCE.indexOf(b.id));
+      
+      // Order: vidlink (language-matched or sub fallback) first, then other sub servers
+      const ordered = [...orderedVidlink, ...subOnlyServers];
+      
+      if (ordered.length === 0) {
+        const langLabel = language === 'dub' ? 'English dub' : 'Hindi dub';
+        throw new Error(`No ${langLabel} or Japanese sub stream available for MAL ${malId} ep ${ep}.`);
+      }
+
+      const servers = ordered.map((c, i) => ({
+        id: c.id,
+        name: c.id === 'vidlink' && language === 'dub' && c.audioLanguage === 'dub'
+          ? 'Vidlink (Dub)'
+          : c.id === 'vidlink' && language === 'hindi' && c.audioLanguage === 'hindi'
+          ? 'Vidlink (Hindi)'
+          : c.audioLanguage === 'sub'
+          ? c.name
+          : c.name,
+        url: c.url,
+        type: 'iframe',
+        isIframe: true,
+        priority: i + 1,
+        audioLanguage: c.audioLanguage || 'sub',
+      }));
+
+      return {
+        provider: this.name,
+        type: 'iframe',
+        isIframe: true,
+        url: servers[0].url,
+        sources: [],
+        servers,
+        subtitles: {},
+      };
+    }
+
+    // For 'sub' language: include all servers (sub-only ones don't need filtering)
     const dead = live.filter((c) => c.status === 'dead');
 
     // Alive (probe-verified) candidates first in SERVER_PREFERENCE order, then
@@ -407,12 +552,7 @@ class EmbedAnimeAdapter extends BaseAdapter {
 
     const servers = ordered.map((c, i) => ({
       id: c.id,
-      name:
-        c.id === 'vidlink' && language === 'dub'
-          ? 'Vidlink (Dub)'
-          : c.id === 'vidlink' && language === 'hindi'
-            ? 'Vidlink (Hindi)'
-            : c.name,
+      name: c.name,
       url: c.url,
       type: 'iframe',
       isIframe: true,
@@ -420,8 +560,7 @@ class EmbedAnimeAdapter extends BaseAdapter {
       // Actual audio language of this source ('sub' | 'dub' | 'hindi').
       // Vidlink encodes it in the URL; the TMDB-keyed hosts have none ('sub').
       // The frontend uses this to avoid hopping across languages.
-      audioLanguage: c.audioLanguage || (c.id === 'vidlink' && language === 'dub' ? 'dub'
-        : c.id === 'vidlink' && language === 'hindi' ? 'hindi' : 'sub'),
+      audioLanguage: c.audioLanguage || 'sub',
     }));
 
     return {
@@ -437,13 +576,13 @@ class EmbedAnimeAdapter extends BaseAdapter {
 
   /**
    * Probe a MAL-keyed embed provider (vidlink, vidsrc-su) for a specific
-   * episode. Returns { id, name, url, status }.
+   * episode. Returns { id, name, url, status, audioLanguage }.
    */
   async probeMalProvider(provider, malId, ep, language = 'sub') {
     // First check if host is alive for this anime (episode 1 probe cache)
     const animeStatus = await this.probeProvider(provider, malId);
     if (animeStatus !== 'alive' && animeStatus !== 'unknown') {
-      return { id: provider.id, name: provider.name, url: provider.buildUrl(malId, ep, language), status: animeStatus };
+      return { id: provider.id, name: provider.name, url: provider.buildUrl(malId, ep, language), status: animeStatus, audioLanguage: provider.id === 'vidlink' ? language : 'sub' };
     }
 
     // Now probe the specific episode to catch 404s per-episode

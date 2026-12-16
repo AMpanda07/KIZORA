@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const AuthContext = createContext(null);
 
@@ -7,28 +7,39 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check for existing session
-    const storedUser = localStorage.getItem('kizora-user');
-    if (storedUser) {
-      try {
+    try {
+      const storedUser = localStorage.getItem('kizora-user');
+      if (storedUser) {
         setUser(JSON.parse(storedUser));
-      } catch {
+      }
+    } catch {
+      try {
         localStorage.removeItem('kizora-user');
+      } catch {
+        /* ignore */
       }
     }
     setIsLoading(false);
   }, []);
 
-  const login = (userData) => {
+  const login = useCallback((userData) => {
     const userObj = { ...userData, id: userData.id || userData._id };
     setUser(userObj);
-    localStorage.setItem('kizora-user', JSON.stringify(userObj));
-  };
+    try {
+      localStorage.setItem('kizora-user', JSON.stringify(userObj));
+    } catch {
+      /* ignore storage errors */
+    }
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setUser(null);
-    localStorage.removeItem('kizora-user');
-  };
+    try {
+      localStorage.removeItem('kizora-user');
+    } catch {
+      /* ignore storage errors */
+    }
+  }, []);
 
   const isAuthenticated = !!user;
 

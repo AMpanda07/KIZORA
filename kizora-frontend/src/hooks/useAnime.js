@@ -6,18 +6,24 @@ export function useAnime(endpoint, options = {}) {
   const [anime, setAnime] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
+  const timeoutMs = options.timeout || 10000;
 
   React.useEffect(() => {
+    if (!endpoint) {
+      setAnime([]);
+      setLoading(false);
+      return undefined;
+    }
+
     let isCancelled = false;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     const fetchData = async () => {
       setLoading(true);
       setError(null);
-      
+
       try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), options.timeout || 10000);
-        
         const response = await fetch(`${API_BASE}${endpoint}`, {
           signal: controller.signal,
           headers: {
@@ -46,6 +52,7 @@ export function useAnime(endpoint, options = {}) {
           setAnime([]);
         }
       } finally {
+        clearTimeout(timeoutId);
         if (!isCancelled) {
           setLoading(false);
         }
@@ -56,8 +63,10 @@ export function useAnime(endpoint, options = {}) {
 
     return () => {
       isCancelled = true;
+      clearTimeout(timeoutId);
+      controller.abort();
     };
-  }, [endpoint, options.timeout]);
+  }, [endpoint, timeoutMs]);
 
   return { anime, loading, error };
 }

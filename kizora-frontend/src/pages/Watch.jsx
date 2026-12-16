@@ -29,8 +29,18 @@ export function Watch() {
   const [audioLanguage, setAudioLanguage] = useState(initialLanguage);
   const episodesRef = useRef(null);
 
-  // Mounted ref to prevent state updates after StrictMode unmount/re-mount
+  // Mounted ref to prevent state updates after unmount
   const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    setAudioLanguage(initialLanguage);
+  }, [initialLanguage]);
 
   // Extract video URL and iframe info from stream data
   const videoUrl = streamData?.url;
@@ -40,14 +50,12 @@ export function Watch() {
     /\.(m3u8)(\?|$)/i.test(videoUrl || '');
 
   const handleStreamError = useCallback(() => {
-    // Only ever hop within the selected audio language. Each server carries
-    // the actual language it serves (`audioLanguage` from the backend);
-    // servers without the tag are treated as 'sub' (the TMDB-keyed hosts).
-    // This stops the auto-fallback from landing a dub/hindi selection on a
-    // Japanese server.
+    // When a specific language (dub/hindi) is selected, filter servers to only
+    // those that serve that exact language first.
     const compatible = (streamData?.servers || []).filter(
       (s) => (s.audioLanguage || 'sub') === audioLanguage
     );
+
     const currentIdx = compatible.findIndex((s) => s.url === streamData?.url);
 
     // Auto-fallback: silently hop to the next untried compatible server before
@@ -67,9 +75,39 @@ export function Watch() {
       }
     }
 
+    // If we've exhausted all language-matched servers (or current server is not in compatible list),
+    // check if we can fall back to sub servers when user selected dub/hindi.
+    // This handles the case where vidlink (the only dub/hindi source) fails,
+    // allowing playback to continue with Japanese sub content.
+    if (audioLanguage !== 'sub') {
+      const subServers = (streamData?.servers || []).filter(
+        (s) => (s.audioLanguage || 'sub') === 'sub'
+      );
+
+      if (subServers.length > 0) {
+        const isOnSubServer = subServers.some(s => s.url === streamData?.url);
+        if (!isOnSubServer) {
+          const next = subServers[0];
+          if (next && next.url) {
+            setFallbackCount(1);
+            setPlayerError(
+              `No English dub or Hindi dub available. Playing Japanese (sub) server: ${next.name}. ` +
+              `Japanese audio with subtitles will play instead of the requested ${audioLanguage === 'dub' ? 'English dub' : 'Hindi dub'}.`
+            );
+            setStreamData((prev) => ({
+              ...prev,
+              url: next.url,
+              type: next.type,
+              isIframe: next.isIframe,
+              servers: subServers, // Update to only show sub servers in UI
+            }));
+            return;
+          }
+        }
+      }
+    }
+
     if (compatible.length === 0) {
-      // No server carries the selected language at all (e.g. /dub or /hindi
-      // on a title the language-aware host no longer serves).
       const langLabel = audioLanguage === 'dub'
         ? 'English dub'
         : audioLanguage === 'hindi'
@@ -141,16 +179,15 @@ export function Watch() {
     setIframeReady(true);
   }, []);
 
-  // Keyboard shortcuts (theater mode 't', lights out 'l', play/pause ' ')
+  // Keyboard shortcuts (theater mode 't', lights out 'l')
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      const tag = e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
       if (e.key.toLowerCase() === 't') {
         updateSetting('theaterMode', !settings.theaterMode);
       } else if (e.key.toLowerCase() === 'l') {
         updateSetting('lightsOut', !settings.lightsOut);
-      } else if (e.code === 'Space') {
-        e.preventDefault();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -160,7 +197,6 @@ export function Watch() {
   // Effect 1: Fetch anime info + episode list once per anime
   useEffect(() => {
     let cancelled = false;
-    mountedRef.current = true;
 
     const fetchAnime = async () => {
       setLoading(true);
@@ -214,7 +250,6 @@ export function Watch() {
     if (animeId) fetchAnime();
     return () => {
       cancelled = true;
-      mountedRef.current = false;
     };
   }, [animeId, retryKey]);
 
@@ -527,17 +562,24 @@ export function Watch() {
                     <div className="flex flex-wrap gap-2">
                       {availableServers.map((server, _srvIdx) => {
                         const isActive = videoUrl === server.url;
+                        const lang = server.audioLanguage || 'sub';
+                        const langBadge = (
+                          <span className="ml-1.5 px-1.5 py-0.5 rounded bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] text-[8px] font-bold uppercase text-[var(--color-global-text-muted)]">
+                            {lang === 'dub' ? 'DUB' : lang === 'hindi' ? 'HINDI' : 'SUB'}
+                          </span>
+                        );
                         return (
                           <button
                             key={server.url || server.id}
                             onClick={() => handleServerSwitch(server)}
-                            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
+                            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border flex items-center ${
                               isActive
                                 ? 'bg-[var(--color-primary-accent)] text-white border-[var(--color-primary-accent)] shadow-glow'
                                 : 'bg-[var(--color-surface-subtle)] text-[var(--color-global-text-muted)] hover:bg-[var(--color-surface-hover)] border-[var(--color-border-subtle)]'
                             }`}
                           >
                             {server.name}
+                            {langBadge}
                           </button>
                         );
                       })}
