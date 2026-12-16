@@ -232,3 +232,70 @@ This silently swapped the **dub URL** labeled "Hindi → Dub". Coincidentally, O
 - ✅ Hindi/Dub/Japanese all resolve to their correct (or honestly unavailable) sources
 - ✅ No hardcoded language assumptions; no fabricated streams; no UI redesign
 - ⚠️ vidlink's player is provider-side broken — it shows in the list with correct `audioLanguage` but the frontend watchdog will hop off it if it never loads. This is the honest behavior: users see a clear message when their selected language has no working source.
+
+---
+
+## Appendix: Additional Provider Investigation (Playback Resolution)
+
+### 8.1 Candidates Tested for Language-Aware HLS/Streams
+
+| Provider | API Tested | Language Param Support | Result |
+|----------|------------|------------------------|--------|
+| **vidlink.pro** | `/api/anime/{id}/{ep}/{subordub}` | Yes (`/sub`, `/dub`, `/hindi`) | **Provider-broken**: API returns 404; player fetches `http://localhost:8080` → CORS/ERR_FAILED |
+| **2embed.cc** | `/embedtv/{tmdbId}&s={s}&e={e}` | No | Sub-only iframe player |
+| **vidsrc.buzz / vidsrc.su** | `/embed/anime/{malId}/{ep}` or `/embed/tv/{tmdbId}/{s}/{e}` | No | Sub-only iframe player |
+| **AnimeWorldAdapter** (`animeworld-api.vercel.app`) | `/api/anime/{slug}/1/{ep}?language=` | **No** — returns identical servers for sub/dub/hindi | Iframe embeds (Zephyr, Short ICU, Cloudy); domains largely dead/non-resolving |
+| **FetchStreamAdapter** (`fetch-stream.vercel.app`) | `/toonstream/streams?url=...` `/animesalt/streams?url=...` | Not tested (no language param in API) | ToonStream 403; AnimeSalt 500; no HLS returned |
+| **AniwixiAdapter** (`aniwixi.xyz/wp-json/aniwixi/v1`) | `/anilist/{id}/ep/{ep}` | Unknown (English-only from UI) | **Connection refused** — host unreachable |
+| **AnimeWorldIndiaAdapter** | Requires `ANIME_WORLD_INDIA_API_URL` env | Unknown | Unconfigured (no BASE_URL) |
+| **NekosiaAdapter** | External API | Unknown | Not tested (lower priority) |
+| **AnimeStreamingBoostAdapter** | External API | Unknown | Not tested (lowest priority) |
+
+### 8.2 Detailed Findings
+
+**AnimeWorldAdapter (animeworld-api.vercel.app)**
+- Returns same 3 iframe servers regardless of `?language=sub|dub|hindi` parameter
+- Servers: Zephyr Server (`play.zephyrflick.top`), Short ICU (`short.icu`), Cloudy (`cloudy.upns.one`)
+- All three domains fail to resolve or return valid video — no playable HLS or iframe
+- Does not provide language-specific streams
+
+**FetchStreamAdapter (fetch-stream.vercel.app)**
+- Bridges AnimeSalt and ToonStream
+- ToonStream episode page: `https://toonstream.vip/episode/one-piece-1x1/` is an ad-gate page, not a player
+- `/toonstream/streams` endpoint returns 403 Forbidden
+- AnimeSalt endpoints return 500 Internal Server Error
+- No language parameter in API; no HLS streams returned
+
+**AniwixiAdapter (aniwixi.xyz)**
+- Connection refused — host appears down/unreachable
+- UI shows English servers only (from code: `embed_url_en`, `embed_url_short_en`)
+
+**vidlink.pro (the only language-aware host)**
+- Correctly provides `/sub` (Japanese), `/dub` (English), `/hindi` (Hindi) URLs
+- Page loads but player JavaScript fetches `http://localhost:8080/api/anime/{id}/{ep}/{subordub}` → CORS/ERR_FAILED
+- Direct API `https://vidlink.pro/api/anime/{id}/{ep}/{subordub}` returns 404
+- Next.js app has client-side routing but no functional API endpoints
+- Marked `unknown` in backend so frontend watchdog hops off it
+
+### 8.3 Current Behavior Summary
+
+| Language | Working Source? | Frontend Behavior |
+|----------|-----------------|-------------------|
+| **Sub (Japanese)** | ✅ Yes — 2embed, vidsrc-su, vidsrc-tv, vidlink | Normal cascade; plays correctly |
+| **English Dub** | ❌ No working provider | Shows "No English dub stream is available for this episode right now. Try the Japanese/sub servers, or switch back and try another episode." |
+| **Hindi** | ❌ No working provider | Shows "No Hindi dub stream is available for this episode right now. Try the Japanese/sub servers, or switch back and try another episode." |
+
+### 8.4 Recommendation for Future Language-Aware Playback
+
+To enable real English Dub and Hindi playback, one of these paths is needed:
+
+1. **Direct HLS extraction from licensed sources** — requires licensing/partnerships
+2. **Integrate a provider with language-aware HLS APIs** — e.g., AniList-compatible streaming APIs that expose `audioLanguage` in stream manifests
+3. **Self-hosted transcoding/CDN** — fetch sub stream + separate audio tracks, mux server-side (complex, costly)
+4. **Community-maintained language-aware indexer** — like a fork of AnimeWorld that tags servers by language
+
+**No code change can fabricate working dub/hindi streams where upstream providers don't serve them.** The current implementation is honest: it correctly resolves what exists, tags it accurately, and surfaces a clear message when the user's selected language has no working source.
+
+---
+
+**End of Report**
