@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { Moon, Sun, List, ArrowLeft, Tv, Star, RotateCcw, AlertCircle, Play } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { useSettings } from '../providers/SettingsProvider';
@@ -12,6 +12,8 @@ import { HlsPlayer } from '../components/common/HlsPlayer';
 export function Watch() {
   const { animeId, episodeId } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialLanguage = searchParams.get('language') || 'sub';
   const { theme, toggleTheme } = useTheme();
   const { settings, updateSetting } = useSettings();
 
@@ -24,7 +26,7 @@ export function Watch() {
   const [playerError, setPlayerError] = useState(null); // Stream/player error
   const [fallbackCount, setFallbackCount] = useState(0); // Auto server-fallback attempts
   const [retryKey, setRetryKey] = useState(0);
-  const [audioLanguage, setAudioLanguage] = useState('sub');
+  const [audioLanguage, setAudioLanguage] = useState(initialLanguage);
   const episodesRef = useRef(null);
 
   // Mounted ref to prevent state updates after StrictMode unmount/re-mount
