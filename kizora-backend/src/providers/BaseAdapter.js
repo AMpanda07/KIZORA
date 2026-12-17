@@ -10,9 +10,27 @@ class BaseAdapter {
   constructor(name, priority = 10) {
     this.name = name;
     this.priority = priority;
+    this.capabilities = []; // e.g., 'STREAM_PROVIDER', 'ANIME_INDEX_PROVIDER', 'METADATA_PROVIDER', 'IMAGE_PROVIDER'
     this.failureCount = 0;
     this.lastFailureTime = null;
     this.cooldownMs = 2 * 60 * 1000; // 2 minutes temporary deprioritization cooldown
+  }
+
+  /**
+   * Get provider capabilities/roles
+   * @returns {string[]} Array of capability strings
+   */
+  getCapabilities() {
+    return this.capabilities || [];
+  }
+
+  /**
+   * Check if provider has a specific capability
+   * @param {string} capability - Capability to check (e.g., 'STREAM_PROVIDER')
+   * @returns {boolean}
+   */
+  hasCapability(capability) {
+    return this.getCapabilities().includes(capability);
   }
 
   /**

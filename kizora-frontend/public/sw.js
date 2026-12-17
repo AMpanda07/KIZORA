@@ -8,7 +8,7 @@ const STATIC_CACHE = 'kizora-static-v2';
 const urlsToCache = [
   '/',
   '/index.html',
-  '/favicon.ico',
+  '/favicon.svg',
   '/manifest.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

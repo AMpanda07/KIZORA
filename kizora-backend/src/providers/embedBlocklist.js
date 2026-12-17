@@ -23,6 +23,7 @@ const DEAD_EMBED_HOSTS = [
   'zephyrflick.top',   // Cloudflare WAF blocks; inner video CDN returns 502s
   'short.icu',         // Cloudflare WAF blocks; DNS dead from some regions
   'upns.one',          // DNS dead from multiple regions; Cloudflare anti-bot
+  'kissanime-rp.com',  // DNS dead (ERR_NAME_NOT_RESOLVED)
   ...(process.env.DEAD_EMBED_HOSTS || '').split(',').map(s => s.trim()).filter(Boolean),
 ];
 

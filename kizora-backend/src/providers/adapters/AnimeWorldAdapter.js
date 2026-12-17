@@ -6,7 +6,8 @@ const TIMEOUT = 15000;
 
 class AnimeWorldAdapter extends BaseAdapter {
   constructor() {
-    super('animeworld', 2); // Priority 2 (after EmbedAnime)
+    super('animeworld', 6); // Priority 6 (demoted - unverified, blocklisted hosts)
+    this.capabilities = ['STREAM_PROVIDER', 'ANIME_INDEX_PROVIDER'];
     this.client = axios.create({
       baseURL: BASE_URL,
       timeout: TIMEOUT,
@@ -15,7 +16,7 @@ class AnimeWorldAdapter extends BaseAdapter {
         'Accept': 'application/json',
       }
     });
-    
+
     // Cache anime slug mappings (AniList ID -> slug)
     this.slugCache = new Map();
     this.cacheTtlMs = 30 * 60 * 1000; // 30 minutes
@@ -174,15 +175,17 @@ class AnimeWorldAdapter extends BaseAdapter {
 
   /**
    * Get stream for specific episode
+   * Standard adapter signature: (providerAnimeId, episodeNumber, providerEpisodeId, metadata, language)
+   * NOTE: AnimeWorld serves sub audio only - results are tagged audioLanguage:'sub'.
    */
-  async getStream(animeId, episodeNumber, metadata = {}) {
+  async getStream(providerAnimeId, episodeNumber, providerEpisodeId, metadata = {}, language = 'sub') {
     try {
-      // animeId might be an AniList ID or already a slug
-      let slug = animeId;
-      
+      // providerAnimeId might be an AniList ID or already a slug
+      let slug = providerAnimeId;
+
       // If it looks like a numeric ID, resolve to slug
-      if (/^\d+$/.test(String(animeId))) {
-        slug = await this.getAnimeSlug(animeId, metadata);
+      if (/^\d+$/.test(String(providerAnimeId))) {
+        slug = await this.getAnimeSlug(providerAnimeId, metadata);
       }
       
       if (!slug) {
@@ -220,7 +223,8 @@ class AnimeWorldAdapter extends BaseAdapter {
         servers: servers.map(s => ({
           name: s.name,
           url: s.url,
-          priority: servers.indexOf(s) + 1
+          priority: servers.indexOf(s) + 1,
+          audioLanguage: 'sub' // AnimeWorld is sub-only
         })),
         subtitles: {} // No subtitles from this API
       };

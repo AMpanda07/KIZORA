@@ -17,12 +17,12 @@ const { isDeadEmbedHost } = require('../embedBlocklist');
  */
 
 const BASE_URL = 'https://animeverse-web.github.io';
-const TMDB_API_KEY = 'eef0f9c16ca61d6c843e7d43ddc5e1d8'; // Exposed in client-side JS
 const TMDB_API_URL = 'https://api.themoviedb.org/3';
 
 class AnimeVerseAdapter extends BaseAdapter {
   constructor() {
-    super('animeverse', 8); // Priority 8 (lower priority, fallback provider)
+    super('animeverse', 9); // Priority 9 (demoted - unverified, catalog gaps, TMDb metadata provider)
+    this.capabilities = ['STREAM_PROVIDER', 'ANIME_INDEX_PROVIDER', 'METADATA_PROVIDER'];
     this.client = axios.create({
       timeout: 10000,
       headers: {
@@ -30,10 +30,15 @@ class AnimeVerseAdapter extends BaseAdapter {
         'Accept': 'text/html,application/xhtml+xml'
       }
     });
+    const tmdbKey = process.env.TMDB_API_KEY;
+    if (!tmdbKey) {
+      console.warn('[AnimeVerse] TMDB_API_KEY not configured - TMDb-dependent operations will fail gracefully');
+    }
     this.tmdbClient = axios.create({
       timeout: 8000,
-      params: { api_key: TMDB_API_KEY }
+      params: tmdbKey ? { api_key: tmdbKey } : {}
     });
+    this.tmdbAvailable = Boolean(tmdbKey);
   }
 
   /**
@@ -41,10 +46,15 @@ class AnimeVerseAdapter extends BaseAdapter {
    * Returns provider anime identifier (TMDb ID)
    */
   async searchAnime(title, japaneseTitle, synonyms = [], metadata = {}) {
+    if (!this.tmdbAvailable) {
+      console.warn('[AnimeVerse] TMDB_API_KEY not set - search unavailable');
+      return null;
+    }
+
     // Try to get MAL/AniList ID from metadata
     const malId = metadata.malId;
     const anilistId = metadata.anilistId;
-    
+
     if (malId) {
       // Find anime by MAL ID
       try {
@@ -57,17 +67,17 @@ class AnimeVerseAdapter extends BaseAdapter {
     try {
       const query = title || japaneseTitle;
       if (!query) return null;
-      
+
       const response = await this.tmdbClient.get('/search/multi', {
         params: { query, language: 'en-US', include_adult: false, page: 1 }
       });
-      
+
       const results = response.data?.results || [];
-      const animeResult = results.find(r => 
+      const animeResult = results.find(r =>
         r.title?.toLowerCase().includes(query.toLowerCase()) ||
         r.name?.toLowerCase().includes(query.toLowerCase())
       );
-      
+
       return animeResult ? String(animeResult.id) : null;
     } catch (e) {
       console.warn(`[AnimeVerse] Search failed: ${e.message}`);
@@ -79,14 +89,15 @@ class AnimeVerseAdapter extends BaseAdapter {
    * Find TMDb ID from external ID (MAL or AniList)
    */
   async findTmdbIdFromExternalId(type, externalId) {
+    if (!this.tmdbAvailable) return null;
     try {
       const response = await this.tmdbClient.get('/external_ids', {
         params: { external_id: `${type}_${externalId}`, language: 'en-US' }
       });
-      
+
       const externalIds = response.data?.results || [];
       const tmdbId = externalIds.find(id => id.id_type === 0)?.id; // TMDb ID type
-      
+
       return tmdbId || null;
     } catch (e) {
       // TMDb might require specific endpoint for external_ids
@@ -99,24 +110,24 @@ class AnimeVerseAdapter extends BaseAdapter {
    * Get anime info from TMDb
    */
   async getAnimeInfo(providerAnimeId, canonicalId = null) {
-    if (!providerAnimeId) return null;
-    
+    if (!providerAnimeId || !this.tmdbAvailable) return null;
+
     try {
       const response = await this.tmdbClient.get(`/tv/${providerAnimeId}`, {
         params: { language: 'en-US', append_to_response: 'videos,images' }
       });
-      
+
       const data = response.data;
       return {
         id: String(data.id),
         title: data.name || data.title,
         japaneseTitle: data.original_name || data.original_title,
         synopsis: data.overview,
-        coverImage: data.poster_path 
-          ? `https://image.tmdb.org/t/p/w300${data.poster_path}` 
+        coverImage: data.poster_path
+          ? `https://image.tmdb.org/t/p/w300${data.poster_path}`
           : 'https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=800&auto=format&fit=crop',
-        bannerImage: data.backdrop_path 
-          ? `https://image.tmdb.org/t/p/w780${data.backdrop_path}` 
+        bannerImage: data.backdrop_path
+          ? `https://image.tmdb.org/t/p/w780${data.backdrop_path}`
           : null,
         totalEpisodes: data.number_of_episodes || 0,
         season: data.number_of_seasons || 1,
@@ -133,21 +144,21 @@ class AnimeVerseAdapter extends BaseAdapter {
    * Get episode list for anime
    */
   async getEpisodes(providerAnimeId, canonicalId) {
-    if (!providerAnimeId) return [];
-    
+    if (!providerAnimeId || !this.tmdbAvailable) return [];
+
     try {
       const response = await this.tmdbClient.get(`/tv/${providerAnimeId}/episodes`, {
         params: { language: 'en-US' }
       });
-      
+
       const episodes = response.data || [];
       return episodes.map(ep => ({
         providerEpisodeId: String(ep.id),
         episodeNumber: ep.episode_number,
         title: ep.name || `Episode ${ep.episode_number}`,
         description: ep.overview,
-        thumbnail: ep.still_path 
-          ? `https://image.tmdb.org/t/p/w300${ep.still_path}` 
+        thumbnail: ep.still_path
+          ? `https://image.tmdb.org/t/p/w300${ep.still_path}`
           : null,
         airDate: ep.air_date
       }));
@@ -177,9 +188,14 @@ class AnimeVerseAdapter extends BaseAdapter {
    * AnimeVerse acts as an index/linker to third-party embed services
    */
   async getStream(providerAnimeId, episodeNumber, providerEpisodeId, metadata = {}, language = 'sub') {
+    if (!this.tmdbAvailable) {
+      console.warn('[AnimeVerse] TMDB_API_KEY not set - stream resolution unavailable');
+      return null;
+    }
+
     const ep = parseInt(episodeNumber, 10) || 1;
     const tmdbId = providerAnimeId;
-    
+
     if (!tmdbId) {
       throw new Error('No TMDb ID available for AnimeVerse stream resolution');
     }
@@ -263,19 +279,29 @@ class AnimeVerseAdapter extends BaseAdapter {
    */
   async healthCheck() {
     const base = await super.healthCheck();
-    
+
+    if (!this.tmdbAvailable) {
+      return {
+        ...base,
+        status: 'degraded',
+        message: 'TMDB_API_KEY not configured - TMDb-dependent operations unavailable',
+        tmdbApi: 'unconfigured',
+        embedProviders: 'unknown'
+      };
+    }
+
     try {
       // Check if TMDb API is reachable
       await this.tmdbClient.get('/movie/popular', { params: { page: 1 } });
-      
+
       // Check if default embed URL works
       const embedCheck = await this.probeEmbed('https://vidsrc.su/embed/anime/1/1');
-      
+
       return {
         ...base,
         status: embedCheck === 'alive' ? 'healthy' : 'degraded',
-        message: embedCheck === 'alive' 
-          ? 'TMDb API and embed providers reachable' 
+        message: embedCheck === 'alive'
+          ? 'TMDb API and embed providers reachable'
           : 'TMDb working but embed providers degraded',
         tmdbApi: 'reachable',
         embedProviders: embedCheck

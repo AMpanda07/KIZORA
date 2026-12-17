@@ -18,7 +18,6 @@ export function HomeHianime() {
 
   // API endpoints
   const { anime: trendingData, loading: trendingLoading } = useAnime('/trending');
-  const { anime: recentData, loading: recentLoading } = useAnime('/recent');
   const { anime: spotlightData } = useAnime('/spotlight');
   const { anime: popularData } = useAnime('/popular');
 
@@ -26,11 +25,6 @@ export function HomeHianime() {
   const trending = React.useMemo(
     () => (Array.isArray(trendingData) ? trendingData.slice(0, 10) : []),
     [trendingData]
-  );
-
-  const recent = React.useMemo(
-    () => (Array.isArray(recentData) ? recentData.slice(0, 12) : []),
-    [recentData]
   );
 
   const spotlight = React.useMemo(
@@ -57,28 +51,11 @@ export function HomeHianime() {
   );
 
   const catalogCount = React.useMemo(
-    () => (trending.length + recent.length + spotlight.length + popular.length),
-    [trending, recent, spotlight, popular]
+    () => (trending.length + spotlight.length + popular.length),
+    [trending, spotlight, popular]
   );
 
-  // Real-time Top Searches derived from live trending, spotlight, popular, and recent feeds
-  const topSearches = React.useMemo(() => {
-    const seen = new Set();
-    const titles = [];
-    const pool = [...trending, ...spotlight, ...popular, ...recent];
-    for (const item of pool) {
-      const title = (item?.title || item?.title_english || item?.title_romaji || '').trim();
-      if (!title) continue;
-      const key = title.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      titles.push(title);
-      if (titles.length >= 10) break;
-    }
-    return titles;
-  }, [trending, spotlight, popular, recent]);
-
-  // Build deduplicated carousel slides from recent (newly added eps), trending, and spotlight
+  // Build deduplicated carousel slides from trending and spotlight
   const carouselSlides = React.useMemo(() => {
     const seen = new Set();
     const slides = [];
@@ -91,12 +68,11 @@ export function HomeHianime() {
       slides.push({ ...item, _slideId: itemId, _badge: badge });
     };
 
-    recent.slice(0, 4).forEach((item) => pushItem(item, 'New Episode'));
     trending.slice(0, 4).forEach((item) => pushItem(item, 'Trending'));
     spotlight.slice(0, 4).forEach((item) => pushItem(item, 'Spotlight'));
 
     return slides.slice(0, 8);
-  }, [recent, trending, spotlight]);
+  }, [trending, spotlight]);
 
   const [activeSlide, setActiveSlide] = React.useState(0);
   const [carouselPaused, setCarouselPaused] = React.useState(false);
@@ -317,68 +293,6 @@ export function HomeHianime() {
                 HD · Sub &amp; Dub
               </span>
             </div>
-          </div>
-        )}
-      </section>
-
-      {/* ── Top Searches (Real-Time) ── */}
-      {(trendingLoading || topSearches.length > 0) && (
-        <section aria-labelledby="top-searches-heading">
-          <h2 id="top-searches-heading" className="text-display-sm text-[var(--color-global-text)] mb-4">
-            Top Searches
-          </h2>
-          <div className="flex flex-wrap gap-2.5">
-            {topSearches.length > 0 ? (
-              topSearches.map((title) => (
-                <Link
-                  key={title}
-                  to={`/search?q=${encodeURIComponent(title)}`}
-                  className="inline-flex items-center px-4 py-2 rounded-full glass-pill text-sm text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] transition-colors"
-                >
-                  {title}
-                </Link>
-              ))
-            ) : (
-              [...Array(8)].map((_, idx) => (
-                <span
-                  key={idx}
-                  className="h-9 w-28 rounded-full bg-[var(--color-global-card)]/60 animate-pulse"
-                  aria-hidden="true"
-                />
-              ))
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* ── Latest Updates ── */}
-      <section aria-labelledby="latest-updates-heading">
-        <div className="flex items-center justify-between mb-6 gap-4">
-          <h2 id="latest-updates-heading" className="text-display-md flex items-center gap-3">
-            <span className="w-1 h-7 bg-gradient-to-b from-[var(--color-primary-accent)] to-[var(--color-primary-accent)] rounded-full shadow-glow" aria-hidden="true" />
-            Latest Updates
-          </h2>
-          <Link to="/search" className="text-sm font-medium text-[var(--color-primary-accent)] hover:underline underline-offset-4">
-            Browse All
-          </Link>
-        </div>
-        {recentLoading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {[...Array(12)].map((_, idx) => (
-              <div key={idx} className="aspect-[2/3] bg-[var(--color-global-card)]/60 rounded-xl animate-pulse" />
-            ))}
-          </div>
-        ) : recent.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4" role="list">
-            {recent.map((anime, index) => (
-              <Reveal key={anime._id || anime.malId || anime.id || index} delay={index * 40}>
-                <AnimeCard anime={anime} variant="default" />
-              </Reveal>
-            ))}
-          </div>
-        ) : (
-          <div className="glass-panel rounded-3xl p-10 text-center text-[var(--color-global-text-muted)]">
-            <p className="text-base">No recent updates available right now.</p>
           </div>
         )}
       </section>

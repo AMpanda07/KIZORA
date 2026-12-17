@@ -42,12 +42,19 @@ export function Watch() {
     setAudioLanguage(initialLanguage);
   }, [initialLanguage]);
 
-  // Extract video URL and iframe info from stream data
+  // Extract video URL and media type from stream data
   const videoUrl = streamData?.url;
-  const isIframe = streamData?.isIframe !== false;
   const isHls =
     streamData?.type === 'hls' ||
     /\.(m3u8)(\?|$)/i.test(videoUrl || '');
+  const isDirectVideo =
+    !isHls &&
+    (streamData?.type === 'mp4' ||
+      streamData?.type === 'video' ||
+      streamData?.type === 'direct' ||
+      /\.(mp4|webm|ogg)(\?|$)/i.test(videoUrl || ''));
+  const isIframe = !isHls && !isDirectVideo && streamData?.isIframe !== false;
+  const manualSelectionRef = useRef(false);
 
   const handleStreamError = useCallback(() => {
     // When a specific language (dub/hindi) is selected, filter servers to only
@@ -58,18 +65,18 @@ export function Watch() {
 
     const currentIdx = compatible.findIndex((s) => s.url === streamData?.url);
 
-    // Auto-fallback: silently hop to the next untried compatible server before
-    // showing any error UI, so a dead server costs at most a couple of seconds.
-    if (currentIdx >= 0 && fallbackCount < compatible.length - 1) {
+    // Auto-fallback only when user hasn't manually pinned a specific server
+    if (!manualSelectionRef.current && currentIdx >= 0 && fallbackCount < compatible.length - 1) {
       const next = compatible[(currentIdx + 1) % compatible.length];
       if (next && next.url && next.url !== streamData?.url) {
+        const nextType = next.type || (/\.(m3u8)(\?|$)/i.test(next.url) ? 'hls' : /\.(mp4|webm|ogg)(\?|$)/i.test(next.url) ? 'mp4' : 'iframe');
         setFallbackCount((c) => c + 1);
         setPlayerError(null);
         setStreamData((prev) => ({
           ...prev,
           url: next.url,
-          type: next.type,
-          isIframe: next.isIframe,
+          type: nextType,
+          isIframe: nextType === 'hls' || nextType === 'mp4' ? false : next.isIframe !== false,
         }));
         return;
       }
@@ -132,18 +139,24 @@ export function Watch() {
 
   // Clear player error when user switches server
   const handleServerSwitch = useCallback((server) => {
+    if (!server?.url) return;
+    manualSelectionRef.current = true;
+    const resolvedType = server.type || (/\.(m3u8)(\?|$)/i.test(server.url) ? 'hls' : /\.(mp4|webm|ogg)(\?|$)/i.test(server.url) ? 'mp4' : 'iframe');
+    const resolvedIsIframe = resolvedType === 'hls' || resolvedType === 'mp4' ? false : server.isIframe !== false;
     setPlayerError(null);
     setFallbackCount(0);
+    setIframeReady(false);
     setStreamData(prev => ({
       ...prev,
       url: server.url,
-      type: server.type,
-      isIframe: server.isIframe,
+      type: resolvedType,
+      isIframe: resolvedIsIframe,
     }));
   }, []);
 
   // Retry current stream (re-fetch from API)
   const handleRetryStream = useCallback(() => {
+    manualSelectionRef.current = false;
     setPlayerError(null);
     setFallbackCount(0);
     setRetryKey(k => k + 1);
@@ -262,6 +275,7 @@ export function Watch() {
       setStreamData(null);
       setPlayerError(null);
       setFallbackCount(0);
+      manualSelectionRef.current = false;
       try {
         const apiUrl = '/api/provider';
         const epNum = Math.max(1, parseInt(episodeId, 10) || 1);
@@ -512,6 +526,7 @@ export function Watch() {
                   />
                 ) : (
                   <video
+                    key={videoUrl}
                     src={videoUrl}
                     controls
                     autoPlay={settings.autoplay}

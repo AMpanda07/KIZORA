@@ -9,7 +9,7 @@
       "destination": "https://kizora-9eku.onrender.com/api/$1"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|icons/|manifest\\.json|sw\\.js|favicon\\.svg|kizora\\.css).*)",
       "destination": "/index.html"
     }
   ]

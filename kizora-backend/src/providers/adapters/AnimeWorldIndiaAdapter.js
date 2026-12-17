@@ -6,7 +6,8 @@ const TIMEOUT = 8000;
 
 class AnimeWorldIndiaAdapter extends BaseAdapter {
   constructor() {
-    super('animeworldindia', 5); // Priority 5
+    super('animeworldindia', 5); // Priority 5 (REMOVED FROM ROTATION)
+    this.capabilities = ['STREAM_PROVIDER', 'ANIME_INDEX_PROVIDER'];
     this.client = BASE_URL ? axios.create({
       baseURL: BASE_URL,
       timeout: TIMEOUT,

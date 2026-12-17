@@ -3,6 +3,13 @@ const { resolveStream, providerManager } = require('../services/provider.service
 const { isDeadEmbedHost } = require('../providers/ProviderManager');
 const { getStreamSource } = require('../services/streamSources');
 
+// Prevent Service Worker from caching stream responses (streams are ephemeral per episode/language)
+const STREAM_NO_CACHE_HEADERS = {
+  'Cache-Control': 'no-cache, no-store, must-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0'
+};
+
 /**
  * Controller: getLiveStreamSources
  * Resolves stream sources across the 5 providers using sequential per-episode fallback.
@@ -25,7 +32,7 @@ const getLiveStreamSources = async (req, res) => {
   }
 
   if (!animeId) {
-    return res.status(400).json({
+    return res.set(STREAM_NO_CACHE_HEADERS).status(400).json({
       success: false,
       error: {
         code: 'BAD_REQUEST',
@@ -35,7 +42,7 @@ const getLiveStreamSources = async (req, res) => {
   }
 
   if (!episodeNum || isNaN(episodeNum) || episodeNum < 1) {
-    return res.status(400).json({
+    return res.set(STREAM_NO_CACHE_HEADERS).status(400).json({
       success: false,
       error: {
         code: 'INVALID_EPISODE_NUMBER',
@@ -59,15 +66,17 @@ const getLiveStreamSources = async (req, res) => {
 
     // If primary URL is valid (not a dead embed host), use it
     if (streamResult && streamResult.success && streamResult.url && !isDeadEmbedHost(streamResult.url)) {
-      return res.status(200).json({
+      const resolvedType = streamResult.type || (streamResult.url.includes('.m3u8') ? 'hls' : 'iframe');
+      return res.set(STREAM_NO_CACHE_HEADERS).status(200).json({
         success: true,
         animeId: String(animeId),
         episodeNumber: episodeNum,
         provider: streamResult.provider,
+        language: streamResult.language || language,
         url: streamResult.url,
-        type: streamResult.type || (streamResult.url.includes('.m3u8') ? 'hls' : 'iframe'),
-        isIframe: streamResult.isIframe !== false,
-        sources: streamResult.sources || (streamResult.type === 'hls' ? [{ url: streamResult.url, isM3U8: true }] : []),
+        type: resolvedType,
+        isIframe: resolvedType === 'hls' || resolvedType === 'mp4' ? false : streamResult.isIframe !== false,
+        sources: streamResult.sources || (resolvedType === 'hls' ? [{ url: streamResult.url, isM3U8: true }] : []),
         servers: streamResult.servers || [],
         subtitles: streamResult.subtitles || {}
       });
@@ -78,14 +87,16 @@ const getLiveStreamSources = async (req, res) => {
       // Find first non-dead server
       const validServer = streamResult.servers.find(s => s && s.url && !isDeadEmbedHost(s.url));
       if (validServer) {
-        return res.status(200).json({
+        const validType = validServer.type || (validServer.url.includes('.m3u8') ? 'hls' : 'iframe');
+        return res.set(STREAM_NO_CACHE_HEADERS).status(200).json({
           success: true,
           animeId: String(animeId),
           episodeNumber: episodeNum,
           provider: streamResult.provider,
+          language: streamResult.language || language,
           url: validServer.url,
-          type: 'iframe',
-          isIframe: true,
+          type: validType,
+          isIframe: validType === 'hls' || validType === 'mp4' ? false : validServer.isIframe !== false,
           sources: streamResult.sources.filter(s => s && s.url && !isDeadEmbedHost(s.url)) || [],
           servers: streamResult.servers.filter(s => s && s.url && !isDeadEmbedHost(s.url)) || [],
           subtitles: streamResult.subtitles || {}
@@ -99,24 +110,26 @@ const getLiveStreamSources = async (req, res) => {
     // aliveness-probed inside getStreamSource; dead CDNs return success:false)
     console.log(`[FALLBACK] All providers failed, using HLS CDN fallback for anime ${animeId} ep ${episodeNum}`);
     const hlsSource = await getStreamSource(animeId, episodeNum, info);
-    
+
     if (hlsSource && hlsSource.success) {
-      return res.status(200).json({
+      const hlsType = hlsSource.type || 'hls';
+      return res.set(STREAM_NO_CACHE_HEADERS).status(200).json({
         success: true,
         animeId: String(animeId),
         episodeNumber: episodeNum,
         provider: hlsSource.provider,
+        language: hlsSource.language || language,
         url: hlsSource.url,
-        type: hlsSource.type || 'hls',
-        isIframe: hlsSource.isIframe !== false,
+        type: hlsType,
+        isIframe: hlsType === 'hls' || hlsType === 'mp4' ? false : hlsSource.isIframe !== false,
         sources: hlsSource.sources || [],
         servers: hlsSource.servers || [],
-        subtitles: hlsSource.subtitles || {}
+        subtitles: streamResult?.subtitles || hlsSource.subtitles || {}
       });
     }
 
     // All providers and HLS fallback failed
-    return res.status(404).json({
+    return res.set(STREAM_NO_CACHE_HEADERS).status(404).json({
       success: false,
       error: {
         code: 'EPISODE_STREAM_UNAVAILABLE',
@@ -134,13 +147,14 @@ const getLiveStreamSources = async (req, res) => {
     try {
       const fallbackInfo = { title: `Anime ${animeId}` };
       const hlsSource = await getStreamSource(animeId, episodeNum || 1, fallbackInfo);
-      
+
       if (hlsSource && hlsSource.success) {
-        return res.status(200).json({
+        return res.set(STREAM_NO_CACHE_HEADERS).status(200).json({
           success: true,
           animeId: String(animeId),
           episodeNumber: episodeNum,
           provider: 'hls-cdn-fallback',
+          language: hlsSource.language || 'sub',
           url: hlsSource.url,
           type: 'hls',
           isIframe: false,
@@ -153,8 +167,8 @@ const getLiveStreamSources = async (req, res) => {
     } catch (fbErr) {
       console.error(`[FALLBACK] HLS fallback also failed: ${fbErr.message}`);
     }
-    
-    return res.status(500).json({
+
+    return res.set(STREAM_NO_CACHE_HEADERS).status(500).json({
       success: false,
       error: {
         code: 'SERVER_ERROR',
@@ -174,7 +188,7 @@ const invalidateStreamCache = (req, res) => {
   const { animeId, episodeNumber } = req.params;
   const language = req.query.language || 'sub';
   providerManager.invalidateStreamCache(animeId, episodeNumber, language);
-  return res.status(200).json({ success: true, message: `Cache invalidated for anime ${animeId} Ep ${episodeNumber} lang ${language}` });
+  return res.set(STREAM_NO_CACHE_HEADERS).status(200).json({ success: true, message: `Cache invalidated for anime ${animeId} Ep ${episodeNumber} lang ${language}` });
 };
 
 /**
@@ -185,6 +199,8 @@ const getAvailableServers = async (req, res) => {
   const { animeId, episodeNumber } = req.params;
   const episodeNum = parseInt(episodeNumber, 10) || 1;
 
+  const language = req.query.language || 'sub';
+
   try {
     let info = await getAnimeInfoWithFallback(animeId).catch(() => null);
     if (!info || !info.title) {
@@ -192,7 +208,8 @@ const getAvailableServers = async (req, res) => {
     }
 
     // Use the diagnostic method to see which providers have the episode
-    const diagnostic = await providerManager.runDiagnostic(animeId, episodeNum, info);
+    // (language-aware: dub/hindi availability differs per provider)
+    const diagnostic = await providerManager.runDiagnostic(animeId, episodeNum, info, language);
     
     // Filter to only successful providers
     const servers = diagnostic.results
@@ -204,7 +221,7 @@ const getAvailableServers = async (req, res) => {
         priority: d.priority
       }));
 
-    return res.status(200).json({
+    return res.set(STREAM_NO_CACHE_HEADERS).status(200).json({
       success: true,
       animeId,
       episodeNumber: episodeNum,
@@ -212,7 +229,7 @@ const getAvailableServers = async (req, res) => {
     });
   } catch (e) {
     console.error(`[STREAM CONTROLLER] Error fetching servers:`, e);
-    return res.status(500).json({ success: false, error: { code: 'SERVER_ERROR', message: 'Internal server error' } });
+    return res.set(STREAM_NO_CACHE_HEADERS).status(500).json({ success: false, error: { code: 'SERVER_ERROR', message: 'Internal server error' } });
   }
 };
 

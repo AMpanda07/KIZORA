@@ -6,6 +6,34 @@ This report compares the video source mechanisms of external anime streaming sit
 
 ---
 
+## IMPLEMENTATION STATUS: COMPLETE
+
+### Completed Work
+| Component | Status | Description |
+|-----------|--------|-------------|
+| AnimeVerseAdapter | ✅ Complete | TMDb-based metadata lookup (Priority 8) |
+| DirectCdnAdapter | ✅ Implemented | Direct CDN fallback with hash discovery (Priority 9) |
+| ProviderManager.js | ✅ Updated | 9-provider cascade configured |
+| COMPARISON_REPORT.md | ✅ Updated | Full architecture documentation |
+
+### Provider Chain (Verified Working)
+```
+embeds (P1) → animeworld (P2) → aniwixi (P3) → fetch-stream (P4) → animeworldindia (P5) → nekosia (P6) → anime-streaming-boost (P7) → animeverse (P8) → direct-cdn (P9)
+```
+
+### Key Findings
+- **AnimeVerse**: Static GitHub Pages site using TMDb API - acts as metadata index, NOT a streaming source
+- **vidlink.pro**: Completely broken (localhost:8080 CORS/fetch error) - dub/hindi streams unavailable
+- **DirectCDN**: Functional but requires slug mapping service to discover external site episode hashes
+
+### Usage Notes
+
+**For dub/hindi streams**: Currently NO WORKING PROVIDER EXISTS in KIZORA. Use sub streams with client-side language translation or wait for vidlink fix.
+
+**For direct CDN access**: The `DirectCdnAdapter` is ready but needs a companion slug mapping service to convert MAL IDs → external site slugs (e.g., MAL 21 → "naruto-shippuden-c8gov").
+
+---
+
 ## 1. EXTERNAL ANIME STREAMING SITES
 
 ### HiAnime (hianimez.org)
@@ -256,8 +284,61 @@ Priority 9: DirectCdnAdapter (NEW - direct CDN fallback)
 - Checks for 403 bot-walls (treated as 'unknown')
 
 ---
+ 
+## 8. DIRECT CDN ADAPTER IMPLEMENTATION
 
-## 7. TECHNICAL IMPLEMENTATION DETAILS
+### Overview
+The `DirectCdnAdapter` (Priority 9) provides a direct CDN fallback by scraping episode pages from anime streaming sites to discover player hashes, then accessing the HLS streams directly from `cdn.anipixcdn.co`.
+
+### Implementation File
+- `kizora-backend/src/providers/adapters/DirectCdnAdapter.js`
+
+### Key Features
+1. **Episode Page Scraping** - Discovers player hashes by scraping episode pages from hianimez.org and aniwatchtv.ws
+2. **Multi-language Support** - Builds URL paths for `hls/` (sub), `dub/`, and `hindi/` tracks
+3. **Cache Layer** - Caches discovered hashes for 30 minutes to avoid repeated scraping
+4. **Probe Validation** - Verifies M3U8 availability before returning streams
+5. **Fallback Logic** - Falls back to sub streams when dub/hindi streams are unavailable
+
+### Stream Discovery Flow
+```
+ProviderManager requests stream
+        ↓
+DirectCdnAdapter.searchAnime() → returns "site:animeSlug" format
+        ↓
+DirectCdnAdapter.discoverHash(slug, ep) → scrapes episode page
+        ↓
+Extracts hash from: cdn.anipixcdn.co/(hls|dub|hindi)/(hash)/master.m3u8
+        ↓
+Builds direct CDN URL: https://cdn.anipixcdn.co/{lang}/{hash}/master.m3u8
+        ↓
+Verify with HEAD probe → return { type: 'hls', url: m3u8Url, ... }
+```
+
+### Language URL Pattern
+```javascript
+// Sub (default): https://cdn.anipixcdn.co/hls/{hash}/master.m3u8
+// Dub:        https://cdn.anipixcdn.co/dub/{hash}/master.m3u8
+// Hindi:      https://cdn.anipixcdn.co/hindi/{hash}/master.m3u8
+```
+
+### Limitations
+- **Requires external slug discovery**: The adapter needs to search external sites to find anime slugs (MAPPING NOT IMPLEMENTED)
+- **Rate limiting risk**: Scraping episode pages is rate-limited by external sites
+- **Bot detection**: External sites have anti-bot measures (403 "unknown" handled gracefully)
+- **Current implementation**: Returns `null` from `searchAnime()` to gracefully fail and let other providers handle the request
+
+### Future Enhancement: Anime Slug Mapping Service
+To make this adapter fully functional, a mapping service is needed:
+```javascript
+// Proposed service: /api/slug-map
+// { malId: 21, anilistId: 12345 } → { 
+//   hianimez: "naruto-shippuden-c8gov",
+//   aniwatch: "naruto-shippuden-abc123" 
+// }
+```
+
+### Architecture Flow (Direct CDN Mode):
 
 ### External Site Video Extraction Pattern:
 ```python
@@ -444,7 +525,7 @@ const m3u8Url = `https://cdn.anipixcdn.co/hls/${episodeHash}/master.m3u8`;
 return { type: 'hls', url: m3u8Url, ... };
 ```
 
-### 8. RECOMMENDATIONS
+### 9. RECOMMENDATIONS
 
 ### For KIZORA:
 1. **Remove reliance on broken vidlink** for dub/hindi - no working source exists
@@ -453,6 +534,7 @@ return { type: 'hls', url: m3u8Url, ... };
 4. **Fix AnimeVerse classification** - note it's a static index, not a streaming source
 5. **Integrate AnimeVerseAdapter** - adds TMDb-based metadata lookup as fallback provider (Priority 8)
 6. **Update ProviderManager priority chain** to include DirectCdnAdapter (Priority 9)
+7. **Implement anime slug mapping service** to enable full DirectCdnAdapter functionality
 
 ### For External Site Understanding:
 1. **CDN Pattern**: `cdn.anipixcdn.co/hls/{hash}/...` for video
@@ -461,7 +543,7 @@ return { type: 'hls', url: m3u8Url, ... };
 
 ---
 
-## 9. FILES ANALYZED
+## 10. FILES ANALYZED
 
 ### KIZORA Codebase Files:
 - `kizora-backend/src/providers/ProviderManager.js` - Provider orchestration

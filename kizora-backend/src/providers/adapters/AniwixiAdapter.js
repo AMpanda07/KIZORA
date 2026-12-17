@@ -6,7 +6,8 @@ const TIMEOUT = 10000;
 
 class AniwixiAdapter extends BaseAdapter {
   constructor() {
-    super('aniwixi', 3); // Priority 3 (after EmbedAnime and AnimeWorld)
+    super('aniwixi', 7); // Priority 7 (demoted - unverified, catalog gaps)
+    this.capabilities = ['STREAM_PROVIDER', 'ANIME_INDEX_PROVIDER'];
     this.client = axios.create({
       baseURL: BASE_URL,
       timeout: TIMEOUT,
@@ -119,8 +120,10 @@ class AniwixiAdapter extends BaseAdapter {
 
   /**
    * Get Streaming Source
+   * Standard adapter signature: (providerAnimeId, episodeNumber, providerEpisodeId, metadata, language)
+   * NOTE: AniWixi audio language is not verified - tagged as 'unknown'.
    */
-  async getStream(providerAnimeId, episodeNumber, providerEpisodeId) {
+  async getStream(providerAnimeId, episodeNumber, providerEpisodeId, metadata = {}, language = 'sub') {
     const id = providerAnimeId;
     const ep = episodeNumber;
     if (!id || !ep) return null;
@@ -138,7 +141,8 @@ class AniwixiAdapter extends BaseAdapter {
           name: s.name,
           url: s.url,
           quality: s.quality || '1080p HD',
-          isIframe: s.is_embed !== false
+          isIframe: s.is_embed !== false,
+          audioLanguage: 'unknown' // Not verified
         }));
 
         this.recordSuccess();
@@ -150,7 +154,7 @@ class AniwixiAdapter extends BaseAdapter {
           isIframe: true,
           sources: [],
           servers: servers.length > 0 ? servers : [
-            { name: 'AniWixi HD (English)', url: mainUrl, isIframe: true }
+            { name: 'AniWixi HD (English)', url: mainUrl, isIframe: true, audioLanguage: 'unknown' }
           ]
         };
       }

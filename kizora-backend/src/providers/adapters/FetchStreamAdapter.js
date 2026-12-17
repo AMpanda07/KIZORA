@@ -6,7 +6,8 @@ const TIMEOUT = 12000;
 
 class FetchStreamAdapter extends BaseAdapter {
   constructor() {
-    super('fetch-stream', 4); // Priority 4
+    super('fetch-stream', 8); // Priority 8 (demoted - unverified, catalog gaps)
+    this.capabilities = ['STREAM_PROVIDER', 'ANIME_INDEX_PROVIDER'];
     this.client = axios.create({
       baseURL: BASE_URL,
       timeout: TIMEOUT,
@@ -88,8 +89,15 @@ class FetchStreamAdapter extends BaseAdapter {
 
   /**
    * Get Streaming Source
+   *
+   * PHASE 4 FIX: accepts metadata + language like every other adapter.
+   * AnimeSalt/ToonStream are sub-only sources (see strict language contract:
+   * vidlink is the only language-aware host), so every server returned is
+   * tagged audioLanguage:'sub'. For dub/hindi requests this provider can only
+   * ever serve sub audio - servers are still returned but honestly tagged so
+   * the frontend can tell the user what audio they are actually getting.
    */
-  async getStream(providerAnimeId, episodeNumber, providerEpisodeId) {
+  async getStream(providerAnimeId, episodeNumber, providerEpisodeId, metadata = {}, language = 'sub') {
     const parsed = this._parseAnimeId(providerAnimeId);
     let epLink = (providerEpisodeId && typeof providerEpisodeId === 'string' && providerEpisodeId.startsWith('http')) ? providerEpisodeId : null;
 
@@ -150,11 +158,13 @@ class FetchStreamAdapter extends BaseAdapter {
             type: 'hls',
             url: hlsStream.link,
             isIframe: false,
+            language: 'sub', // AnimeSalt/ToonStream are sub-only
             sources: [{ url: hlsStream.link, isM3U8: true }],
             servers: streams.map(s => ({
               name: s.server || s.serverName || 'Server',
               url: s.link,
-              isIframe: !s.link.includes('.m3u8')
+              isIframe: !s.link.includes('.m3u8'),
+              audioLanguage: 'sub'
             }))
           };
         }
@@ -166,11 +176,13 @@ class FetchStreamAdapter extends BaseAdapter {
           type: 'iframe',
           url: primary.link,
           isIframe: true,
+          language: 'sub', // AnimeSalt/ToonStream are sub-only
           sources: [],
           servers: streams.map(s => ({
             name: s.server || s.serverName || 'Server',
             url: s.link,
-            isIframe: true
+            isIframe: true,
+            audioLanguage: 'sub'
           }))
         };
       }

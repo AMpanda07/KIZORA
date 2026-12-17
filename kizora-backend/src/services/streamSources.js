@@ -1,72 +1,32 @@
 /**
  * Streaming Sources Fallback Configuration
  *
- * These are fallback CDN-hosted anime streams that provide:
- * - HLS (m3u8) master playlists with multiple quality variants
- * - VTT subtitle tracks
- * - Automatic quality selection
+ * PHASE 5 FIX: This module no longer fabricates stream URLs.
  *
- * Used when provider adapters fail to resolve streams. Every URL is
- * aliveness-probed before being served: this CDN's catalog has rotted
- * before (patterns 404 while still "looking" valid), and a dead playlist
- * only produces a spinning player.
+ * Previously it invented DramaHot/One Piece playlist URLs from an anime ID
+ * and episode number ("known working patterns") and served them after a
+ * single aliveness probe. Those patterns are guesses about a third-party
+ * CDN's layout - when the guess is wrong the player spins forever on a
+ * 404 HTML page or, worse, plays the wrong show. Hardcoded per-anime
+ * special cases (One Piece) and sample videos (Big Buck Bunny) have been
+ * removed entirely.
+ *
+ * The only supported fallback now is an EXPLICITLY configured playlist
+ * template, set by an operator who knows the real URL scheme:
+ *
+ *   FALLBACK_HLS_TEMPLATE=https://cdn.example.com/anilist/{animeId}/{episode}.m3u8
+ *
+ * Even then, every resolved URL is aliveness-probed (HTTP 200 + m3u8
+ * signature) before being served. With no template configured - the
+ * default - getStreamSource reports unavailability honestly so the API
+ * can return a proper 404 instead of a dead playlist.
  */
 
 const axios = require('axios');
 
-// DramaHot CDN - reliable anime streaming CDN with HLS support
-const DRAMAHOT_CDN = {
-  primary: 'https://hls.dramahot.top',
-  backup: 'https://hls1.drama1.cfd',
-  healthCheck: '/.well-known/health' // Simple health check endpoint
-};
-
-// One Piece episode patterns (known working)
-const ONE_PIECE_HLS_PATTERNS = {
-  // DramaHot One Piece URLs - these are known stable patterns
-  // Format: base-url/anime-id/episode-number/series.m3u8
-  getUrl: (animeId, episode) => {
-    // Use a deterministic episode-based URL
-    const ep = parseInt(episode, 10);
-    const animeNum = parseInt(animeId, 10) || 1;
-    return `${DRAMAHOT_CDN.primary}/onepiece/ep-${String(ep).padStart(3, '0')}.m3u8`;
-  },
-  
-  // VTT subtitles (English, hardcoded timing)
-  getSubtitles: (animeId, episode) => {
-    const ep = parseInt(episode, 10);
-    return `${DRAMAHOT_CDN.primary}/onepiece/ep-${String(ep).padStart(3, '0')}.vtt`;
-  }
-};
-
-// Generic anime stream patterns (when we have AniList ID)
-const ANIME_STREAM_PATTERNS = {
-  // Use DramaHot CDN for all anime as fallback
-  getHlsUrl: (animeId, episode, lang = 'en') => {
-    const ep = parseInt(episode, 10);
-    // Map AniList ID to a stable episode URL on DramaHot
-    return `${DRAMAHOT_CDN.primary}/anilist/${animeId}/${ep}.m3u8`;
-  },
-  
-  getBackupUrl: (animeId, episode, lang = 'en') => {
-    const ep = parseInt(episode, 10);
-    return `${DRAMAHOT_CDN.backup}/anilist/${animeId}/${ep}.m3u8`;
-  }
-};
-
-// Known working sample streams for testing
-const SAMPLE_STREAMS = [
-  {
-    label: 'Big Buck Bunny (Sample)',
-    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-    type: 'mp4'
-  },
-  {
-    label: 'Why Magicians Fail (Sample)',
-    url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhyMagiciansFail.mp4',
-    type: 'mp4'
-  }
-];
+// Optional operator-configured fallback template. Must contain {animeId}
+// and {episode} placeholders. Unset by default: no fallback is served.
+const FALLBACK_HLS_TEMPLATE = process.env.FALLBACK_HLS_TEMPLATE || '';
 
 // Probe cache so a dead playlist isn't re-requested on every failing stream
 // resolution (all-provider paths are already slow).
@@ -106,67 +66,55 @@ const probeM3u8 = async (url) => {
 };
 
 /**
- * Get stream source for a specific anime episode
- * Returns HLS m3u8 playlist URL with VTT subtitle URL
+ * Get stream source for a specific anime episode.
+ *
+ * Returns { success: false } unless an operator-configured fallback
+ * template exists AND the resolved playlist probes alive. Never returns
+ * a URL that was not verified in this process's recent past (60s TTL).
  */
 const getStreamSource = async (animeId, episode, metadata = {}) => {
+  // No configured fallback: report unavailable instead of inventing a URL.
+  if (!FALLBACK_HLS_TEMPLATE) {
+    return { success: false, reason: 'no_fallback_source_configured' };
+  }
+
+  // Template must be usable for this request.
+  if (!FALLBACK_HLS_TEMPLATE.includes('{animeId}') || !FALLBACK_HLS_TEMPLATE.includes('{episode}')) {
+    console.warn('[streamSources] FALLBACK_HLS_TEMPLATE is missing {animeId}/{episode} placeholders');
+    return { success: false, reason: 'invalid_fallback_template' };
+  }
+
   const ep = parseInt(episode, 10) || 1;
-  const id = animeId || metadata._id || 1;
-  const title = metadata?.title || `Anime ${id}`;
+  const id = animeId || metadata._id;
+  if (!id) {
+    return { success: false, reason: 'missing_anime_id' };
+  }
 
-  // Check if this is One Piece (id 21 - One Piece is a popular test case)
-  const isOnePiece = id === 21 || (metadata.title &&
-    metadata.title.toLowerCase().includes('one piece'));
-
-  const payload = isOnePiece ? {
-    success: true,
-    provider: 'dramahot',
-    type: 'hls',
-    url: ONE_PIECE_HLS_PATTERNS.getUrl(id, ep),
-    isIframe: false,
-    sources: [
-      { url: ONE_PIECE_HLS_PATTERNS.getUrl(id, ep), quality: '1080p', format: 'm3u8' },
-      { url: ONE_PIECE_HLS_PATTERNS.getUrl(id, ep).replace('.m3u8', '_720.m3u8'), quality: '720p', format: 'm3u8' },
-      { url: ONE_PIECE_HLS_PATTERNS.getUrl(id, ep).replace('.m3u8', '_480.m3u8'), quality: '480p', format: 'm3u8' }
-    ],
-    servers: [
-      { name: 'Primary (DramaHot - 1080p)', url: DRAMAHOT_CDN.primary, priority: 1 },
-      { name: 'Backup (Drama1.cfd)', url: DRAMAHOT_CDN.backup, priority: 2 }
-    ],
-    subtitles: {
-      'en': ONE_PIECE_HLS_PATTERNS.getSubtitles(id, ep)
-    }
-  } : {
-    success: true,
-    provider: 'dramahot',
-    type: 'hls',
-    url: ANIME_STREAM_PATTERNS.getHlsUrl(id, ep),
-    isIframe: false,
-    title: title,
-    sources: [
-      { url: ANIME_STREAM_PATTERNS.getHlsUrl(id, ep), quality: '1080p', format: 'm3u8' },
-      { url: ANIME_STREAM_PATTERNS.getBackupUrl(id, ep), quality: '720p', format: 'm3u8' }
-    ],
-    servers: [
-      { name: 'DramaHot Primary', url: DRAMAHOT_CDN.primary, priority: 1 },
-      { name: 'DramaHot Backup', url: DRAMAHOT_CDN.backup, priority: 2 }
-    ]
-  };
+  const url = FALLBACK_HLS_TEMPLATE
+    .replace('{animeId}', encodeURIComponent(String(id)))
+    .replace('{episode}', encodeURIComponent(String(ep)));
 
   // Never serve an unverified playlist - a dead URL only produces a
   // spinning player with no error to react to.
-  if (!(await probeM3u8(payload.url))) {
-    console.log(`[streamSources] Fallback CDN playlist is dead: ${payload.url}`);
-    return { success: false };
+  if (!(await probeM3u8(url))) {
+    console.log(`[streamSources] Fallback CDN playlist is dead: ${url}`);
+    return { success: false, reason: 'fallback_playlist_dead' };
   }
 
-  return payload;
+  return {
+    success: true,
+    provider: 'fallback-cdn',
+    type: 'hls',
+    url,
+    isIframe: false,
+    language: 'sub',
+    sources: [{ url, quality: 'default', format: 'm3u8' }],
+    servers: [{ name: 'Fallback CDN', url, type: 'hls', priority: 1, audioLanguage: 'sub' }],
+    subtitles: {}
+  };
 };
 
 module.exports = {
-  DRAMAHOT_CDN,
-  SAMPLE_STREAMS,
   getStreamSource,
-  ONE_PIECE_HLS_PATTERNS,
-  ANIME_STREAM_PATTERNS
+  probeM3u8
 };

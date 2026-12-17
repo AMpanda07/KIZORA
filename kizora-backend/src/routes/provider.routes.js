@@ -4,6 +4,7 @@ const { cacheMiddleware } = require('../middleware/cache');
 const { getAnimeInfoWithFallback } = require('../utils/metadata');
 const { getLiveStreamSources, invalidateStreamCache, getAvailableServers } = require('../controllers/stream.controller');
 const { anilistPost, USER_AGENT } = require('../utils/anilistClient');
+const providerService = require('../services/provider.service');
 
 const router = express.Router();
 
@@ -232,22 +233,24 @@ router.get('/health', async (req, res) => {
 
 /**
  * @route   GET /api/provider/test/:animeId/:episodeNumber
- * @desc    Development route: run diagnostic test
+ * @desc    Development route: run full provider diagnostic (language-aware)
+ *          Only available when NODE_ENV !== 'production'
  */
 router.get('/test/:animeId/:episodeNumber', async (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(404).json({ error: 'Not found' });
+  }
+
   const { animeId, episodeNumber } = req.params;
   const epNum = parseInt(episodeNumber, 10) || 1;
+  const language = req.query.language || 'sub';
+
   let info = await getAnimeInfoWithFallback(animeId).catch(() => null);
   if (!info || !info.title) {
     info = { title: `Anime ${animeId}`, japaneseTitle: '', synonyms: [] };
   }
-  const diagnostic = {
-    animeId,
-    episodeNumber: epNum,
-    animeInfo: info,
-    providers: ['Aniwixi', 'FetchStream', 'AnimeWorldIndia', 'Nekosia', 'AnimeStreamingBoost'],
-    status: 'ready'
-  };
+
+  const diagnostic = await providerService.runProviderDiagnostic(animeId, epNum, info, language);
   return res.status(200).json(diagnostic);
 });
 

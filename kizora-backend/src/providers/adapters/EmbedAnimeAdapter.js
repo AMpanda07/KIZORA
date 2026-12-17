@@ -146,13 +146,6 @@ const EMBED_PROVIDERS = [
     buildUrl: (malId, ep) => `https://gogoanime.vip/anime/${malId}-episode-${ep}`,
     probePath: (malId) => `https://gogoanime.vip/anime/${malId}-episode-1`,
   },
-  {
-    id: 'kissanime-rp',
-    name: 'KissAnime RP',
-    // kissanime.ru mirrors - MAL-keyed format
-    buildUrl: (malId, ep) => `https://kissanime-rp.com/ani/${malId}-${ep}`,
-    probePath: (malId) => `https://kissanime-rp.com/ani/${malId}-1`,
-  },
   // 2embed removed from the MAL-keyed list (2026-12): its /embed/anime/
   // route no longer maps MAL ids to anime - it concatenates mal+ep digits
   // into a TMDB MOVIE id and serves that (anime/21/1 -> movie 211 "Berlin
@@ -187,7 +180,6 @@ const SERVER_PREFERENCE = [
   'vidsrc-xyz-alt', // Sub-only (MAL-keyed)
   'gogoanime-direct', // Sub-only (MAL-keyed)
   'gogoanime-vip',    // Sub-only (MAL-keyed)
-  'kissanime-rp',     // Sub-only (MAL-keyed)
 ];
 
 // 2embed's OLD /embed/anime/ route served a vidsrc-family "movie/{mal}{ep}"
@@ -197,6 +189,7 @@ const SERVER_PREFERENCE = [
 class EmbedAnimeAdapter extends BaseAdapter {
   constructor() {
     super('embeds', 1); // Priority 1 - live embed hosts, no scraping required
+    this.capabilities = ['STREAM_PROVIDER', 'ANIME_INDEX_PROVIDER'];
     this.client = axios.create({ timeout: PROBE_TIMEOUT, headers: BROWSER_HEADERS, validateStatus: () => true });
     // probe cache: `${providerId}:${malId}` -> { status, expiry }
     this.probeCache = new Map();

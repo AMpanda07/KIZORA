@@ -1,0 +1,420 @@
+{
+  "base": "http://localhost:5000",
+  "startedAt": "2026-12-17T05:23:52.633Z",
+  "sections": {
+    "health": {
+      "status": "ok",
+      "api": "anilist",
+      "message": "AniList GraphQL API primary"
+    },
+    "diagnostics": {
+      "sub": [
+        {
+          "provider": "embeds",
+          "priority": 1,
+          "success": true,
+          "status": "ok",
+          "latencyMs": 6038,
+          "language": "sub",
+          "streamUrl": "https://vidlink.pro/anime/16498/1/sub",
+          "error": null
+        },
+        {
+          "provider": "animeworld",
+          "priority": 2,
+          "success": false,
+          "status": "invalid_stream",
+          "latencyMs": 1467,
+          "language": "sub",
+          "streamUrl": "https://play.zephyrflick.top/video/49182f81e6a13cf5eaa496d51fea6406",
+          "error": "Stream candidate failed validation"
+        },
+        {
+          "provider": "aniwixi",
+          "priority": 3,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 3467,
+          "language": "sub",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "fetch-stream",
+          "priority": 4,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 992,
+          "language": "sub",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "animeworldindia",
+          "priority": 5,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 0,
+          "language": "sub",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "nekosia",
+          "priority": 6,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 0,
+          "language": "sub",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "anime-streaming-boost",
+          "priority": 7,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 0,
+          "language": "sub",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "animeverse",
+          "priority": 8,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 2,
+          "language": "sub",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        }
+      ],
+      "dub": [
+        {
+          "provider": "embeds",
+          "priority": 1,
+          "success": true,
+          "status": "ok",
+          "latencyMs": 6043,
+          "language": "dub",
+          "streamUrl": "https://vidlink.pro/anime/16498/1/dub",
+          "error": null
+        },
+        {
+          "provider": "animeworld",
+          "priority": 2,
+          "success": false,
+          "status": "invalid_stream",
+          "latencyMs": 919,
+          "language": "dub",
+          "streamUrl": "https://play.zephyrflick.top/video/49182f81e6a13cf5eaa496d51fea6406",
+          "error": "Stream candidate failed validation"
+        },
+        {
+          "provider": "aniwixi",
+          "priority": 3,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 2045,
+          "language": "dub",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "fetch-stream",
+          "priority": 4,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 725,
+          "language": "dub",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "animeworldindia",
+          "priority": 5,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 0,
+          "language": "dub",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "nekosia",
+          "priority": 6,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 0,
+          "language": "dub",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "anime-streaming-boost",
+          "priority": 7,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 0,
+          "language": "dub",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "animeverse",
+          "priority": 8,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 2,
+          "language": "dub",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        }
+      ],
+      "hindi": [
+        {
+          "provider": "embeds",
+          "priority": 1,
+          "success": true,
+          "status": "ok",
+          "latencyMs": 6087,
+          "language": "hindi",
+          "streamUrl": "https://vidlink.pro/anime/16498/1/hindi",
+          "error": null
+        },
+        {
+          "provider": "animeworld",
+          "priority": 2,
+          "success": false,
+          "status": "invalid_stream",
+          "latencyMs": 3115,
+          "language": "hindi",
+          "streamUrl": "https://play.zephyrflick.top/video/49182f81e6a13cf5eaa496d51fea6406",
+          "error": "Stream candidate failed validation"
+        },
+        {
+          "provider": "aniwixi",
+          "priority": 3,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 1779,
+          "language": "hindi",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "fetch-stream",
+          "priority": 4,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 881,
+          "language": "hindi",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "animeworldindia",
+          "priority": 5,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 0,
+          "language": "hindi",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "nekosia",
+          "priority": 6,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 0,
+          "language": "hindi",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "anime-streaming-boost",
+          "priority": 7,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 0,
+          "language": "hindi",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        },
+        {
+          "provider": "animeverse",
+          "priority": 8,
+          "success": false,
+          "status": "anime_not_found",
+          "latencyMs": 3,
+          "language": "hindi",
+          "streamUrl": null,
+          "error": "Provider could not map this anime"
+        }
+      ]
+    },
+    "streams": {
+      "sub": {
+        "checks": {
+          "status200": true,
+          "hasUrl": true,
+          "iframeType": true,
+          "allServersTagged": true,
+          "primaryLanguageMatches": true
+        },
+        "url": "https://vidlink.pro/anime/16498/1/sub",
+        "type": "iframe",
+        "primaryServer": {
+          "id": "vidlink",
+          "audioLanguage": "sub"
+        },
+        "serverCount": 8
+      },
+      "dub": {
+        "checks": {
+          "status200": true,
+          "hasUrl": true,
+          "iframeType": true,
+          "allServersTagged": true,
+          "primaryLanguageMatches": true
+        },
+        "url": "https://vidlink.pro/anime/16498/1/dub",
+        "type": "iframe",
+        "primaryServer": {
+          "id": "vidlink",
+          "audioLanguage": "dub"
+        },
+        "serverCount": 8
+      },
+      "hindi": {
+        "checks": {
+          "status200": true,
+          "hasUrl": true,
+          "iframeType": true,
+          "allServersTagged": true,
+          "primaryLanguageMatches": true
+        },
+        "url": "https://vidlink.pro/anime/16498/1/hindi",
+        "type": "iframe",
+        "primaryServer": {
+          "id": "vidlink",
+          "audioLanguage": "hindi"
+        },
+        "serverCount": 8
+      }
+    },
+    "episodeSwitch": {
+      "sequence": [
+        {
+          "ep": 1,
+          "ok": true,
+          "url": "https://vidlink.pro/anime/16498/1/sub"
+        },
+        {
+          "ep": 2,
+          "ok": true,
+          "url": "https://vidlink.pro/anime/16498/2/sub"
+        },
+        {
+          "ep": 3,
+          "ok": true,
+          "url": "https://vidlink.pro/anime/16498/3/sub"
+        },
+        {
+          "ep": 1,
+          "ok": true,
+          "url": "https://vidlink.pro/anime/16498/1/sub"
+        }
+      ],
+      "distinct": true,
+      "wrapAround": true
+    },
+    "cache": {
+      "first": "https://vidlink.pro/anime/16498/1/sub",
+      "second": "https://vidlink.pro/anime/16498/1/sub"
+    },
+    "validation": {
+      "status": 400,
+      "code": "INVALID_EPISODE_NUMBER"
+    },
+    "breadth": {
+      "animeId": "101922",
+      "url": "https://vidlink.pro/anime/38000/1/sub",
+      "provider": "embeds"
+    }
+  },
+  "finishedAt": "2026-12-17T05:24:29.786Z",
+  "summary": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0,
+    "checks": [
+      {
+        "check": "health: 200 ok",
+        "passed": true,
+        "detail": "status=200 body={\"status\":\"ok\",\"api\":\"anilist\",\"message\":\"AniList GraphQL API primary\"}"
+      },
+      {
+        "check": "diagnostic[sub]: 200 with provider results",
+        "passed": true,
+        "detail": "working=1"
+      },
+      {
+        "check": "diagnostic[dub]: 200 with provider results",
+        "passed": true,
+        "detail": "working=1"
+      },
+      {
+        "check": "diagnostic[hindi]: 200 with provider results",
+        "passed": true,
+        "detail": "working=1"
+      },
+      {
+        "check": "stream[sub]: success + honest language tagging",
+        "passed": true,
+        "detail": "{\"status200\":true,\"hasUrl\":true,\"iframeType\":true,\"allServersTagged\":true,\"primaryLanguageMatches\":true}"
+      },
+      {
+        "check": "stream[dub]: success + honest language tagging",
+        "passed": true,
+        "detail": "{\"status200\":true,\"hasUrl\":true,\"iframeType\":true,\"allServersTagged\":true,\"primaryLanguageMatches\":true}"
+      },
+      {
+        "check": "stream[hindi]: success + honest language tagging",
+        "passed": true,
+        "detail": "{\"status200\":true,\"hasUrl\":true,\"iframeType\":true,\"allServersTagged\":true,\"primaryLanguageMatches\":true}"
+      },
+      {
+        "check": "episode-switch 1→2→3→1: all resolve",
+        "passed": true,
+        "detail": "1:ok 2:ok 3:ok 1:ok"
+      },
+      {
+        "check": "episode-switch: episodes 1/2/3 have distinct URLs",
+        "passed": true,
+        "detail": "unique=3"
+      },
+      {
+        "check": "episode-switch: returning to ep 1 reproduces the same URL",
+        "passed": true
+      },
+      {
+        "check": "cache: repeat request returns identical resolution",
+        "passed": true,
+        "detail": "provider=embeds"
+      },
+      {
+        "check": "validation: non-numeric episode rejected with 400",
+        "passed": true,
+        "detail": "status=400 code=INVALID_EPISODE_NUMBER"
+      },
+      {
+        "check": "breadth: anime 101922 ep 1 sub resolves",
+        "passed": true,
+        "detail": "url=https://vidlink.pro/anime/38000/1/sub..."
+      }
+    ]
+  }
+}

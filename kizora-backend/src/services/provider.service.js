@@ -25,8 +25,8 @@ const getProviderHealth = async () => {
   return providerManager.getHealth();
 };
 
-const runProviderDiagnostic = async (animeId, episodeNumber, metadata) => {
-  return providerManager.runDiagnostic(animeId, episodeNumber, metadata);
+const runProviderDiagnostic = async (animeId, episodeNumber, metadata, language = 'sub') => {
+  return providerManager.runDiagnostic(animeId, episodeNumber, metadata, language);
 };
 
 module.exports = {
