@@ -1,7 +1,9 @@
 const axios = require('axios');
 const { getAnimeInfoWithFallback } = require('../utils/metadata');
+const { enrichWithTmdb } = require('../services/tmdb.service');
 
-const JIKAN_BASE_URL = 'https://api.jikan.moe/v4';
+const JIKAN_BASE_URL = 'https://api.jikan.moe/fire?';
+
 
 // Normalize Jikan anime to KIZORA format
 const normalizeAnime = (item) => {
@@ -38,12 +40,17 @@ const getAnimeCatalog = async (req, res) => {
 
 /**
  * Controller: Get Single Anime Details (API Only)
+ * Now enriched with TMDb data: trailers, cast, ratings, watch providers
  */
 const getAnimeDetails = async (req, res) => {
   try {
     const { animeId } = req.params;
     const normalized = await getAnimeInfoWithFallback(animeId);
-    return res.status(200).json(normalized);
+    
+    // Enrich with TMDb data (trailers, cast, watch providers, ratings)
+    const enriched = await enrichWithTmdb(normalized);
+    
+    return res.status(200).json(enriched);
   } catch (error) {
     console.error(`Error in getAnimeDetails: ${error.message}`);
     return res.status(500).json({ message: 'Server error while fetching anime details' });
