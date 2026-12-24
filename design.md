@@ -7,10 +7,12 @@
 ### Core Principles
 
 1. **Ad-Free Experience**: Zero ads, zero interruptions
-2. **Content-First**: Anime titles and artwork take center stage
-3. **Responsive Performance**: Sub-2s loads on 3G networks
-4. **Playback-Optimized**: Minimal UI during video playback
-5. **Persistent State**: Watchlist and history saved locally
+2. **Content-First**: Entertainment titles and artwork take center stage
+3. **Review-First**: User reviews and ratings are integral to the browsing experience
+4. **Responsive Performance**: Sub-2s loads on 3G networks
+5. **Playback-Optimized**: Minimal UI during video playback
+6. **Persistent State**: Watchlist, history, and reviews saved locally
+7. **Media-Agnostic**: Supports both anime and movies equally
 
 ---
 

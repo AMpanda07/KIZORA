@@ -2,42 +2,79 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   KIZORA Design System (Wine Red #722F37 / Light Sand #E8E3D8 — Nights #0A0B10 / Crimson #DC143C)
+   KIZORA Design System (Updated to match Moctale UI)
+   Moctale-inspired: Dark glassmorphism with purple accent
    ───────────────────────────────────────────────────────────────────────────── */
 
 @theme {
-  /* ── KIZORA Palette: Wine Red / Light Sand / Nights / Crimson ── */
+  /* ── Moctale-inspired Palette: Dark background, Purple accent, Light text ── */
+  /* Primary: Dark background (#080808), Accent: Purple (#740DF6), Text: Light (#E2E2E2) */
+  
+  /* Light/Dark theme mapping */
+  --color-global-primary-bg:     #080808;
+  --color-global-primary-bg-dark: #080808;
+  
+  --color-global-secondary-bg:  #161820;
+  --color-global-tertiary-bg:   #161820;
+  --color-global-div:           #252833;
+  --color-global-div-tr:        #252833cc;
+  --color-global-surface:       #1C1E26;
+  --color-global-card:          #1C1E26;
+  --color-global-border-color:  #252833;
+  --color-surface-subtle:       rgba(255, 255, 255, 0.05);
+  --color-surface-hover:        rgba(255, 255, 255, 0.09);
+  --color-border-subtle:        rgba(255, 255, 255, 0.08);
+  --color-border-strong:        rgba(255, 255, 255, 0.16);
+  --color-global-text:          #E2E2E2;
+  --color-global-text-muted:    #A8AAB8;
+  --color-global-text-dim:      #7E8294;
+
+  /* Purple accent - Moctale style */
+  --color-primary-accent:        #740DF6;
+  --color-primary-accent-dk:     #5A0BC2;
+  --color-primary-accent-dk-tr:    #5A0BC240;
+  --color-primary-accent-tr:     #740DF640;
+  --color-primary-accent-glow:   #740DF699;
+
+  /* Success colors */
+  --color-success:               #2D5A27;
+  --color-success-tr:              #2D5A2733;
+  --color-warning:                 #A07A25;
+  --color-warning-tr:              #A07A2533;
+  --color-danger:                  #B22222;
+  --color-danger-tr:               #B2222233;
   /* Theme-mode mapping:
      Light: background=Light Sand, text=Wine Red
      Dark (Nights): background=Nights, text=Crimson/Light Sand
   */
-  --color-light-sand:              #E8E3D8;
-  --color-wine-red:                #722F37;
-  --color-nights:                  #0A0B10;
-  --color-crimson:                 #DC143C;
+  /* Legacy palette values - Moctale design supersedes these */
+  /* --color-light-sand:              #E8E3D8; */
+  /* --color-wine-red:                #722F37; */
+  /* --color-nights:                  #0A0B10; */
+  /* --color-crimson:                 #DC143C; */
 
   /* Token Mapping */
-  --color-global-primary-bg:       var(--color-light-sand);
-  --color-global-secondary-bg:     #E0D9C6;
-  --color-global-tertiary-bg:      #D5CEC1;
-  --color-global-div:              #C4BCAF;
-  --color-global-div-tr:           #C4BCAFcc;
-  --color-global-surface:          #DCD6C9;
-  --color-global-card:             #D3CDC1;
-  --color-global-border-color:     #C4BCAF;
-  --color-surface-subtle:          rgba(114, 47, 55, 0.055);
-  --color-surface-hover:           rgba(114, 47, 55, 0.11);
-  --color-border-subtle:           rgba(114, 47, 55, 0.16);
-  --color-border-strong:           rgba(114, 47, 55, 0.28);
-  --color-global-text:             var(--color-wine-red);
-  --color-global-text-muted:       #634B4F;
-  --color-global-text-dim:         #755B5F;
+  --color-global-primary-bg:       #080808;
+  --color-global-secondary-bg:     #161820;
+  --color-global-tertiary-bg:      #161820;
+  --color-global-div:              #252833;
+  --color-global-div-tr:           #252833cc;
+  --color-global-surface:          #1C1E26;
+  --color-global-card:             #1C1E26;
+  --color-global-border-color:     #252833;
+  --color-surface-subtle:          rgba(255, 255, 255, 0.05);
+  --color-surface-hover:           rgba(255, 255, 255, 0.09);
+  --color-border-subtle:           rgba(255, 255, 255, 0.08);
+  --color-border-strong:           rgba(255, 255, 255, 0.16);
+  --color-global-text:             #E2E2E2;
+  --color-global-text-muted:       #A8AAB8;
+  --color-global-text-dim:         #7E8294;
 
-  --color-primary-accent:          var(--color-wine-red);
-  --color-primary-accent-dk:       #5C262C;
-  --color-primary-accent-dk-tr:    #5C262C40;
-  --color-primary-accent-tr:       #722F3740;
-  --color-primary-accent-glow:     #722F3799;
+  --color-primary-accent:          #740DF6;
+  --color-primary-accent-dk:       #5A0BC2;
+  --color-primary-accent-dk-tr:    #5A0BC240;
+  --color-primary-accent-tr:       #740DF640;
+  --color-primary-accent-glow:     #740DF699;
 
   --color-success:                 #2D5A27;
   --color-success-tr:              #2D5A2733;
@@ -58,14 +95,14 @@
 
   /* ── Dark Mode (Nights/Crimson) ── */
   --color-light-sand-dark:         #161820;
-  --color-wine-red-dark:           #5C262C;
-  --color-nights-dark:             var(--color-nights);
-  --color-crimson-dark:            var(--color-crimson);
-  --color-global-primary-bg-dark:    var(--color-nights-dark);
-  --color-global-surface-dark:     #161820;
+  --color-wine-red-dark:           #5A0BC2;
+  --color-nights-dark:              
+  --color-crimson-dark:            
+  --color-global-primary-bg-dark:    #080808;
+  --color-global-surface-dark:     #1C1E26;
   --color-global-card-dark:        #1C1E26;
-  --color-global-border-color-dark: #2D303E;
-  --color-global-text-dark:        #F4F1EA;
+  --color-global-border-color-dark: #252833;
+  --color-global-text-dark:        #E2E2E2;
   --color-global-text-muted-dark:  #A8AAB8;
   --color-global-text-dim-dark:    #7E8294;
   --color-primary-accent-dark:     #F43F5E;
@@ -130,26 +167,9 @@ body {
   transition: background-color 0.25s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
+/* Dark theme is default - same colors apply */
 [data-theme="dark"] {
-  --color-global-primary-bg:       var(--color-global-primary-bg-dark);
-  --color-global-secondary-bg:     var(--color-light-sand-dark);
-  --color-global-tertiary-bg:      var(--color-light-sand-dark);
-  --color-global-div:              var(--color-global-border-color-dark);
-  --color-global-div-tr:           #2D303Ecc;
-  --color-global-surface:          var(--color-global-surface-dark);
-  --color-global-card:             var(--color-global-card-dark);
-  --color-global-border-color:     var(--color-global-border-color-dark);
-  --color-surface-subtle:          rgba(255, 255, 255, 0.045);
-  --color-surface-hover:           rgba(255, 255, 255, 0.09);
-  --color-border-subtle:           rgba(255, 255, 255, 0.08);
-  --color-border-strong:           rgba(255, 255, 255, 0.16);
-  --color-global-text:             var(--color-global-text-dark);
-  --color-global-text-muted:       var(--color-global-text-muted-dark);
-  --color-global-text-dim:         var(--color-global-text-dim-dark);
-  --color-primary-accent:          var(--color-primary-accent-dark);
-  --color-primary-accent-dk:       var(--color-wine-red-dark);
-  --color-primary-accent-tr:       var(--color-primary-accent-dark-tr);
-  --color-primary-accent-glow:     var(--color-primary-accent-dark-glow);
+  /* Already dark, keep all colors as-is */
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -348,26 +368,26 @@ textarea:focus-visible,
   animation: pingSlow 2.4s cubic-bezier(0, 0, .2, 1) infinite;
 }
 
-/* Glassmorphism */
+/* Glassmorphism - Updated for Moctale style */
 .glass {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: color-mix(in srgb, var(--color-global-card) 75%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(28, 30, 38, 0.85);
 }
 
 .glass-strong {
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  border: 1px solid color-mix(in srgb, var(--color-primary-accent) 18%, transparent);
-  background: color-mix(in srgb, var(--color-global-card) 85%, transparent);
+  border: 1px solid rgba(116, 13, 246, 0.25);
+  background: rgba(28, 30, 38, 0.9);
 }
 
 .glass-accent {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  border: 1px solid color-mix(in srgb, var(--color-primary-accent) 28%, transparent);
-  background: color-mix(in srgb, var(--color-global-surface) 90%, transparent);
+  border: 1px solid rgba(116, 13, 246, 0.35);
+  background: rgba(28, 30, 38, 0.75);
 }
 
 /* Form Elements */
@@ -543,8 +563,8 @@ img {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 120% 70% at 50% -10%, color-mix(in srgb, var(--color-primary-accent) 8%, transparent), transparent 60%),
-    var(--color-global-primary-bg);
+    radial-gradient(ellipse 120% 70% at 50% -10%, rgba(116, 13, 246, 0.08), transparent 60%),
+    #080808;
 }
 
 .ambient-blob {
@@ -558,19 +578,19 @@ img {
 .ambient-blob-a {
   width: 44vw; height: 44vw; min-width: 340px; min-height: 340px;
   top: -12%; left: -8%;
-  background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--color-primary-accent) 28%, transparent), transparent 70%);
+  background: radial-gradient(circle at 35% 35%, rgba(116, 13, 246, 0.25), transparent 70%);
   animation: drift-a 26s ease-in-out infinite;
 }
 .ambient-blob-b {
   width: 38vw; height: 38vw; min-width: 300px; min-height: 300px;
   top: 22%; right: -12%;
-  background: radial-gradient(circle at 60% 40%, color-mix(in srgb, var(--color-primary-accent) 30%, transparent), color-mix(in srgb, var(--color-primary-accent-dk) 15%, transparent) 55%, transparent 75%);
+  background: radial-gradient(circle at 60% 40%, rgba(116, 13, 246, 0.30), rgba(90, 11, 194, 0.15) 55%, transparent 75%);
   animation: drift-b 32s ease-in-out infinite;
 }
 .ambient-blob-c {
   width: 30vw; height: 30vw; min-width: 260px; min-height: 260px;
   bottom: -14%; left: 28%;
-  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--color-primary-accent-dk) 18%, transparent), transparent 70%);
+  background: radial-gradient(circle at 50% 50%, rgba(90, 11, 194, 0.20), transparent 70%);
   animation: drift-c 38s ease-in-out infinite;
 }
 
@@ -612,7 +632,7 @@ img {
   .ambient-blob { filter: blur(60px); opacity: .3; }
 }
 
-/* ── Spotlight Card (mouse-tracked glow) ── */
+/* ── Spotlight Card (mouse-tracked glow - Moctale style) ── */
 .spotlight-card {
   position: relative;
   overflow: hidden;
@@ -626,8 +646,8 @@ img {
   border-radius: inherit;
   background: radial-gradient(
     520px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in srgb, var(--color-primary-accent) 10%, transparent),
-    color-mix(in srgb, var(--color-primary-accent-dk) 4%, transparent) 45%,
+    rgba(116, 13, 246, 0.15),
+    rgba(90, 11, 194, 0.08) 45%,
     transparent 65%
   );
   opacity: 0;
@@ -646,7 +666,7 @@ img {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary-accent) 55%, transparent), color-mix(in srgb, var(--color-primary-accent) 20%, transparent) 40%, transparent 60%);
+  background: linear-gradient(135deg, rgba(116, 13, 246, 0.55), rgba(116, 13, 246, 0.20) 40%, transparent 60%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -673,11 +693,11 @@ img {
 /* ── Shimmering Gradient Text ── */
 .text-shimmer {
   background: linear-gradient(110deg,
-    var(--color-global-text) 25%,
-    var(--color-primary-accent) 42%,
-    var(--color-light-sand) 50%,
-    var(--color-primary-accent) 58%,
-    var(--color-global-text) 75%);
+    #E2E2E2 25%,
+    #740DF6 42%,
+    #1C1E26 50%,
+    #740DF6 58%,
+    #E2E2E2 75%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;

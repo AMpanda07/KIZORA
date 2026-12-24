@@ -2,16 +2,15 @@ const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const helmet = require('helmet');
-const connectDB = require('./config/db');
+const { connectDB, getDB } = require('./config/db');
 const authRoutes = require('./routes/auth.routes');
-const streamRoutes = require('./routes/stream.routes');
 const animeRoutes = require('./routes/anime.routes');
-const providerRoutes = require('./routes/provider.routes');
+const reviewRoutes = require('./routes/review.routes');
 
 // Load environment variables
 dotenv.config();
 
-// Stateless catalog initialization
+// Initialize database connection
 connectDB();
 
 const app = express();
@@ -29,12 +28,14 @@ const allowedOrigins = [
   'http://localhost:5182',
   'http://localhost:5183',
   'http://localhost:5185',
+  'http://localhost:6701',
   'http://127.0.0.1:5173',
   'http://127.0.0.1:5176',
   'http://127.0.0.1:5178',
   'http://127.0.0.1:5182',
   'http://127.0.0.1:5183',
   'http://127.0.0.1:5185',
+  'http://127.0.0.1:6701',
   'https://kizora-zeta.vercel.app'
 ];
 if (process.env.FRONTEND_URL) {
@@ -67,9 +68,8 @@ app.get('/health', (req, res) => {
 
 // ─── API Routes ───────────────────────────────────────────────────────────────
 app.use('/api/auth',      authRoutes);      // /api/auth/*
-app.use('/api/stream',    streamRoutes);    // /api/stream/video/:episodeId
 app.use('/api/anime',     animeRoutes);     // /api/anime (MongoDB catalog)
-app.use('/api/provider',  providerRoutes);  // /api/provider/* (stream resolver)
+app.use('/api/reviews',   reviewRoutes);    // /api/reviews (review CRUD)
 
 // ─── API Root ─────────────────────────────────────────────────────────────────
 app.get('/', (req, res) => {
@@ -99,7 +99,7 @@ app.use((err, req, res, next) => {
 });
 
 // ─── Start Server ─────────────────────────────────────────────────────────────
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 6701;
 const HOST = '0.0.0.0'; // Required for Render — do not change to localhost
 
 const server = app.listen(PORT, HOST, () => {
@@ -112,7 +112,7 @@ module.exports = app;
 
 // ─── Start Server (only when run directly, not when imported by Vercel) ─────────
 if (require.main === module) {
-  const PORT = process.env.PORT || 5000;
+  const PORT = process.env.PORT || 6701;
   const HOST = '0.0.0.0'; // Required for Render — do not change to localhost
 
   const server = app.listen(PORT, HOST, () => {

@@ -4,7 +4,6 @@ const {
   getAnimeDetails,
   getAnimeEpisodes
 } = require('../controllers/anime.controller');
-const { getLiveStreamSources } = require('../controllers/stream.controller');
 const { cacheMiddleware } = require('../middleware/cache');
 
 const router = express.Router();
@@ -24,13 +23,8 @@ router.get('/:animeId', cacheMiddleware(1800), getAnimeDetails);
 /**
  * @route   GET /api/anime/:animeId/episodes
  * @desc    Fetch episodes for anime (MongoDB first, on-demand sync)
+ * @note    Episode data preserved for reference, streaming removed
  */
 router.get('/:animeId/episodes', cacheMiddleware(1800), getAnimeEpisodes);
-
-/**
- * @route   GET /api/stream/:episodeId
- * @desc    Live HLS video stream resolver (Never persisted to DB)
- */
-router.get('/stream/:episodeId', getLiveStreamSources);
 
 module.exports = router;
