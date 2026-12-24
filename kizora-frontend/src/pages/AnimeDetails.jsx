@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, Bookmark, Star, Film, Info, Youtube } from 'lucide-react';
+import { Play, Bookmark, Star, Film, Info, Video } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { PageSpinner } from '../components/common/Spinner';
 import { Reveal } from '../components/common/Reveal';
@@ -234,7 +234,7 @@ export function AnimeDetails() {
           {trailer && (
             <section className="space-y-4">
               <h2 className="text-xl font-black text-[var(--color-global-text)] italic uppercase tracking-widest flex items-center gap-3">
-                <Youtube className="w-5 h-5 text-[var(--color-primary-accent)]" />
+                <Video className="w-5 h-5 text-[var(--color-primary-accent)]" />
                 Trailer
               </h2>
               <div className="glass-panel rounded-2xl border border-[var(--color-border-subtle)] overflow-hidden">

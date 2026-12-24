@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { Moon, Sun, List, ArrowLeft, Tv, Star, RotateCcw, AlertCircle, Play, Youtube, Film } from 'lucide-react';
+import { Moon, Sun, List, ArrowLeft, Tv, Star, RotateCcw, AlertCircle, Play, Film, Video } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { useSettings } from '../providers/SettingsProvider';
 import { useTheme } from '../providers/ThemeProvider';
@@ -196,7 +196,7 @@ export function Watch() {
             ) : (
               <div className="absolute inset-0 flex items-center justify-center text-[var(--color-global-text-muted)] bg-[var(--color-global-tertiary-bg)]">
                 <div className="text-center space-y-4">
-                  <Youtube className="w-16 h-16 mx-auto opacity-20" />
+                  <Film className="w-16 h-16 mx-auto opacity-20" />
                   <p className="text-xl font-medium">Trailer unavailable</p>
                   <p className="text-sm text-[var(--color-global-text-muted)]">Click the button below to view details</p>
                 </div>
@@ -355,7 +355,7 @@ export function Watch() {
             }}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--color-primary-accent)] text-white font-bold text-sm transition-all"
           >
-            <Youtube className="w-4 h-4" />
+            <Video className="w-4 h-4" />
             Watch Trailer on YouTube
           </button>
         </div>
