@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, Bookmark, Star, Film, Info } from 'lucide-react';
+import { Play, Bookmark, Star, Film, Info, Youtube } from 'lucide-react';
 import { EpisodeSelector } from '../components/domain/EpisodeList';
 import { PageSpinner } from '../components/common/Spinner';
 import { Reveal } from '../components/common/Reveal';
@@ -102,9 +102,11 @@ export function AnimeDetails() {
   const bannerImage = anime.bannerImage || coverImage;
   const description = anime.description || 'No description available.';
   const genres = anime.genres || [];
-  const score = anime.averageScore || anime.score || 'N/A';
+  const score = anime.tmdb?.vote_average ? anime.tmdb.vote_average.toFixed(1) : (anime.averageScore || anime.score || 'N/A');
+  const ratingCount = anime.tmdb?.vote_count ? `${anime.tmdb.vote_count} votes` : '';
   const status = anime.status || 'Unknown';
   const totalEpisodes = anime.episodes || anime.totalEpisodes || episodes.length;
+  const trailer = anime.tmdb?.trailer;
 
   // Info endpoint returns `seasons` (self + prequel/sequel), catalog returns `relations`.
   // Normalize both into one renderable list, excluding the current anime itself.
@@ -160,12 +162,13 @@ export function AnimeDetails() {
             <div className="flex-1 space-y-6 text-center md:text-left min-w-0">
               <Reveal className="space-y-4">
                 <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                  <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)]">
+                  <span className="px-3 py-1 rounded-full text-[10px] fontblack uppercase tracking-widest bg-[var(--color-primary-accent)] text-[var(--color-global-primary-bg)]">
                     {status}
                   </span>
                   <span className="flex items-center gap-1.5 text-[var(--color-primary-accent)] font-bold text-sm">
                     <Star className="w-4 h-4 fill-current" />
                     {score}
+                    {ratingCount && <span className="text-[var(--color-global-text-muted)]">{ratingCount}</span>}
                   </span>
                   <span className="text-[var(--color-global-text-muted)] text-sm font-medium">
                     {anime.releaseYear} • {anime.format || 'TV'} • {totalEpisodes} EPS
@@ -226,6 +229,106 @@ export function AnimeDetails() {
               </p>
             </div>
           </section>
+
+          {/* Trailer Section */}
+          {trailer && (
+            <section className="space-y-4">
+              <h2 className="text-xl font-black text-[var(--color-global-text)] italic uppercase tracking-widest flex items-center gap-3">
+                <Youtube className="w-5 h-5 text-[var(--color-primary-accent)]" />
+                Trailer
+              </h2>
+              <div className="glass-panel rounded-2xl border border-[var(--color-border-subtle)] overflow-hidden">
+                <div className="relative aspect-video">
+                  <iframe
+                    src={trailer.embedUrl}
+                    title={`${title} - Trailer`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    allowFullScreen
+                    className="w-full h-full"
+                  />
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Cast Section */}
+          {anime.tmdb?.cast && anime.tmdb.cast.length > 0 && (
+            <section className="space-y-4">
+              <h2 className="text-xl font-black text-[var(--color-global-text)] italic uppercase tracking-widest flex items-center gap-3">
+                <Film className="w-5 h-5 text-[var(--color-primary-accent)]" />
+                Cast
+              </h2>
+              <div className="glass-panel p-4 rounded-2xl border border-[var(--color-border-subtle)]">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                  {anime.tmdb.cast.slice(0, 12).map((member) => (
+                    <div
+                      key={member.id}
+                      className="flex items-center gap-3"
+                    >
+                      {member.profile_path ? (
+                        <img src={member.profile_path} alt={member.name} className="w-10 h-10 object-cover rounded-full" />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-[var(--color-surface-subtle)] flex items-center justify-center">
+                          <Film className="w-5 h-5 text-[var(--color-global-text-muted)]" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[var(--color-global-text)] truncate">{member.name}</p>
+                        <p className="text-[8px] text-[var(--color-global-text-muted)] truncate">{member.character}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Watch Providers Section */}
+          {anime.tmdb?.watchProviders && (
+            <section className="space-y-4">
+              <h2 className="text-xl font-black text-[var(--color-global-text)] italic uppercase tracking-widest flex items-center gap-3">
+                <span className="w-1.5 h-6 bg-[var(--color-primary-accent)] rounded-full" />
+                Where to Watch
+              </h2>
+              <div className="glass-panel p-4 rounded-2xl border border-[var(--color-border-subtle)] space-y-4">
+                {/* Streaming (Subscription) */}
+                {anime.tmdb.watchProviders.flatrate && anime.tmdb.watchProviders.flatrate.length > 0 && (
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-global-text-muted)] mb-2">Streaming</p>
+                    <div className="flex flex-wrap gap-2">
+                      {anime.tmdb.watchProviders.flatrate.map((p) => (
+                        <span
+                          key={p.provider_id}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] text-sm font-medium"
+                        >
+                          {p.logo_path && <img src={p.logo_path} alt={p.provider_name} className="w-4 h-4" />}
+                          <span>{p.provider_name}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Rent */}
+                {anime.tmdb.watchProviders.rent && anime.tmdb.watchProviders.rent.length > 0 && (
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-global-text-muted)] mb-2">Rent</p>
+                    <div className="flex flex-wrap gap-2">
+                      {anime.tmdb.watchProviders.rent.map((p) => (
+                        <span
+                          key={p.provider_id}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--color-surface-subtle)] border border-[var(--color-border-subtle)] text-sm font-medium"
+                        >
+                          {p.logo_path && <img src={p.logo_path} alt={p.provider_name} className="w-4 h-4" />}
+                          <span>{p.provider_name}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
 
           {/* Relations (Seasons) Section */}
           {relations.length > 0 && (

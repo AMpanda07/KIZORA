@@ -31,7 +31,7 @@ const tmdbRequest = async (endpoint, params = {}) => {
         language: 'en-US',
         ...params
       },
-      timeout: 10000
+      timeout: 15000
     });
 
     setCached(cacheKey, response.data);
@@ -55,8 +55,8 @@ const searchAnimeOnTmdb = async (title, year = null) => {
 
   // Filter for animation/anime content
   const animeResults = (data.results || [])
-    .filter(item => 
-      item.origin_country?.includes('JP') || 
+    .filter(item =>
+      item.origin_country?.includes('JP') ||
       item.genre_ids?.includes(16) || // Animation genre
       item.original_language === 'ja'
     )
@@ -88,12 +88,12 @@ const getTmdbTvCredits = async (tmdbId) => {
 const getTmdbTvVideos = async (tmdbId) => {
   const data = await tmdbRequest(`/tv/${tmdbId}/videos`);
   const videos = data.results || [];
-  
+
   // Prioritize: Trailers > Teasers > Featurettes > Clips
   const trailer = videos.find(v => v.type === 'Trailer' && v.site === 'YouTube');
   const teaser = videos.find(v => v.type === 'Teaser' && v.site === 'YouTube');
   const featurette = videos.find(v => v.type === 'Featurette' && v.site === 'YouTube');
-  
+
   return {
     trailer: trailer || teaser || featurette || videos[0],
     all: videos.filter(v => v.site === 'YouTube').slice(0, 5)
@@ -127,7 +127,7 @@ const getTmdbIdFromAniList = async (anilistId) => {
     `;
     const response = await anilistPost(query, { id: parseInt(anilistId) });
     const links = response.data?.data?.Media?.externalLinks || [];
-    
+
     // Look for TheMovieDB link
     const tmdbLink = links.find(l => l.site === 'TheMovieDB' || l.site === 'TMDb');
     if (tmdbLink) {
@@ -137,7 +137,7 @@ const getTmdbIdFromAniList = async (anilistId) => {
   } catch (err) {
     console.warn('[TMDB] Could not get TMDb ID from AniList:', err.message);
   }
-  
+
   return null;
 };
 
@@ -148,47 +148,53 @@ const enrichWithTmdb = async (anime) => {
   const anilistId = anime.anilistId || anime.malId || anime._id;
   const title = anime.title;
   const year = anime.releaseYear;
-  
+
   let tmdbId = await getTmdbIdFromAniList(anilistId);
-  
+
   // If no direct mapping, search by title
   if (!tmdbId) {
-    const searchResults = await searchAnimeOnTmdb(title, year);
+    let searchResults = [];
+    try {
+      searchResults = await searchAnimeOnTmdb(title, year);
+    } catch (searchErr) {
+      console.warn(`[TMDB] Search failed for "${title}":`, searchErr.message);
+    }
+    
     if (searchResults.length > 0) {
       // Prefer exact title match
-      const exactMatch = searchResults.find(r => 
+      const exactMatch = searchResults.find(r =>
         r.name.toLowerCase() === title.toLowerCase() ||
         r.original_name?.toLowerCase() === title.toLowerCase()
       );
       tmdbId = exactMatch?.id || searchResults[0].id;
     }
   }
-  
+
   if (!tmdbId) {
     console.log(`[TMDB] No TMDb match found for ${title}`);
     return { ...anime, tmdbId: null };
   }
-  
+
   try {
     const [details, videos, watchProviders] = await Promise.allSettled([
       getTmdbTvDetails(tmdbId),
       getTmdbTvVideos(tmdbId),
       getTmdbWatchProviders(tmdbId)
     ]);
-    
+
     const tmdbData = details.status === 'fulfilled' ? details.value : null;
     const videoData = videos.status === 'fulfilled' ? videos.value : { trailer: null, all: [] };
     const providerData = watchProviders.status === 'fulfilled' ? watchProviders.value : {};
-    
+
     // Extract US watch providers (or first available region)
-    const regionProviders = providerData.US || providerData.GB || providerData.CA || 
+    const regionProviders = providerData.US || providerData.GB || providerData.CA ||
                            Object.values(providerData)[0] || {};
-    
+
     const flatrate = regionProviders.flatrate || []; // Subscription
     const rent = regionProviders.rent || []; // Rent
     const buy = regionProviders.buy || []; // Buy
     const ads = regionProviders.ads || []; // Free with ads
-    
+
     return {
       ...anime,
       tmdbId,
@@ -196,7 +202,7 @@ const enrichWithTmdb = async (anime) => {
         // Rating
         vote_average: tmdbData?.vote_average,
         vote_count: tmdbData?.vote_count,
-        
+
         // Trailer
         trailer: videoData.trailer ? {
           key: videoData.trailer.key,
@@ -213,7 +219,7 @@ const enrichWithTmdb = async (anime) => {
           url: `https://www.youtube.com/watch?v=${v.key}`,
           embedUrl: `https://www.youtube.com/embed/${v.key}`
         })),
-        
+
         // Cast (top 10)
         cast: tmdbData?.credits?.cast?.slice(0, 10).map(c => ({
           id: c.id,
@@ -221,7 +227,7 @@ const enrichWithTmdb = async (anime) => {
           character: c.character,
           profile_path: c.profile_path ? `${TMDB_IMAGE_BASE}/w185${c.profile_path}` : null
         })) || [],
-        
+
         // Crew (directors, writers)
         crew: tmdbData?.credits?.crew
           ?.filter(c => ['Director', 'Writer', 'Screenplay', 'Series Composition'].includes(c.job))
@@ -232,7 +238,7 @@ const enrichWithTmdb = async (anime) => {
             job: c.job,
             profile_path: c.profile_path ? `${TMDB_IMAGE_BASE}/w185${c.profile_path}` : null
           })) || [],
-        
+
         // Watch providers
         watchProviders: {
           flatrate: flatrate.map(p => ({
@@ -257,7 +263,7 @@ const enrichWithTmdb = async (anime) => {
             logo_path: p.logo_path ? `${TMDB_IMAGE_BASE}/w92${p.logo_path}` : null
           }))
         },
-        
+
         // Additional metadata
         number_of_seasons: tmdbData?.number_of_seasons,
         number_of_episodes: tmdbData?.number_of_episodes,

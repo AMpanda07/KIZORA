@@ -2,7 +2,7 @@ const axios = require('axios');
 const { getAnimeInfoWithFallback } = require('../utils/metadata');
 const { enrichWithTmdb } = require('../services/tmdb.service');
 
-const JIKAN_BASE_URL = 'https://api.jikan.moe/fire?';
+const JIKAN_BASE_URL = 'https://api.jikan.moe/v4';
 
 
 // Normalize Jikan anime to KIZORA format

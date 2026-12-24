@@ -5,6 +5,7 @@ const { getAnimeInfoWithFallback } = require('../utils/metadata');
 const { getLiveStreamSources, invalidateStreamCache, getAvailableServers } = require('../controllers/stream.controller');
 const { anilistPost, USER_AGENT } = require('../utils/anilistClient');
 const providerService = require('../services/provider.service');
+const { enrichWithTmdb } = require('../services/tmdb.service');
 
 const router = express.Router();
 
@@ -210,13 +211,15 @@ router.get('/search', cacheMiddleware(300), async (req, res) => {
 
 /**
  * @route   GET /api/provider/info/:animeId
- * @desc    Fetch anime details by ID (using AniList GraphQL)
+ * @desc    Fetch anime details by ID (using AniList GraphQL), enriched with TMDb data
  */
 router.get('/info/:animeId', cacheMiddleware(1800), async (req, res) => {
   try {
     const { animeId } = req.params;
     const normalized = await getAnimeInfoWithFallback(animeId);
-    return res.status(200).json(normalized);
+    // Enrich with TMDb: trailers, cast, watch providers, ratings
+    const enriched = await enrichWithTmdb(normalized);
+    return res.status(200).json(enriched);
   } catch (error) {
     console.error(`[ERROR] Anime Info API error: ${error.message}`);
     return res.status(500).json({ error: 'Unable to load anime information' });

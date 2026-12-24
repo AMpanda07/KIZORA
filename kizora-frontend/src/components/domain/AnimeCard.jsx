@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { PlayCircle, Bookmark, Clock } from 'lucide-react';
+import { PlayCircle, Bookmark, Clock, Star } from 'lucide-react';
 import { useWatchlist } from '../../providers/WatchlistProvider';
 
 export function AnimeCard({
@@ -31,7 +31,9 @@ export function AnimeCard({
   const genres = anime.genres || [];
   const status = anime.status || '';
   const episodes = anime.episodes || anime.totalEpisodes || '';
-  const score = anime.averageScore || anime.score || '';
+  // Use TMDb rating if available (vote_average is 0-10), fallback to AniList score
+  const tmdbScore = anime.tmdb?.vote_average;
+  const score = tmdbScore ? tmdbScore.toFixed(1) : (anime.averageScore || anime.score || '');
   const progress = anime.progress || 0;
   const watchlisted = inWatchlist(watchlistId);
 
