@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
 
 // Base API URL - adjust based on deployment
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:6701';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:6702';
 
 /**
  * Custom hook for review operations (CRUD + like)
