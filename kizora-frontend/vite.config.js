@@ -48,8 +48,8 @@ export default defineConfig({
     open: false,
     proxy: {
       '/api': {
-        // Local backend by default; set KIZORA_API_TARGET to test against a remote API
-        target: process.env.KIZORA_API_TARGET || 'http://localhost:5000',
+        // Production backend; can be overridden with KIZORA_API_TARGET
+        target: process.env.KIZORA_API_TARGET || 'https://kizora-backend.vercel.app',
         changeOrigin: true,
         secure: false,
       },
@@ -59,5 +59,11 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: true,
     cssCodeSplit: true,
+    envPrefix: ['VITE'],
+  },
+  define: {
+    'import.meta.env.VITE_API_BASE_URL': JSON.stringify(
+      process.env.VITE_API_BASE_URL || 'https://kizora-backend.vercel.app'
+    ),
   },
 });

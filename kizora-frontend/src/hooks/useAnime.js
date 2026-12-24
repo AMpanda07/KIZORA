@@ -1,6 +1,6 @@
 import React from 'react';
 
-const API_BASE = '/api/provider';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://kizora-backend.vercel.app';
 
 export function useAnime(endpoint, options = {}) {
   const [anime, setAnime] = React.useState([]);

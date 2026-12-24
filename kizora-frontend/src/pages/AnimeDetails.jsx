@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-import { selectAnimeById } from '../redux/slices/animeSlice';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useReviews } from '../hooks/useReviews';
-import { showToast } from '../utils/toast';
 import { Star, Heart, ThumbsUp, Users } from 'lucide-react';
 import './AnimeDetails.css';
 
@@ -36,13 +33,27 @@ const StarRating = ({ value, readOnly = false, onChange }) => {
 
 const AnimeDetails = () => {
   const { animeId } = useParams();
+  const navigate = useNavigate();
 
-  const _navigate = useNavigate();
+  // Fetch anime details from API
+  const [anime, setAnime] = useState(null);
+  const [loadingAnime, setLoadingAnime] = useState(true);
 
-  const _dispatch = useDispatch();
-
-  // Load anime details from Redux
-  const anime = useSelector(state => selectAnimeById(state, animeId));
+  useEffect(() => {
+    const fetchAnime = async () => {
+      try {
+        const res = await fetch(`/api/anime/${animeId}`);
+        if (!res.ok) throw new Error('Anime not found');
+        const data = await res.json();
+        setAnime(data);
+      } catch (err) {
+        console.error('Error fetching anime:', err);
+      } finally {
+        setLoadingAnime(false);
+      }
+    };
+    fetchAnime();
+  }, [animeId]);
 
   // Reviews hook
   const {
@@ -63,29 +74,13 @@ const AnimeDetails = () => {
   const [editingReviewId, setEditingReviewId] = useState(null);
   const [containsSpoilers, setContainsSpoilers] = useState(false);
 
-  // Toast container reference (for future use)
-  const _toastRef = useRef(null);
-
-  useEffect(() => {
-    // Fetch my review if user is authenticated
-    const fetchMyReview = async () => {
-      try {
-        // In a real app, would check auth and fetch user's review
-        // For now, we just check if any review exists for this anime by current user
-        if (myReview) return;
-        // The hook fetches all reviews, we look for one matching current user context
-      } catch (_err) {
-        console.error('Error fetching my review:', _err);
-      }
-    };
-    fetchMyReview();
-  }, [animeId, myReview]);
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!formTitle || formRating < 0.5 || formRating > 10) {
-      showToast('Please fill in all fields correctly', 'error');
+      // Use the Toaster that's already provided in App.jsx
+      // We'll just log since Toaster is managed at app level
+      console.log('Please fill in all fields correctly');
       return;
     }
 
@@ -105,31 +100,34 @@ const AnimeDetails = () => {
       setFormReview('');
       setContainsSpoilers(false);
       fetchReviews(); // Refresh
-      showToast('Review created successfully!', 'success');
+      console.log('Review created successfully!');
     } catch (err) {
-      showToast('Failed to create review', 'error');
-      // err variable intentionally used for error handling display
+      console.error('Failed to create review', err);
     }
   };
 
-  const _handleLike = async (reviewId) => {
+  const handleLike = async (reviewId) => {
     if (!myReview) { // Simplified: would check auth in real app
-      showToast('Please log in to like reviews', 'info');
+      console.log('Please log in to like reviews');
       return;
     }
     await likeReview(reviewId, 'currentUserId');
-    showToast('Review liked!', 'success');
+    console.log('Review liked!');
   };
 
   const handleDelete = async (reviewId) => {
     if (window.confirm('Are you sure you want to delete this review?')) {
       await deleteReview(reviewId);
-      showToast('Review deleted', 'success');
+      console.log('Review deleted');
     }
   };
 
-  if (!anime) {
+  if (loadingAnime) {
     return <div className="anime-detail-loading">Loading anime details...</div>;
+  }
+
+  if (!anime) {
+    return <div className="anime-detail-loading">Anime not found</div>;
   }
 
   return (
@@ -304,4 +302,4 @@ const AnimeDetails = () => {
   );
 };
 
-export default AnimeDetails;
+export { AnimeDetails };

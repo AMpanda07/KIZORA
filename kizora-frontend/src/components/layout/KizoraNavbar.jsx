@@ -4,13 +4,15 @@ import {
   Menu, Sun, Moon, Bell, ChevronDown, User, LogOut, Search,
 } from 'lucide-react';
 import { SideMenu } from '../navigation/SideMenu';
-import { DropSearch } from '../navigation/DropSearch';
 import { LiveClock } from '../common/LiveClock';
 import { useAuth } from '../../providers/AuthProvider';
 import { useTheme } from '../../providers/ThemeProvider';
 import { useToast } from '../common/Toaster';
+import KizoraLogo from '../common/KizoraLogo';
 
-export const KizoraNavbar = () => {
+export { KizoraNavbar };
+
+const KizoraNavbar = () => {
   const [sideMenuOpen, setSideMenuOpen] = React.useState(false);
   const [userMenuOpen, setUserMenuOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
@@ -59,10 +61,10 @@ export const KizoraNavbar = () => {
             </button>
             <NavLink
               to="/home"
-              className="text-lg font-extrabold tracking-tight px-1"
+              className="px-1"
               aria-label="KIZORA Home"
             >
-              <span className="text-shimmer">KIZORA</span>
+              <KizoraLogo className="h-7 w-auto" />
             </NavLink>
           </div>
 
@@ -104,10 +106,10 @@ export const KizoraNavbar = () => {
           {/* Logo */}
           <NavLink
             to="/home"
-            className="flex items-center gap-2 text-xl font-extrabold tracking-tight flex-shrink-0"
+            className="flex items-center flex-shrink-0"
             aria-label="KIZORA Home"
           >
-            <span className="text-shimmer">KIZORA</span>
+            <KizoraLogo className="h-8 w-auto" />
           </NavLink>
 
           {/* Navigation Links */}
@@ -116,19 +118,12 @@ export const KizoraNavbar = () => {
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={({ isActive }) =>
-                  `px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200
-                   ${isActive
-                      ? 'bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] shadow-[inset_0_1px_0_rgba(255,255,255,.08)]'
-                      : 'text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)]'}`
-                }
+                className={({ isActive }) => isActive
+                  ? 'px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 bg-[var(--color-primary-accent-tr)] text-[var(--color-primary-accent)] shadow-[inset_0_1px_0_rgba(255,255,255,.08)]'
+                  : 'px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)]'}
               >
-                {({ isActive }) => (
-                  <>
-                    {isActive && <span className="sr-only">Current page: </span>}
-                    {item.label}
-                  </>
-                )}
+                {isActive && <span className="sr-only">Current page: </span>}
+                {item.label}
               </NavLink>
             ))}
           </div>
@@ -140,7 +135,6 @@ export const KizoraNavbar = () => {
           <div className="flex items-center gap-2 flex-shrink-0">
             {/* Live clock (real-time) */}
             <LiveClock className="hidden xl:flex px-3 py-1.5 rounded-full glass-pill" showSeconds />
-
             {/* Theme Toggle */}
             <button
               type="button"
@@ -150,18 +144,16 @@ export const KizoraNavbar = () => {
             >
               {theme === 'dark' ? <Sun className="w-5 h-5" aria-hidden="true" /> : <Moon className="w-5 h-5" aria-hidden="true" />}
             </button>
-
             {/* Notifications */}
             <button
               type="button"
               onClick={handleNotifications}
-              className="p-2.5 rounded-full text-[var(--color-global-text-muted)] hover:text-[var(--color-primary-accent)] hover:bg-[var(--color-surface-hover)] transition-colors relative"
+              className="p-2.5 rounded-full text-[var(--color-global-text-muted)] hover:text-[var(--color-global-text)] hover:bg-[var(--color-surface-hover)] transition-colors relative"
               aria-label="Notifications"
             >
               <Bell className="w-5 h-5" aria-hidden="true" />
               <span className="absolute top-2 right-2 live-dot" aria-hidden="true" />
             </button>
-
             {/* User Menu */}
             <div className="relative">
               <button

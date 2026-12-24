@@ -7,44 +7,72 @@
 - Each item includes date + "Do instead".
 
 ## Execution & Validation (Highest Priority)
-1. **[2026-12-06] Linting uses `oxlint` with specialized config**
-   Do instead: run `npx oxlint` in `kizora-frontend` directory; do not use `npm run lint` if the script is not configured correctly in `package.json`.
+1. **[2026-12-24] Frontend 6702, Backend 6701**
+   Do instead: Ensure VITE_API_BASE_URL matches running frontend port; both servers start independently without port conflict.
 
-2. **[2026-12-06] Lint warning: `missing dependency` in `useEffect` for prop-callbacks**
-   Do instead: use `// eslint-disable-next-line react-hooks/exhaustive-deps` if the prop callback (like `onError`) is stable/optional, or prefer stable callback refs.
+2. **[2026-12-24] oxlint warnings resolved**
+   Do instead: Fix template literal ternary precedence with parentheses; remove unused imports (addReviewToUser, clearReviewForm, Shield, Trash, Clock); rename unused variables with `_` prefix or handle catch params.
 
-8. **[2026-12-08] CSS styling requires both Tailwind build AND static kizora.css**
-   Do instead: put `kizora.css` in `public/` directory (not `src/`) so it's served as static file in both dev and build; link it in `index.html` for HTML-only rendering fallback.
+3. **[2026-12-24] Review mediaType defaults to anime**
+   Do instead: MediaType defaults to 'anime' for backward compatibility; explicitly pass 'movie' when creating movie reviews.
 
-9. **[2026-12-08] Purple color utilities must be in Tailwind safelist for CSS purge**
-   Do instead: add `{ pattern: /^bg-purple-\d+$/ }` and `{ pattern: /^text-purple-\d+$/ }` to safelist, and define CSS variables in `kizora.css` for CSS-only rendering.
+4. **[2026-12-24] Backend stateless mode**
+   Do instead: MongoDB connection failure gracefully falls back to in-memory storage; all 6 review API routes functional without DB.
 
-## Aniraku-Style Features (v1.3) - ARCHIVED
-- Theater Mode (T): Implemented in `Video.jsx` with `theaterMode` state
-- Lights Out (L): Implemented in `Video.jsx` with `lightsOut` state
-- Keyboard shortcuts: All implemented in `Video.jsx`
-- See `design.md` for full documentation
+5. **[2026-12-24] Review like tracking**
+   Do instead: Prevent self-voting via likedBy array; track individual voters; display like count dynamically per review.
 
-## Shell & Command Reliability
-1. **[2026-12-06] npm install permissions issues on Windows**
-   Do instead: run as admin or use `npm config set allow-scripts` for build tools requiring native compilation.
+6. **[2026-12-24] Half-star rating storage**
+   Do instead: Store rating * 2 for precision (5 = 10, 5.5 = 11); display rating / 2 for 0.5-star increments in UI.
 
-2. **[2026-12-06] PowerShell pipe syntax differs from Unix**
-   Do instead: use `Find-Object` instead of `|` when piping fails, or escape pipes properly.
+7. **[2026-12-24] CORS origins list**
+   Do instead: Add new frontend ports to allowedOrigins in server.js when changing dev ports; include both localhost and 127.0.0.1 variants.
 
-3. **[2026-12-08] Shell `&&` operator fails in PowerShell**
-   Do instead: run commands separately without `&&`; use semicolons or separate commands.
+8. **[2026-12-24] Review duplicate check**
+   Do instead: Check for existing review by same author/mediaId/mediaType before creating; update existing instead of creating duplicate.
 
-## Domain Behavior Guardrails
-1. **[2026-12-06] Skills are bundled in Desktop app, not published to npm**
-   Do instead: install equivalent npm packages or use OpenCode Desktop app for built-in skills.
+9. **[2026-12-24] useReviews AbortController**
+   Do instead: Abort pending requests on component unmount; prevent memory leaks and stale setState callbacks.
 
-## User Directives
-1. **[2026-12-06] Install all frontend skills**
-   Do instead: install `doer-skill`, `swe-pro-agents`, `@fox-js/pc-skills`, `react-doctor` from npm registry.
+10. **[2026-12-24] Backend PORT config**
+    Do instead: Set PORT=6701 in .env; frontend uses vite --port 6702; avoid port conflicts between services.
 
-## Installed Skills Locations
-- `doer-skill`: `C:\Users\ayush\AppData\Roaming\npm\node_modules\doer-skill`
-- `swe-pro-agents`: `C:\Users\ayush\AppData\Roaming\npm\node_modules\swe-pro-agents`
-- `@fox-js/pc-skills`: `C:\Users\ayush\AppData\Roaming\npm\node_modules\@fox-js\pc-skills`
-- `react-doctor`: `C:\Users\ayush\AppData\Roaming\npm\node_modules\react-doctor`
+## Media & Routing
+1. **[2026-12-24] Review mediaType filtering**
+   Do instead: API supports `/api/reviews/:mediaId` and `/api/reviews/:mediaId/:mediaType`; mediaType filters reviews by anime vs movies.
+
+2. **[2026-12-24] AnimeDetails review form**
+   Do instead: Form submits to POST /api/reviews with: mediaId, mediaType (default 'anime'), title, rating, review text, author, containsSpoilers.
+
+3. **[2026-12-24] Review like/count UI**
+   Do instead: POST /api/reviews/:id/like increments likes count and records voter; displays like count beside ThumbsUp icon.
+
+## Database & Schema
+1. **[2026-12-24] Review compound index**
+   Do instead: {mediaId: 1, mediaType: 1, createdAt: -1} index for efficient fetching of reviews sorted by newest/likes.
+
+2. **[2026-12-24] User watchlist schemas**
+   Do instead: animeWatchlist tracks status/progress (Planning/Watching/Completed); movieWatchlist tracks Watched/Planning with watchedAt timestamps.
+
+3. **[2026-12-24] Spoiler tag display**
+   Do instead: containsSpoilers boolean adds red border-left to review card; shows ⚠️ Spoilers tag on review header.
+
+## Deployment & Environment
+1. **[2026-12-24] Health check endpoint**
+   Do instead: GET /api/health returns {status: 'ok', service: 'KIZORA API', timestamp} for Render/Railway liveness probes.
+
+2. **[2026-12-24] Environment variables**
+   Do instead: .env contains PORT=6701, MONGODB_URI, TMDB_API_KEY, FRONTEND_URL; never commit .env to repository.
+
+3. **[2026-12-24] Vercel serverless export**
+   Do instead: Comment out `if (require.main === module)` block; export `module.exports = app` for Vercel serverless deployment.
+
+## Code Quality
+1. **[2026-12-24] Import ordering**
+   Do instead: React imports first, then Redux, then relative paths (hooks, components, pages), then third-party (axios, lucide-react, react-router), then CSS.
+
+2. **[2026-12-24] useEffect dependency arrays**
+   Do instead: Include all reactive dependencies; use useCallback/useRef to prevent stale closures and unnecessary re-runs.
+
+3. **[2026-12-24] Error handling patterns**
+   Do instead: try/catch around API calls; show toast messages for user feedback; log errors to console for debugging.
