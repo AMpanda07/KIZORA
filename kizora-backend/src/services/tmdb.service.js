@@ -1,6 +1,5 @@
 const axios = require('axios');
 
-const TMDB_API_KEY = process.env.TMDB_API_KEY || 'your-tmdb-api-key';
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 
@@ -20,6 +19,11 @@ const setCached = (key, data) => {
 };
 
 const tmdbRequest = async (endpoint, params = {}) => {
+  const apiKey = process.env.TMDB_API_KEY;
+  if (!apiKey || apiKey === 'your-tmdb-api-key') {
+    throw new Error('TMDB_API_KEY not configured');
+  }
+
   const cacheKey = `tmdb:${endpoint}:${JSON.stringify(params)}`;
   const cached = getCached(cacheKey);
   if (cached) return cached;
@@ -27,11 +31,11 @@ const tmdbRequest = async (endpoint, params = {}) => {
   try {
     const response = await axios.get(`${TMDB_BASE_URL}${endpoint}`, {
       params: {
-        api_key: TMDB_API_KEY,
+        api_key: apiKey,
         language: 'en-US',
         ...params
       },
-      timeout: 15000
+      timeout: 10000
     });
 
     setCached(cacheKey, response.data);

@@ -1,0 +1,13 @@
+npm notice run kizora-frontend@1.0.0 build
+npm notice run vite build
+[36mvite v8.2.0 [32mbuilding client environment for production...[36m[39m
+[2Ktransforming...✓ 11 modules transformed.
+rendering chunks...
+Copied kizora.css to dist/
+Copied manifest.json to dist/
+Copied sw.js to dist/
+computing gzip size...
+dist/index.html                  2.29 kB │ gzip:  0.98 kB
+dist/assets/index-DgGvG_4T.js  140.52 kB │ gzip: 45.75 kB │ map: 322.19 kB
+
+[32m✓ built in 2.09s[39m

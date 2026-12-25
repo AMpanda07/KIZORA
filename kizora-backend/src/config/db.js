@@ -3,7 +3,9 @@
 
 const { MongoClient } = require('mongodb');
 
-const mongoClient = new MongoClient(process.env.MONGODB_URI || 'mongodb://localhost:27017');
+const mongoClient = new MongoClient(process.env.MONGODB_URI || 'mongodb://localhost:27017', {
+  serverSelectionTimeoutMS: 1500
+});
 let dbConnection = null;
 
 // Cache for frequently used collections

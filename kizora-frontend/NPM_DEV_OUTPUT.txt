@@ -1,0 +1,74 @@
+npm notice run kizora-frontend@1.0.0 dev
+npm notice run vite --port 6702
+Port 6702 is in use, trying another one...
+Port 6703 is in use, trying another one...
+Port 6704 is in use, trying another one...
+
+  [32m[1mVITE[22m v8.2.0[39m  [2mready in [0m[1m735[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m6705[22m/[39m
+[2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+[2m1:29:08 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m1:32:10 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m1:59:29 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m2:16:52 AM[22m [36m[1m[vite][22m[39m [32mvite.config.js changed, restarting server...[39m
+[31mfailed to load config from G:\projects\KIZORA\kizora-frontend\vite.config.js[39m
+[2m2:16:52 AM[22m [31m[1m[vite][22m[39m Build failed with 1 error:
+
+[plugin externalize-deps]
+Error: Missing "./jsx-runtime" specifier in "@vitejs/plugin-react" package
+    at e (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:3893:8)
+    at n$1 (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:3905:14)
+    at o (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:3933:10)
+    at resolveExportsOrImports (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:33041:45)
+    at resolveDeepImport (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:33055:22)
+    at tryNodeResolve (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:32922:70)
+    at nodeResolveWithVite (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:33131:9)
+    at PluginContextImpl.handler (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:36910:19)
+    at plugin (file:///G:/projects/KIZORA/kizora-frontend/node_modules/rolldown/dist/shared/bindingify-input-options-BHixd47T.mjs:1457:30)
+    at file:///G:/projects/KIZORA/kizora-frontend/node_modules/rolldown/dist/shared/bindingify-input-options-BHixd47T.mjs:1928:21
+[2m2:16:52 AM[22m [31m[1m[vite][22m[39m server restart failed
+[2m2:17:03 AM[22m [36m[1m[vite][22m[39m [32mvite.config.js changed, restarting server...[39m
+[31mfailed to load config from G:\projects\KIZORA\kizora-frontend\vite.config.js[39m
+[2m2:17:03 AM[22m [31m[1m[vite][22m[39m Build failed with 1 error:
+
+[plugin externalize-deps]
+Error: Missing "./jsx-runtime" specifier in "@vitejs/plugin-react" package
+    at e (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:3893:8)
+    at n$1 (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:3905:14)
+    at o (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:3933:10)
+    at resolveExportsOrImports (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:33041:45)
+    at resolveDeepImport (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:33055:22)
+    at tryNodeResolve (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:32922:70)
+    at nodeResolveWithVite (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:33131:9)
+    at PluginContextImpl.handler (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:36910:19)
+    at plugin (file:///G:/projects/KIZORA/kizora-frontend/node_modules/rolldown/dist/shared/bindingify-input-options-BHixd47T.mjs:1457:30)
+    at file:///G:/projects/KIZORA/kizora-frontend/node_modules/rolldown/dist/shared/bindingify-input-options-BHixd47T.mjs:1928:21
+[2m2:17:03 AM[22m [31m[1m[vite][22m[39m server restart failed
+[2m2:17:27 AM[22m [36m[1m[vite][22m[39m [32mvite.config.js changed, restarting server...[39m
+[31mfailed to load config from G:\projects\KIZORA\kizora-frontend\vite.config.js[39m
+[2m2:17:27 AM[22m [31m[1m[vite][22m[39m FileURLToPath is not defined
+[2m2:17:27 AM[22m [31m[1m[vite][22m[39m server restart failed
+[2m2:17:33 AM[22m [36m[1m[vite][22m[39m [32mvite.config.js changed, restarting server...[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:12:22). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[2m2:17:33 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m Re-optimizing dependencies because vite config has changed
+Failed to resolve dependency: [36m@react/jsx-dev-runtime[39m, present in client 'optimizeDeps.include'
+Failed to resolve dependency: [36m@react/jsx-runtime[39m, present in client 'optimizeDeps.include'
+[2m2:17:34 AM[22m [36m[1m[vite][22m[39m server restarted.
+[2m2:17:35 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m2:18:25 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m2:21:17 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m2:21:28 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m2:24:03 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m2:24:26 AM[22m [36m[1m[vite][22m[39m [32mvite.config.js changed, restarting server...[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:11:22). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[2m2:24:27 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m Re-optimizing dependencies because vite config has changed
+[2m2:24:27 AM[22m [36m[1m[vite][22m[39m server restarted.
+[2m2:27:27 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m2:30:46 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m2:32:06 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m2:33:21 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m

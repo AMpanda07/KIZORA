@@ -1,0 +1,29 @@
+npm notice run kizora-frontend@1.0.0 build
+npm notice run vite build
+[31mfailed to load config from G:\projects\KIZORA\kizora-frontend\vite.config.js[39m
+[31merror during build:
+Error: Build failed with 1 error:
+
+[plugin externalize-deps]
+Error: Missing "./jsx-runtime" specifier in "@vitejs/plugin-react" package
+    at e (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:3893:8)
+    at n$1 (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:3905:14)
+    at o (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:3933:10)
+    at resolveExportsOrImports (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:33041:45)
+    at resolveDeepImport (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:33055:22)
+    at tryNodeResolve (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:32922:70)
+    at nodeResolveWithVite (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:33131:9)
+    at PluginContextImpl.handler (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:36910:19)
+    at plugin (file:///G:/projects/KIZORA/kizora-frontend/node_modules/rolldown/dist/shared/bindingify-input-options-BHixd47T.mjs:1457:30)
+    at file:///G:/projects/KIZORA/kizora-frontend/node_modules/rolldown/dist/shared/bindingify-input-options-BHixd47T.mjs:1928:21
+    at aggregateBindingErrorsIntoJsError (file:///G:/projects/KIZORA/kizora-frontend/node_modules/rolldown/dist/shared/error-nLggAzpQ.mjs:48:18)
+    at unwrapBindingResult (file:///G:/projects/KIZORA/kizora-frontend/node_modules/rolldown/dist/shared/error-nLggAzpQ.mjs:18:128)
+    at #build (file:///G:/projects/KIZORA/kizora-frontend/node_modules/rolldown/dist/shared/rolldown-D23fYgSS.mjs:132:34)
+    at async bundleConfigFile (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:36962:17)
+    at async bundleAndLoadConfigFile (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:36863:18)
+    at async loadConfigFromFile (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:36824:42)
+    at async resolveConfig (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:36433:22)
+    at async createBuilder (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/chunks/node.js:34066:17)
+    at async CAC.<anonymous> (file:///G:/projects/KIZORA/kizora-frontend/node_modules/vite/dist/node/cli.js:765:19) {
+  errors: [Getter/Setter]
+}[39m
