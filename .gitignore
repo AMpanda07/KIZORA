@@ -54,3 +54,5 @@ skills.md
 # Build outputs
 *.css.map
 *.js.map
+.vercel
+.env*
