@@ -125,7 +125,7 @@ const HomeNew = () => {
 
         {/* Trending Section (from moctale.in "Talk Of The Town") */}
         <TrendingCarousel />
-      </div>
+              </div>
 
       <footer style={{ padding: '20px', textAlign: 'center', color: '#7b7b8a', fontSize: '12px' }}>
         <p>
