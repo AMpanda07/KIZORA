@@ -41,7 +41,7 @@ const HomeNew = () => {
 
       <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px' }}>
         <DropSearch />
-        
+
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '20px' }}>
           {/* New Releases Section */}
           <div style={{ marginBottom: '32px' }}>
@@ -125,7 +125,7 @@ const HomeNew = () => {
 
         {/* Trending Section (from moctale.in "Talk Of The Town") */}
         <TrendingCarousel />
-              </div>
+      </main>
 
       <footer style={{ padding: '20px', textAlign: 'center', color: '#7b7b8a', fontSize: '12px' }}>
         <p>
