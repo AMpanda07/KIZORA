@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://kizora-zeta.vercel.app/sitemap.xml

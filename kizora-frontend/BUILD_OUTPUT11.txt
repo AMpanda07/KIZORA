@@ -1,13 +1,0 @@
-npm notice run kizora-frontend@1.0.0 build
-npm notice run vite build
-[36mvite v8.2.0 [32mbuilding client environment for production...[36m[39m
-[2Ktransforming...<script src="/src/main.jsx"> in "/index.html" can't be bundled without type="module" attribute
-✓ 2 modules transformed.
-rendering chunks...
-Copied kizora.css to dist/
-Copied manifest.json to dist/
-Copied sw.js to dist/
-computing gzip size...
-dist/index.html  2.25 kB │ gzip: 0.95 kB
-
-[32m✓ built in 1.12s[39m

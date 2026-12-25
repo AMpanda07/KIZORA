@@ -1,7 +1,0 @@
-At line:1 char:42
-+ cd G:\\projects\\KIZORA\\kizora-frontend && npx vite dev --port 5173
-+                                          ~~
-The token '&&' is not a valid statement separator in this version.
-    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
-    + FullyQualifiedErrorId : InvalidEndOfLine
- 

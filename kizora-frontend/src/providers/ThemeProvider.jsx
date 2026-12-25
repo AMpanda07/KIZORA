@@ -1,69 +1,36 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext } from 'react';
 
-const ThemeContext = createContext(null);
-const STORAGE_KEY = 'kizora-theme';
+const ThemeContext = createContext();
+const SettingsContext = createContext();
 
-function getInitialTheme() {
-  if (typeof window === 'undefined') return 'dark';
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') return saved;
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark';
-    }
-    return 'light';
-  } catch {
-    return 'dark';
-  }
-}
+export const ThemeProvider = ({ children }) => {
+  const [theme, setTheme] = useState('dark');
 
-function applyThemeToDom(theme) {
-  if (typeof document === 'undefined') return;
-  const root = document.documentElement;
-  root.setAttribute('data-theme', theme);
-  root.classList.toggle('dark', theme === 'dark');
-  root.style.colorScheme = theme;
-
-  const meta = document.querySelector('meta[name="theme-color"]:not([media])');
-  if (meta) {
-    meta.setAttribute('content', theme === 'dark' ? '#0A0B10' : '#E8E3D8');
-  }
-}
-
-export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState(getInitialTheme);
-
-  const setTheme = useCallback((next) => {
-    setThemeState((prev) => {
-      const resolved = typeof next === 'function' ? next(prev) : next;
-      return resolved === 'light' ? 'light' : 'dark';
-    });
-  }, []);
-
-  useEffect(() => {
-    applyThemeToDom(theme);
-    try {
-      localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      /* ignore storage errors */
-    }
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, [setTheme]);
+  const toggleTheme = () => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
+  };
 
   return (
-    <ThemeContext.Provider value={{ theme, isDark: theme === 'dark', setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
-}
+};
 
-export function useTheme() {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
-  return context;
-}
+export const useTheme = () => useContext(ThemeContext);
+
+export const SettingsProvider = ({ children }) => {
+  const [settings, setSettings] = useState({
+    primaryAccent: '#b5a8ff',
+    textColor: '#e4e4e7',
+    background: '#0a0a0f',
+  });
+
+  return (
+    <SettingsContext.Provider value={settings}>
+      {children}
+    </SettingsContext.Provider>
+  );
+};
+
+export const useSettings = () => useContext(SettingsContext);
