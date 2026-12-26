@@ -27,6 +27,7 @@ app.use(
 
 // CORS
 const allowedOrigins = [
+  'https://kizora-zeta.vercel.app',
   'http://localhost:5173',
   'http://localhost:5182',
   'http://localhost:6702',

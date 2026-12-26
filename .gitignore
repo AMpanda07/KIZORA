@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+node_modules_backup/
 
 # Environment Variables
 .env
@@ -15,6 +16,8 @@ build/
 # Logs
 logs
 *.log
+server_error.txt
+server_output.txt
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
