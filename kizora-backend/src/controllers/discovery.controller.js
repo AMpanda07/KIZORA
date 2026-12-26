@@ -2,6 +2,7 @@ const jikan = require('../services/jikan.service');
 const tmdb = require('../services/tmdb.service');
 const Review = require('../models/Review');
 const { isDBConnected } = require('../config/db');
+const { loadState } = require('../utils/fallbackStore');
 const { getCommunityRatingSummary } = require('./review.controller');
 
 exports.getHomeDiscovery = async (req, res) => {
@@ -11,9 +12,15 @@ exports.getHomeDiscovery = async (req, res) => {
         jikan.getTopAnime({ page: 1, limit: 12 }),
         jikan.getSeasonalAnime({ page: 1, limit: 12 }),
         jikan.getUpcomingAnime({ page: 1, limit: 10 }),
-        tmdb.isTmdbConfigured() ? tmdb.getTrendingMovies({ page: 1 }) : Promise.resolve({ configured: false, results: [] }),
-        tmdb.isTmdbConfigured() ? tmdb.getUpcomingMovies({ page: 1 }) : Promise.resolve({ configured: false, results: [] }),
-        isDBConnected() ? Review.find().sort({ createdAt: -1 }).limit(6).lean() : Promise.resolve([]),
+        tmdb.getTrendingMovies({ page: 1 }),
+        tmdb.getUpcomingMovies({ page: 1 }),
+        isDBConnected()
+          ? Review.find().sort({ createdAt: -1 }).limit(6).lean()
+          : Promise.resolve(
+              [...loadState().reviews]
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .slice(0, 6)
+            ),
       ]);
 
     const trendingAnime = topAnimeRes.status === 'fulfilled' ? topAnimeRes.value.results : [];
@@ -24,7 +31,7 @@ exports.getHomeDiscovery = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      tmdbConfigured: tmdb.isTmdbConfigured(),
+      tmdbConfigured: tmdb.isTmdbConfigured() || trendingMovies.length > 0,
       spotlight: trendingAnime[0] || seasonalAnime[0] || trendingMovies[0] || null,
       trendingAnime,
       seasonalAnime,
@@ -114,16 +121,6 @@ exports.getAnimeById = async (req, res) => {
 
 exports.discoverMovies = async (req, res) => {
   try {
-    if (!tmdb.isTmdbConfigured()) {
-      return res.status(200).json({
-        success: true,
-        configured: false,
-        message: 'TMDB_API_KEY is not configured on the server.',
-        results: [],
-        pagination: { current_page: 1, total_pages: 1, has_next_page: false },
-      });
-    }
-
     const { q, genre, year, language, min_rating, min_runtime, max_runtime, sort = 'popularity.desc', page = 1 } = req.query;
     const sortMap = {
       popularity: 'popularity.desc',
@@ -153,9 +150,6 @@ exports.discoverMovies = async (req, res) => {
 
 exports.getMovieGenres = async (req, res) => {
   try {
-    if (!tmdb.isTmdbConfigured()) {
-      return res.status(200).json({ success: true, configured: false, genres: [] });
-    }
     const genres = await tmdb.getMovieGenres();
     return res.status(200).json({ success: true, configured: true, genres });
   } catch (error) {
@@ -166,9 +160,6 @@ exports.getMovieGenres = async (req, res) => {
 
 exports.getMovieById = async (req, res) => {
   try {
-    if (!tmdb.isTmdbConfigured()) {
-      return res.status(503).json({ success: false, message: 'TMDB_API_KEY is not configured on the server.' });
-    }
     const { id } = req.params;
     const [movie, communityRating] = await Promise.all([
       tmdb.getMovieDetails(id),
@@ -207,18 +198,20 @@ exports.unifiedSearch = async (req, res) => {
     }
 
     const wantAnime = type === 'all' || type === 'anime';
-    const wantMovies = (type === 'all' || type === 'movie') && tmdb.isTmdbConfigured();
+    const wantMovies = type === 'all' || type === 'movie';
 
     const [animeRes, moviesRes] = await Promise.allSettled([
       wantAnime ? jikan.searchAnime({ q: trimmed, page, limit: 12 }) : Promise.resolve({ results: [] }),
       wantMovies ? tmdb.searchMovies({ q: trimmed, page }) : Promise.resolve({ results: [] }),
     ]);
 
+    const movies = moviesRes.status === 'fulfilled' ? moviesRes.value.results.slice(0, 12) : [];
+
     return res.status(200).json({
       success: true,
-      tmdbConfigured: tmdb.isTmdbConfigured(),
+      tmdbConfigured: tmdb.isTmdbConfigured() || movies.length > 0,
       anime: animeRes.status === 'fulfilled' ? animeRes.value.results : [],
-      movies: moviesRes.status === 'fulfilled' ? moviesRes.value.results.slice(0, 12) : [],
+      movies,
     });
   } catch (error) {
     console.error('[DISCOVERY] unifiedSearch error:', error.message);

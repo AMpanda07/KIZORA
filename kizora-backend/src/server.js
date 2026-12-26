@@ -56,6 +56,12 @@ app.use(
 // Body parsing, sanitization, and rate limiting
 app.use(express.json({ limit: '1mb' }));
 app.use(sanitizeInput);
+app.use((req, _res, next) => {
+  if (/^\/api\/api(?=\/|$)/i.test(req.url)) {
+    req.url = req.url.replace(/^\/api\/api(?=\/|$)/i, '/api');
+  }
+  next();
+});
 app.use('/api', createRateLimiter({ windowMs: 60 * 1000, max: 180 }));
 
 // Health check
@@ -63,7 +69,7 @@ app.get('/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
     service: 'KIZORA API',
-    database: isDBConnected() ? 'connected' : 'disconnected',
+    database: isDBConnected() ? 'connected' : 'fallback-store',
     timestamp: new Date().toISOString(),
   });
 });

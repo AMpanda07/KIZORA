@@ -101,7 +101,7 @@ test('API: unknown route returns 404 JSON', async () => {
   });
 });
 
-test('API: /api/discovery/movies handles missing TMDB_API_KEY gracefully', async () => {
+test('API: /api/discovery/movies handles missing TMDB_API_KEY gracefully via fallback', async () => {
   const prev = process.env.TMDB_API_KEY;
   delete process.env.TMDB_API_KEY;
   assert.strictEqual(isTmdbConfigured(), false);
@@ -110,8 +110,9 @@ test('API: /api/discovery/movies handles missing TMDB_API_KEY gracefully', async
       const res = await fetch(`${base}/api/discovery/movies`);
       assert.strictEqual(res.status, 200);
       const data = await res.json();
-      assert.strictEqual(data.configured, false);
-      assert.deepStrictEqual(data.results, []);
+      assert.strictEqual(data.success, true);
+      assert.strictEqual(data.configured, true);
+      assert.ok(Array.isArray(data.results));
     });
   } finally {
     if (prev !== undefined) process.env.TMDB_API_KEY = prev;

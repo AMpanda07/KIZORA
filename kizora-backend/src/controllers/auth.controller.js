@@ -5,6 +5,7 @@ const Review = require('../models/Review');
 const UserList = require('../models/UserList');
 const { isDBConnected } = require('../config/db');
 const { getJwtSecret } = require('../middleware/auth');
+const { loadState, saveState, newId } = require('../utils/fallbackStore');
 
 const signToken = (user) =>
   jwt.sign(
@@ -30,10 +31,6 @@ const sanitizeUser = (user) => ({
 
 exports.register = async (req, res) => {
   try {
-    if (!isDBConnected()) {
-      return res.status(503).json({ success: false, message: 'Database unavailable. Configure MONGODB_URI.' });
-    }
-
     const { username, email, password, displayName } = req.body;
     if (!username || !email || !password) {
       return res.status(400).json({ success: false, message: 'Username, email, and password are required.' });
@@ -44,6 +41,31 @@ exports.register = async (req, res) => {
 
     const cleanUsername = String(username).trim();
     const cleanEmail = String(email).trim().toLowerCase();
+
+    if (!isDBConnected()) {
+      const store = loadState();
+      const existing = store.users.find(
+        (u) => u.email === cleanEmail || u.username.toLowerCase() === cleanUsername.toLowerCase()
+      );
+      if (existing) {
+        return res.status(409).json({ success: false, message: 'Username or email is already registered.' });
+      }
+      const hashedPassword = await bcrypt.hash(String(password), 10);
+      const user = {
+        _id: newId(),
+        username: cleanUsername,
+        email: cleanEmail,
+        password: hashedPassword,
+        displayName: displayName ? String(displayName).trim() : cleanUsername,
+        avatar: '',
+        bio: '',
+        preferences: { theme: 'dark', timezone: 'Asia/Kolkata', hideSpoilers: true },
+        createdAt: new Date().toISOString(),
+      };
+      store.users.push(user);
+      saveState();
+      return res.status(201).json({ success: true, token: signToken(user), user: sanitizeUser(user) });
+    }
 
     const existing = await User.findOne({
       $or: [{ email: cleanEmail }, { username: cleanUsername }],
@@ -74,14 +96,25 @@ exports.register = async (req, res) => {
 
 exports.login = async (req, res) => {
   try {
-    if (!isDBConnected()) {
-      return res.status(503).json({ success: false, message: 'Database unavailable. Configure MONGODB_URI.' });
-    }
-
     const { email, username, password } = req.body;
     const identifier = (email || username || '').trim().toLowerCase();
     if (!identifier || !password) {
       return res.status(400).json({ success: false, message: 'Email/username and password are required.' });
+    }
+
+    if (!isDBConnected()) {
+      const store = loadState();
+      const user = store.users.find(
+        (u) => u.email === identifier || u.username.toLowerCase() === identifier
+      );
+      if (!user) {
+        return res.status(401).json({ success: false, message: 'Invalid credentials.' });
+      }
+      const matches = await bcrypt.compare(String(password), user.password);
+      if (!matches) {
+        return res.status(401).json({ success: false, message: 'Invalid credentials.' });
+      }
+      return res.status(200).json({ success: true, token: signToken(user), user: sanitizeUser(user) });
     }
 
     const user = await User.findOne({
@@ -112,7 +145,17 @@ exports.login = async (req, res) => {
 exports.getMe = async (req, res) => {
   try {
     if (!isDBConnected()) {
-      return res.status(503).json({ success: false, message: 'Database unavailable. Configure MONGODB_URI.' });
+      const store = loadState();
+      const user = store.users.find((u) => String(u._id) === String(req.user.id));
+      if (!user) {
+        return res.status(404).json({ success: false, message: 'User not found.' });
+      }
+      const reviewCount = store.reviews.filter((r) => String(r.user) === String(user._id)).length;
+      const listCount = store.userLists.filter((l) => String(l.user) === String(user._id)).length;
+      return res.status(200).json({
+        success: true,
+        user: { ...sanitizeUser(user), stats: { reviewCount, listCount } },
+      });
     }
 
     const user = await User.findById(req.user.id);
@@ -140,11 +183,25 @@ exports.getMe = async (req, res) => {
 
 exports.updateProfile = async (req, res) => {
   try {
-    if (!isDBConnected()) {
-      return res.status(503).json({ success: false, message: 'Database unavailable. Configure MONGODB_URI.' });
-    }
-
     const { displayName, bio, avatar, preferences } = req.body;
+    if (!isDBConnected()) {
+      const store = loadState();
+      const user = store.users.find((u) => String(u._id) === String(req.user.id));
+      if (!user) {
+        return res.status(404).json({ success: false, message: 'User not found.' });
+      }
+      if (displayName !== undefined) user.displayName = String(displayName).trim().slice(0, 60);
+      if (bio !== undefined) user.bio = String(bio).trim().slice(0, 300);
+      if (avatar !== undefined) user.avatar = String(avatar).trim();
+      if (preferences && typeof preferences === 'object') {
+        user.preferences = user.preferences || { theme: 'dark', timezone: 'Asia/Kolkata', hideSpoilers: true };
+        if (preferences.theme === 'dark' || preferences.theme === 'light') user.preferences.theme = preferences.theme;
+        if (typeof preferences.timezone === 'string' && preferences.timezone.trim()) user.preferences.timezone = preferences.timezone.trim();
+        if (typeof preferences.hideSpoilers === 'boolean') user.preferences.hideSpoilers = preferences.hideSpoilers;
+      }
+      saveState();
+      return res.status(200).json({ success: true, user: sanitizeUser(user) });
+    }
     const updates = {};
     if (displayName !== undefined) updates.displayName = String(displayName).trim().slice(0, 60);
     if (bio !== undefined) updates.bio = String(bio).trim().slice(0, 300);

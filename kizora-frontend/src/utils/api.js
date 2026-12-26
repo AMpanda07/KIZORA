@@ -1,4 +1,5 @@
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const RAW_API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const API_BASE = RAW_API_BASE.replace(/\/api$/i, '');
 const TOKEN_KEY = 'kizora-token';
 
 export function getAuthToken() {
@@ -19,7 +20,9 @@ export function setAuthToken(token) {
 }
 
 export async function apiFetch(path, options = {}) {
-  const url = `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const cleanPath = normalizedPath.replace(/^\/api\/api(?=\/|$)/i, '/api');
+  const url = `${API_BASE}${cleanPath}`;
   const token = getAuthToken();
   const headers = {
     'Content-Type': 'application/json',
