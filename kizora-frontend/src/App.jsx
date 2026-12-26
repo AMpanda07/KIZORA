@@ -1,16 +1,22 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { ThemeProvider } from './providers/ThemeProvider';
-import { SettingsProvider } from './providers/SettingsProvider';
-import { AuthProvider } from './providers/AuthProvider';
+import { ThemeProvider, SettingsProvider, AuthProvider, WatchlistProvider } from './providers';
+import Navbar from './components/layout/Navbar';
+import Footer from './components/layout/Footer';
+import ProtectedRoute from './components/common/ProtectedRoute';
+
 import HomeNew from './pages/HomeNew';
-import Watch from './pages/Watch';
+import AnimeDiscovery from './pages/AnimeDiscovery';
+import MovieDiscovery from './pages/MovieDiscovery';
 import AnimeDetails from './pages/AnimeDetails';
-import Search from './pages/Search';
+import MovieDetails from './pages/MovieDetails';
+import ReviewsPage from './pages/ReviewsPage';
 import Schedule from './pages/Schedule';
+import Search from './pages/Search';
 import Watchlist from './pages/Watchlist';
 import Profile from './pages/Profile';
-import Home from './pages/Home';
+import { LoginPage, RegisterPage } from './pages/AuthPages';
+import NotFound from './pages/NotFound';
 
 const App = () => {
   return (
@@ -18,17 +24,42 @@ const App = () => {
       <AuthProvider>
         <ThemeProvider>
           <SettingsProvider>
-            <Routes>
-              <Route path="/" element={<HomeNew />} />
-              <Route path="watch/:animeId" element={<Watch />} />
-              <Route path="anime-details/:animeId" element={<AnimeDetails />} />
-              <Route path="search" element={<Search />} />
-              <Route path="schedule" element={<Schedule />} />
-              <Route path="watchlist" element={<Watchlist />} />
-              <Route path="profile" element={<Profile />} />
-              <Route path="home" element={<Home />} />
-              <Route path="*" element={<HomeNew />} />
-            </Routes>
+            <WatchlistProvider>
+              <div className="kz-app">
+                <Navbar />
+                <Routes>
+                  <Route path="/" element={<HomeNew />} />
+                  <Route path="/anime" element={<AnimeDiscovery />} />
+                  <Route path="/movies" element={<MovieDiscovery />} />
+                  <Route path="/anime/:id" element={<AnimeDetails />} />
+                  <Route path="/movie/:id" element={<MovieDetails />} />
+                  <Route path="/reviews" element={<ReviewsPage />} />
+                  <Route path="/reviews/:id" element={<ReviewsPage />} />
+                  <Route path="/schedule" element={<Schedule />} />
+                  <Route path="/search" element={<Search />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
+                  <Route
+                    path="/watchlist"
+                    element={
+                      <ProtectedRoute>
+                        <Watchlist />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/profile"
+                    element={
+                      <ProtectedRoute>
+                        <Profile />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+                <Footer />
+              </div>
+            </WatchlistProvider>
           </SettingsProvider>
         </ThemeProvider>
       </AuthProvider>

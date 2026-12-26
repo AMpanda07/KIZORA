@@ -1,144 +1,123 @@
 const dotenv = require('dotenv');
-// Load environment variables first
 dotenv.config();
 
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const { connectDB } = require('./config/db');
+const { connectDB, isDBConnected } = require('./config/db');
+const { sanitizeInput, createRateLimiter } = require('./middleware/security');
+
 const authRoutes = require('./routes/auth.routes');
 const animeRoutes = require('./routes/anime.routes');
 const reviewRoutes = require('./routes/review.routes');
-const providerRoutes = require('./routes/provider.routes');
-const streamRoutes = require('./routes/stream.routes');
+const listRoutes = require('./routes/list.routes');
+const discoveryRoutes = require('./routes/discovery.routes');
+const scheduleRoutes = require('./routes/schedule.routes');
 
-// Initialize database connection
 connectDB();
 
 const app = express();
 
-// ─── Security Middleware ─────────────────────────────────────────────────────
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' }
-}));
+// Security headers
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
 
-// ─── CORS ────────────────────────────────────────────────────────────────────
+// CORS
 const allowedOrigins = [
   'http://localhost:5173',
-  'http://localhost:5176',
-  'http://localhost:5178',
   'http://localhost:5182',
-  'http://localhost:5183',
-  'http://localhost:5185',
-  'http://localhost:6701',
+  'http://localhost:6702',
   'http://127.0.0.1:5173',
-  'http://127.0.0.1:5176',
-  'http://127.0.0.1:5178',
   'http://127.0.0.1:5182',
-  'http://127.0.0.1:5183',
-  'http://127.0.0.1:5185',
-  'http://127.0.0.1:6701',
-  'https://kizora-zeta.vercel.app'
+  'http://127.0.0.1:6702',
 ];
 if (process.env.FRONTEND_URL) {
-  const envOrigins = process.env.FRONTEND_URL.split(',').map(o => o.trim());
+  const envOrigins = process.env.FRONTEND_URL.split(',').map((o) => o.trim()).filter(Boolean);
   allowedOrigins.push(...envOrigins);
 }
 
-app.use(cors({
-  origin: (origin, callback) => {
-    // Allow requests with no origin (e.g. curl, Render health checks)
-    if (!origin) return callback(null, true);
-    if (allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) return callback(null, true);
-    callback(new Error(`CORS: origin '${origin}' not allowed`));
-  },
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS: origin '${origin}' not allowed`));
+    },
+    credentials: true,
+  })
+);
 
-// ─── Body Parsing ────────────────────────────────────────────────────────────
+// Body parsing, sanitization, and rate limiting
 app.use(express.json({ limit: '1mb' }));
+app.use(sanitizeInput);
+app.use('/api', createRateLimiter({ windowMs: 60 * 1000, max: 180 }));
 
-// ─── Health Endpoint ─────────────────────────────────────────────────────────
-// Must respond even if DB or providers are down — used by Render for liveness
+// Health check
 app.get('/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
     service: 'KIZORA API',
-    timestamp: new Date().toISOString()
+    database: isDBConnected() ? 'connected' : 'disconnected',
+    timestamp: new Date().toISOString(),
   });
 });
 
-// ─── API Routes ───────────────────────────────────────────────────────────────
-app.use('/api/auth',      authRoutes);      // /api/auth/*
-app.use('/api/anime',     animeRoutes);     // /api/anime (MongoDB catalog)
-app.use('/api/reviews',   reviewRoutes);    // /api/reviews (review CRUD)
-app.use('/api/provider',  providerRoutes);  // /api/provider/*
-app.use('/api/stream',    streamRoutes);    // /api/stream/*
+// Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/discovery', discoveryRoutes);
+app.use('/api/schedule', scheduleRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/lists', listRoutes);
+app.use('/api/anime', animeRoutes);
 
-// ─── API Root ─────────────────────────────────────────────────────────────────
 app.get('/', (req, res) => {
   res.status(200).json({
     status: 'success',
-    service: 'KIZORA API',
-    version: '1.0.0',
-    environment: process.env.NODE_ENV || 'development'
+    service: 'KIZORA Discovery & Reviews API',
+    version: '2.0.0',
+    environment: process.env.NODE_ENV || 'development',
   });
 });
 
-// ─── 404 ─────────────────────────────────────────────────────────────────────
+// 404
 app.use((req, res) => {
-  res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
+  res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.originalUrl}` });
 });
 
-// ─── Global Error Handler ────────────────────────────────────────────────────
-// Keeps stack traces out of responses — the Express default handler leaks them
-app.use((err, req, res, next) => {
+// Global error handler
+app.use((err, req, res, _next) => {
   if (err.type === 'entity.parse.failed' || (err instanceof SyntaxError && err.status === 400)) {
-    return res.status(400).json({ message: 'Invalid JSON in request body' });
+    return res.status(400).json({ success: false, message: 'Invalid JSON in request body' });
   }
   const status = err.status || err.statusCode || 500;
   if (status >= 500) console.error('[ERROR]', err);
   const isProd = process.env.NODE_ENV === 'production';
-  res.status(status).json({ message: status >= 500 || isProd ? 'Internal server error' : err.message });
+  return res.status(status).json({
+    success: false,
+    message: status >= 500 && isProd ? 'Internal server error' : err.message || 'Server error',
+  });
 });
 
-// ─── Export for Vercel Serverless ───────────────────────────────────────────────
-// Vercel's @vercel/node expects module.exports = app
 module.exports = app;
 
-// ─── Start Server (only when run directly, not when imported by Vercel) ─────────
 if (require.main === module) {
   const PORT = process.env.PORT || 6701;
-  const HOST = '0.0.0.0'; // Required for Render — do not change to localhost
-
+  const HOST = '0.0.0.0';
   const server = app.listen(PORT, HOST, () => {
     console.log(`[SERVER] KIZORA API running on ${HOST}:${PORT} (${process.env.NODE_ENV || 'development'})`);
   });
 
-  // ─── Graceful Shutdown ────────────────────────────────────────────────────────
-  // Render sends SIGTERM before replacing/restarting the instance
   const shutdown = (signal) => {
     console.log(`[SERVER] ${signal} received — shutting down gracefully`);
-    server.close(() => {
-      console.log('[SERVER] HTTP server closed');
-      process.exit(0);
-    });
-
-    // Force exit if graceful shutdown takes longer than 10 s
-    setTimeout(() => {
-      console.warn('[SERVER] Shutdown timeout exceeded — forcing exit');
-      process.exit(1);
-    }, 10000);
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(1), 10000);
   };
 
   process.on('SIGTERM', () => shutdown('SIGTERM'));
-  process.on('SIGINT',  () => shutdown('SIGINT'));
-
-  // ─── Unhandled Rejection / Exception Logging ────────────────────────────────
-  process.on('unhandledRejection', (reason, promise) => {
-    console.error('[UNHANDLED REJECTION]', reason);
-  });
-  process.on('uncaughtException', (err) => {
-    console.error('[UNCAUGHT EXCEPTION]', err);
-  });
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }

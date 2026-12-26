@@ -1,145 +1,88 @@
 const mongoose = require('mongoose');
 
-const ReviewSchema = new mongoose.Schema(
+const reviewSchema = new mongoose.Schema(
   {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
+    authorName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    authorAvatar: {
+      type: String,
+      default: '',
+    },
     mediaId: {
       type: String,
       required: true,
-      index: true
+      trim: true,
     },
     mediaType: {
       type: String,
       enum: ['anime', 'movie'],
-      default: 'anime',
-      index: true
+      required: true,
     },
-    title: {
+    mediaTitle: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
-    // Rating: 0.5 to 10 scale, allowing half-stars
-    // Store as number * 2 so 5.5 = 11, 5 = 10, etc.
+    mediaPoster: {
+      type: String,
+      default: '',
+    },
     rating: {
       type: Number,
+      required: true,
       min: 0.5,
       max: 10,
-      required: true
+      validate: {
+        validator: (v) => Number.isFinite(v) && Math.round(v * 2) === v * 2,
+        message: 'Rating must be between 0.5 and 10 in 0.5 increments',
+      },
     },
-    // Normalized rating for display (rating * 2 for half-star support)
-    ratingNormalized: {
-      type: Number,
-      min: 1,
-      max: 20,
-      default: 10
-    },
-    review: {
+    headline: {
       type: String,
       trim: true,
-      maxlength: 2000
+      maxlength: 140,
+      default: '',
     },
-    // Spoiler designation
+    content: {
+      type: String,
+      trim: true,
+      maxlength: 4000,
+      default: '',
+    },
     containsSpoilers: {
       type: Boolean,
-      default: false
+      default: false,
     },
-    // Author info
-    author: {
-      type: String,
-      required: true
-    },
-    // Community interactions
-    likes: {
+    likesCount: {
       type: Number,
-      default: 0
+      default: 0,
+      min: 0,
     },
-    helpfulVotes: {
+    helpfulCount: {
       type: Number,
-      default: 0
+      default: 0,
+      min: 0,
     },
-    // Track who liked (prevent self-voting, duplicate votes)
-    likedBy: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User'
-      }
-    ],
-    // Report tracking
-    reportCount: {
-      type: Number,
-      default: 0
+    edited: {
+      type: Boolean,
+      default: false,
     },
-    reportedBy: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'User'
-      }
-    ],
-    // Timestamps
-    createdAt: {
-      type: Date,
-      default: Date.now
-    },
-    updatedAt: {
-      type: Date,
-      default: Date.now
-    }
   },
-  {
-    timestamps: true
-  }
+  { timestamps: true }
 );
 
-// Compound index for efficient queries by media
-ReviewSchema.index({ mediaId: 1, mediaType: 1, createdAt: -1 });
+// Prevent duplicate reviews by the same user for the same title
+reviewSchema.index({ user: 1, mediaId: 1, mediaType: 1 }, { unique: true });
+reviewSchema.index({ mediaId: 1, mediaType: 1, createdAt: -1 });
+reviewSchema.index({ mediaType: 1, createdAt: -1 });
 
-// Index for like tracking
-ReviewSchema.index({ likedBy: 1 });
-
-// Virtual for half-star display
-ReviewSchema.virtual('displayRating').get(function() {
-  // Return rating divided by 2 for 0.5 star increments
-  return this.rating / 2;
-});
-
-// Method to like a review (add like, track voter)
-ReviewSchema.methods.like = function(userId) {
-  // Prevent self-voting
-  if (this.likedBy.some(id => id.equals(userId))) {
-    return this; // Already liked
-  }
-
-  this.likes += 1;
-  this.likedBy.push(userId);
-  this.updatedAt = Date.now();
-  return this;
-};
-
-// Method to unlike a review
-ReviewSchema.methods.unlike = function(userId) {
-  // Remove like
-  this.likes = Math.max(0, this.likes - 1);
-  this.likedBy = this.likedBy.filter(id => !id.equals(userId));
-  this.updatedAt = Date.now();
-  return this;
-};
-
-// Method to report a review
-ReviewSchema.methods.report = function(userId) {
-  // Prevent duplicate reports
-  if (!this.reportedBy.some(id => id.equals(userId))) {
-    this.reportCount += 1;
-    this.reportedBy.push(userId);
-  }
-  return this;
-};
-
-// Method to update review content
-ReviewSchema.methods.updateContent = function({ review, rating }) {
-  if (review) this.review = review;
-  if (rating && rating >= 0.5 && rating <= 10) this.rating = rating;
-  this.updatedAt = Date.now();
-  return this;
-};
-
-module.exports = mongoose.model('Review', ReviewSchema);
+module.exports = mongoose.model('Review', reviewSchema);

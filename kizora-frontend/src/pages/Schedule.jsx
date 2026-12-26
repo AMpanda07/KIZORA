@@ -1,94 +1,146 @@
 import React, { useEffect, useState } from 'react';
-import { useSettings } from '../providers';
+import { Link } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
+import PosterImage from '../components/common/PosterImage';
+
+const TIMEZONES = [
+  'Asia/Kolkata',
+  'UTC',
+  'Asia/Tokyo',
+  'America/New_York',
+  'America/Los_Angeles',
+  'Europe/London',
+];
 
 const Schedule = () => {
-  const { textColor, background } = useSettings();
-
-  const fallbackSchedule = [
-    { id: 1, title: 'Dr. Stone: Ryusui', day: 'Friday', time: '7:00 PM', episode: 'Episode 2', platform: 'Crunchyroll' },
-    { id: 2, title: 'Kono Oto Tomare!: Sounds of Life', day: 'Friday', time: '8:00 PM', episode: 'Episode 4', platform: 'Crunchyroll' },
-    { id: 3, title: 'Overgeared', day: 'Saturday', time: '6:00 PM', episode: 'Episode 3', platform: 'Crunchyroll' },
-    { id: 4, title: 'March Comes In Like a Lion', day: 'Saturday', time: '7:30 PM', episode: 'Episode 2', platform: 'Crunchyroll' },
-    { id: 5, title: 'Firefly Wedding', day: 'Sunday', time: '6:00 PM', episode: 'Episode 1', platform: 'Crunchyroll' },
-    { id: 6, title: 'Dr. Stone: Ryusui', day: 'Sunday', time: '8:00 PM', episode: 'Episode 3', platform: 'Crunchyroll' },
-  ];
-
-  const [airingSchedule, setAiringSchedule] = useState(fallbackSchedule);
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [timezone, setTimezone] = useState('Asia/Kolkata');
+  const [days, setDays] = useState([]);
+  const [selectedDay, setSelectedDay] = useState('');
+  const [weekRange, setWeekRange] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
-    apiFetch('/api/provider/schedule', { signal: controller.signal })
+    setLoading(true);
+    setError('');
+
+    apiFetch(`/api/schedule?weekOffset=${weekOffset}&timezone=${encodeURIComponent(timezone)}`, {
+      signal: controller.signal,
+    })
       .then((data) => {
-        if (Array.isArray(data?.days)) {
-          const flattened = [];
-          for (const dayObj of data.days) {
-            for (const ev of dayObj.events || []) {
-              flattened.push({
-                id: ev.id || `${dayObj.weekday}-${ev.title}`,
-                title: ev.title,
-                day: dayObj.weekday,
-                time: ev.airingTime || 'TBA',
-                episode: `Episode ${ev.episode ?? '?'}`,
-                platform: 'AniList Live',
-              });
-            }
-          }
-          if (flattened.length > 0) setAiringSchedule(flattened.slice(0, 18));
-        }
+        const list = Array.isArray(data?.days) ? data.days : [];
+        setDays(list);
+        setWeekRange(data?.weekRange || null);
+        const today = list.find((d) => d.isToday) || list[0];
+        if (today) setSelectedDay(today.date);
       })
-      .catch(() => {
-        /* keep fallback schedule if backend is unavailable */
+      .catch((err) => {
+        if (err.name !== 'AbortError') setError(err.message || 'Unable to load schedule.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
       });
+
     return () => controller.abort();
-  }, []);
+  }, [weekOffset, timezone]);
+
+  const activeDay = days.find((d) => d.date === selectedDay) || days[0] || null;
+  const events = activeDay?.events || [];
 
   return (
-    <div style={{ minHeight: '100vh', background: background, color: textColor }}>
-      <nav style={{ padding: '20px', background: 'rgba(10, 10, 15, 0.8)', backdropFilter: 'blur(10px)' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          <h2 style={{ margin: '0 0 16px 0', color: '#e4e4e7', fontSize: '18px' }}>Anime Schedule</h2>
-          <p style={{ color: '#7b7b8a', margin: '0 0 24px 0' }}>Here's what's airing this week</p>
-          <button style={{ padding: '8px 16px', background: '#b5a8ff', border: 'none', borderRadius: '6px', color: '#0a0a0f', fontSize: '13px', cursor: 'pointer' }}>
-            View Full Calendar
-          </button>
+    <div className="kz-container kz-main">
+      <div className="kz-section-head" style={{ flexWrap: 'wrap' }}>
+        <div>
+          <h1 className="kz-section-title" style={{ fontSize: '1.85rem' }}>Weekly Anime Release Schedule</h1>
+          <p style={{ margin: '4px 0 0', color: 'var(--kz-text-muted)', fontSize: '0.88rem' }}>
+            {weekRange ? `${weekRange.start} to ${weekRange.end}` : 'Monday through Sunday'} • {timezone}
+          </p>
         </div>
-      </nav>
 
-      <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '20px' }}>
-          {airingSchedule.map((show) => (
-            <div
-              key={show.id}
-              style={{
-                background: 'linear-gradient(135deg, #1e1e2e 0%, #0a0a0f 100%)',
-                borderRadius: '8px',
-                padding: '20px',
-                border: '1px solid #2a2a3e',
-                transition: 'transform 0.2s',
-              }}
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <button type="button" className="kz-btn" onClick={() => setWeekOffset((w) => w - 1)}>
+            ← Prev Week
+          </button>
+          <button type="button" className="kz-btn" disabled={weekOffset === 0} onClick={() => setWeekOffset(0)}>
+            This Week
+          </button>
+          <button type="button" className="kz-btn" onClick={() => setWeekOffset((w) => w + 1)}>
+            Next Week →
+          </button>
+          <select
+            className="kz-select"
+            style={{ width: 'auto' }}
+            value={timezone}
+            onChange={(e) => setTimezone(e.target.value)}
+            aria-label="Select timezone"
+          >
+            {TIMEZONES.map((tz) => (
+              <option key={tz} value={tz}>
+                {tz}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {error && <div className="kz-alert kz-alert-error">{error}</div>}
+
+      {/* Monday - Sunday Tabs */}
+      {days.length > 0 && (
+        <div className="kz-tabs" role="tablist" aria-label="Days of the week">
+          {days.map((d) => (
+            <button
+              key={d.date}
+              type="button"
+              role="tab"
+              aria-selected={activeDay?.date === d.date}
+              className={`kz-tab ${activeDay?.date === d.date ? 'active' : ''}`}
+              onClick={() => setSelectedDay(d.date)}
             >
-              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px' }}>
-                <span style={{
-                  padding: '4px 8px',
-                  background: 'rgba(181, 168, 255, 0.1)',
-                  borderRadius: '4px',
-                  fontSize: '11px',
-                  color: '#b5a8ff',
-                  marginRight: '8px',
-                }}>
-                  {show.platform}
-                </span>
-                <span style={{ fontWeight: '600', color: '#e4e4e7' }}>{show.title}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: '#7b7b8a', fontSize: '13px' }}>
-                <span>{show.day} • {show.time}</span>
-                <span>{show.episode}</span>
-              </div>
-            </div>
+              {d.weekday} ({d.dayNumber}) {d.isToday ? '• Today' : ''}
+            </button>
           ))}
         </div>
-      </main>
+      )}
+
+      {loading ? (
+        <div className="kz-grid-wide">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="kz-skeleton" style={{ height: '108px' }} />
+          ))}
+        </div>
+      ) : events.length === 0 ? (
+        <div className="kz-panel" style={{ color: 'var(--kz-text-muted)' }}>
+          No scheduled releases for {activeDay?.weekday || 'this day'}.
+        </div>
+      ) : (
+        <div className="kz-grid-wide">
+          {events.map((ev) => (
+            <Link
+              key={ev.id}
+              to={`/anime/${ev.malId || ev.animeId}`}
+              className="kz-panel"
+              style={{ display: 'flex', gap: '14px', alignItems: 'center' }}
+            >
+              <div style={{ width: '64px', height: '92px', borderRadius: '8px', overflow: 'hidden', flexShrink: 0 }}>
+                <PosterImage src={ev.coverImage} alt={ev.title} title={ev.title} />
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', marginBottom: '4px' }}>
+                  <span className="kz-badge">EP {ev.episode ?? '?'}</span>
+                  <span className="kz-badge">{ev.status}</span>
+                </div>
+                <strong style={{ display: 'block', marginBottom: '4px' }}>{ev.title}</strong>
+                <div style={{ fontSize: '0.82rem', color: 'var(--kz-text-muted)' }}>
+                  {ev.airingTime} • {ev.timeUntilAiring}
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

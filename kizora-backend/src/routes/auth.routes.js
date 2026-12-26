@@ -1,11 +1,18 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/auth.controller');
-// We will add an auth middleware later to protect /me route
-// const authMiddleware = require('../middleware/auth');
+const { requireAuth } = require('../middleware/auth');
+const { createRateLimiter } = require('../middleware/security');
 
-router.post('/register', authController.register);
-router.post('/login', authController.login);
-// router.get('/me', authMiddleware, authController.getMe);
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  message: 'Too many authentication attempts, please try again later.',
+});
+
+router.post('/register', authLimiter, authController.register);
+router.post('/login', authLimiter, authController.login);
+router.get('/me', requireAuth, authController.getMe);
+router.put('/profile', requireAuth, authController.updateProfile);
 
 module.exports = router;

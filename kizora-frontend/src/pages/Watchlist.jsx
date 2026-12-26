@@ -1,80 +1,117 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useSettings } from '../providers';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useWatchlist } from '../providers';
+import PosterImage from '../components/common/PosterImage';
 
 const Watchlist = () => {
-  const { textColor, background } = useSettings();
-  const navigate = useNavigate();
+  const { items, loading, upsertItem, removeItem } = useWatchlist();
+  const [mediaFilter, setMediaFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
 
-  const watchlist = [
-    { id: 1, title: 'Avengers: Doomsday', type: 'movie', platforms: ['Netflix'], progress: 8, total: 12 },
-    { id: 2, title: 'Dune: Part Three', type: 'movie', platforms: ['JioHotstar'], progress: 5, total: 8 },
-    { id: 3, title: 'King', type: 'movie', platforms: ['Prime'], progress: 10, total: 10 },
-    { id: 4, title: '3 Body Problem Season 2', type: 'show', platforms: ['Netflix'], progress: 4, total: 8 },
-    { id: 5, title: 'Nikitha', type: 'movie', platforms: ['JioHotstar'], progress: 2, total: 6 },
-  ];
+  const filtered = items.filter((item) => {
+    const matchType = mediaFilter === 'all' || item.mediaType === mediaFilter;
+    const matchStatus = statusFilter === 'all' || item.status === statusFilter;
+    return matchType && matchStatus;
+  });
 
   return (
-    <div style={{ minHeight: '100vh', background: background, color: textColor }}>
-      <nav style={{ padding: '20px', background: 'rgba(10, 10, 15, 0.8)', backdropFilter: 'blur(10px)' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          <h2 style={{ margin: '0 0 16px 0', color: '#e4e4e7', fontSize: '18px' }}>Watchlist</h2>
-          <p style={{ color: '#7b7b8a', margin: '0 0 24px 0' }}>Continue watching where you left off</p>
+    <div className="kz-container kz-main">
+      <div className="kz-section-head">
+        <div>
+          <h1 className="kz-section-title" style={{ fontSize: '1.85rem' }}>My Watchlist</h1>
+          <p style={{ margin: '4px 0 0', color: 'var(--kz-text-muted)', fontSize: '0.88rem' }}>
+            {items.length} saved {items.length === 1 ? 'title' : 'titles'} synced to your account
+          </p>
         </div>
-      </nav>
 
-      <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '20px' }}>
-          {watchlist.map((item) => (
-            <div
-              key={item.id}
-              style={{
-                background: 'linear-gradient(135deg, #1e1e2e 0%, #0a0a0f 100%)',
-                borderRadius: '8px',
-                padding: '20px',
-                border: '1px solid #2a2a3e',
-                transition: 'transform 0.2s',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-            >
-              <div style={{ height: '250px', background: 'rgba(0,0,0,0.3)', borderRadius: '4px', overflow: 'hidden' }}>
-                <img
-                  src={`/placeholder-${item.id}.jpg`}
-                  alt={item.title}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                />
-              </div>
-              <div style={{ marginTop: '12px' }}>
-                <h4 style={{ fontSize: '14px', fontWeight: '500', margin: '0 0 4px 0', color: '#e4e4e7' }}>
-                  {item.title}
-                </h4>
-                <p style={{ fontSize: '12px', margin: '0 0 8px 0', color: '#7b7b8a' }}>
-                  {item.platforms.join(', ')}
-                </p>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#7b7b8a' }}>{item.progress}/{item.total} eps</span>
-                  <button
-                    onClick={() => navigate(`/watch/${item.id}?episode=${item.progress}`)}
-                    style={{
-                      padding: '4px 8px',
-                      background: '#b5a8ff',
-                      border: 'none',
-                      borderRadius: '4px',
-                      fontSize: '11px',
-                      color: '#0a0a0f',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Resume
-                  </button>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <select className="kz-select" style={{ width: 'auto' }} value={mediaFilter} onChange={(e) => setMediaFilter(e.target.value)}>
+            <option value="all">All Types</option>
+            <option value="anime">Anime</option>
+            <option value="movie">Movies</option>
+          </select>
+          <select className="kz-select" style={{ width: 'auto' }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="all">All Statuses</option>
+            <option value="Planning">Planning</option>
+            <option value="Watching">Watching</option>
+            <option value="Completed">Completed</option>
+            <option value="Watched">Watched</option>
+            <option value="On Hold">On Hold</option>
+            <option value="Dropped">Dropped</option>
+          </select>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="kz-panel">Loading your watchlist...</div>
+      ) : filtered.length === 0 ? (
+        <div className="kz-panel" style={{ display: 'grid', gap: '12px', justifyItems: 'start' }}>
+          <p style={{ margin: 0, color: 'var(--kz-text-muted)' }}>Your watchlist is empty for this filter.</p>
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <Link to="/anime" className="kz-btn kz-btn-primary">
+              Browse Anime
+            </Link>
+            <Link to="/movies" className="kz-btn">
+              Browse Movies
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="kz-grid-wide">
+          {filtered.map((item) => {
+            const statuses = item.mediaType === 'movie'
+              ? ['Planning', 'Watched']
+              : ['Planning', 'Watching', 'Completed', 'On Hold', 'Dropped'];
+            return (
+              <div key={`${item.mediaType}-${item.mediaId}`} className="kz-panel" style={{ display: 'flex', gap: '14px' }}>
+                <Link to={`/${item.mediaType}/${item.mediaId}`} style={{ flexShrink: 0, width: '76px', height: '110px', borderRadius: '8px', overflow: 'hidden', display: 'block' }}>
+                  <PosterImage src={item.poster} alt={item.title} title={item.title} />
+                </Link>
+                <div style={{ flex: 1, minWidth: 0, display: 'grid', gap: '8px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
+                    <Link to={`/${item.mediaType}/${item.mediaId}`} style={{ fontWeight: 700 }}>
+                      {item.title}
+                    </Link>
+                    <span className="kz-badge">{item.mediaType}</span>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <select
+                      className="kz-select"
+                      style={{ width: 'auto' }}
+                      value={item.status}
+                      onChange={(e) =>
+                        upsertItem({
+                          mediaId: item.mediaId,
+                          mediaType: item.mediaType,
+                          title: item.title,
+                          poster: item.poster,
+                          year: item.year,
+                          status: e.target.value,
+                        })
+                      }
+                    >
+                      {statuses.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+
+                    <button
+                      type="button"
+                      className="kz-btn kz-btn-danger"
+                      onClick={() => removeItem(item.mediaType, item.mediaId)}
+                    >
+                      Remove
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
-      </main>
+      )}
     </div>
   );
 };

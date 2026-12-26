@@ -7,26 +7,27 @@ const CACHE_TTL_MS = 15 * 60 * 1000;
 /**
  * Format a Date object or Epoch seconds to Asia/Kolkata date and time components
  */
-const formatKolkataDateTime = (dateOrEpochSec) => {
+const formatInTimezone = (dateOrEpochSec, timeZone = 'Asia/Kolkata') => {
   const d = typeof dateOrEpochSec === 'number' ? new Date(dateOrEpochSec * 1000) : dateOrEpochSec;
-  
-  // Format YYYY-MM-DD
-  const dateStr = d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); // 'YYYY-MM-DD'
-  
-  // Format HH:mm (24-hour)
+  let tz = timeZone || 'Asia/Kolkata';
+  try {
+    d.toLocaleDateString('en-CA', { timeZone: tz });
+  } catch {
+    tz = 'Asia/Kolkata';
+  }
+
+  const dateStr = d.toLocaleDateString('en-CA', { timeZone: tz });
   const timeStr = d.toLocaleTimeString('en-GB', {
-    timeZone: 'Asia/Kolkata',
+    timeZone: tz,
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false
+    hour12: false,
   });
+  const weekday = d.toLocaleDateString('en-US', { timeZone: tz, weekday: 'long' });
+  const dayName = d.toLocaleDateString('en-US', { timeZone: tz, weekday: 'short' }).toUpperCase();
+  const dayNumber = parseInt(d.toLocaleDateString('en-US', { timeZone: tz, day: 'numeric' }), 10);
 
-  // Format Weekday (e.g., 'Monday')
-  const weekday = d.toLocaleDateString('en-US', { timeZone: 'Asia/Kolkata', weekday: 'long' });
-  const dayName = d.toLocaleDateString('en-US', { timeZone: 'Asia/Kolkata', weekday: 'short' }).toUpperCase();
-  const dayNumber = parseInt(d.toLocaleDateString('en-US', { timeZone: 'Asia/Kolkata', day: 'numeric' }), 10);
-
-  return { dateStr, timeStr, weekday, dayName, dayNumber };
+  return { dateStr, timeStr, weekday, dayName, dayNumber, timeZone: tz };
 };
 
 /**
@@ -100,40 +101,37 @@ const fetchAniListAiringSchedule = async (startSec, endSec) => {
 const getWeeklySchedule = async (req, res) => {
   try {
     const weekOffset = parseInt(req.query.weekOffset || '0', 10) || 0;
-    const cacheKey = `schedule:week:${weekOffset}`;
+    const requestedTz = req.query.timezone || 'Asia/Kolkata';
+    const now = new Date();
+    const todayInfo = formatInTimezone(now, requestedTz);
+    const tz = todayInfo.timeZone;
+    const cacheKey = `schedule:week:${weekOffset}:${tz}`;
 
-    // 1. Check in-memory cache
     const cached = scheduleCache.get(cacheKey);
     if (cached && Date.now() < cached.expiry) {
       return res.status(200).json(cached.data);
     }
 
-    // 2. Compute Monday..Sunday date range in Asia/Kolkata
-    const now = new Date();
-    // Get current Kolkata date string 'YYYY-MM-DD'
-    const todayKolkataStr = formatKolkataDateTime(now).dateStr;
-
-    // Determine current Monday 00:00:00 UTC relative to Kolkata
-    const kolkataNow = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
-    const dayOfWeek = kolkataNow.getDay(); // 0 = Sun, 1 = Mon ...
+    const todayStr = todayInfo.dateStr;
+    const tzNow = new Date(now.toLocaleString('en-US', { timeZone: tz }));
+    const dayOfWeek = tzNow.getDay();
     const distToMon = (dayOfWeek === 0 ? -6 : 1) - dayOfWeek;
 
-    const monDate = new Date(kolkataNow);
-    monDate.setDate(kolkataNow.getDate() + distToMon + (weekOffset * 7));
+    const monDate = new Date(tzNow);
+    monDate.setDate(tzNow.getDate() + distToMon + (weekOffset * 7));
     monDate.setHours(0, 0, 0, 0);
 
-    // Build the 7 days of the target week
     const weekDays = [];
     for (let i = 0; i < 7; i++) {
       const d = new Date(monDate);
       d.setDate(monDate.getDate() + i);
-      const info = formatKolkataDateTime(d);
+      const info = formatInTimezone(d, tz);
       weekDays.push({
         date: info.dateStr,
         weekday: info.weekday,
         dayName: info.dayName,
         dayNumber: info.dayNumber,
-        isToday: info.dateStr === todayKolkataStr,
+        isToday: info.dateStr === todayStr,
         events: []
       });
     }
@@ -153,8 +151,8 @@ const getWeeklySchedule = async (req, res) => {
     for (const item of rawSchedules) {
       if (!item || !item.media) continue;
 
-      const eventKolkata = formatKolkataDateTime(item.airingAt);
-      const targetDayIndex = weekDays.findIndex(d => d.date === eventKolkata.dateStr);
+      const eventTime = formatInTimezone(item.airingAt, tz);
+      const targetDayIndex = weekDays.findIndex(d => d.date === eventTime.dateStr);
 
       if (targetDayIndex !== -1) {
         const diffSec = item.airingAt - nowSec;
@@ -185,7 +183,7 @@ const getWeeklySchedule = async (req, res) => {
           japaneseTitle,
           episode: item.episode,
           airingAt: item.airingAt,
-          airingTime: eventKolkata.timeStr,
+          airingTime: eventTime.timeStr,
           coverImage: media.coverImage?.extraLarge || media.coverImage?.large,
           bannerImage: media.bannerImage || media.coverImage?.extraLarge,
           genres: media.genres || ['Action'],
@@ -204,7 +202,7 @@ const getWeeklySchedule = async (req, res) => {
     const payload = {
       success: true,
       weekOffset,
-      timezone: 'Asia/Kolkata',
+      timezone: tz,
       weekRange: {
         start: weekDays[0].date,
         end: weekDays[6].date
