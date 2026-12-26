@@ -1,16 +1,15 @@
-import React from 'react';
-import { useParams, useLocation, useNavigate } from 'react-router-dom';
-import { useTheme, useSettings } from '../providers';
+import React, { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useSettings } from '../providers';
+import { apiFetch } from '../utils/api';
 
 const AnimeDetails = () => {
   const { animeId } = useParams();
-  const location = useLocation();
   const navigate = useNavigate();
   const { textColor, background } = useSettings();
 
-  // Mock anime data inspired by moctale.in structure
-  const animeData = {
-    id: parseInt(animeId) || 1,
+  const fallbackAnime = {
+    id: parseInt(animeId, 10) || 1,
     title: 'Sample Anime',
     title_english: 'Sample Anime',
     title_japanese: 'サンプルアニメ',
@@ -30,6 +29,31 @@ const AnimeDetails = () => {
     poster: '/placeholder-1.jpg',
     background: '/placeholder-bg.jpg',
   };
+
+  const [animeData, setAnimeData] = useState(fallbackAnime);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiFetch(`/api/provider/info/${encodeURIComponent(animeId)}`, { signal: controller.signal })
+      .then((data) => {
+        if (data && !data.error) {
+          setAnimeData({
+            ...fallbackAnime,
+            ...data,
+            episodes: parseInt(data.totalEpisodes || data.episodes, 10) || 12,
+            rating: data.score || data.averageScore || fallbackAnime.rating,
+            synopsis: data.synopsis || data.description || fallbackAnime.synopsis,
+            poster: data.coverImage || data.poster || fallbackAnime.poster,
+            status_badge: data.status || fallbackAnime.status_badge,
+            studios: Array.isArray(data.studios) ? data.studios : fallbackAnime.studios,
+          });
+        }
+      })
+      .catch(() => {
+        /* fallback to static data when backend is unavailable */
+      });
+    return () => controller.abort();
+  }, [animeId]);
 
   const episodes = Array.from({ length: animeData.episodes }, (_, i) => ({
     id: i + 1,
@@ -140,11 +164,12 @@ const AnimeDetails = () => {
             {episodes.map((episode) => (
               <button
                 key={episode.id}
+                onClick={() => navigate(`/watch/${animeId}?episode=${episode.id}`)}
                 style={{
                   padding: '6px 12px',
-                  border: `1px solid ${undefined}`, // Will be styled with selected state
+                  border: '1px solid #2a2a3e',
                   background: 'transparent',
-                  color: '#7b7b8a',
+                  color: '#e4e4e7',
                   borderRadius: '4px',
                   fontSize: '11px',
                   cursor: 'pointer',

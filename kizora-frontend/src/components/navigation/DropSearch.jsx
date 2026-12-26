@@ -20,6 +20,14 @@ const genres = [
   'Animation',
 ];
 
+const catalogItems = [
+  { id: 1, title: 'Avengers: Doomsday', year: '2026', platforms: ['Netflix'], genre: 'Action' },
+  { id: 2, title: 'Dune: Part Three', year: '2026', platforms: ['JioHotstar'], genre: 'Sci-Fi' },
+  { id: 3, title: 'King', year: '2026', platforms: ['Prime Video'], genre: 'Drama' },
+  { id: 4, title: 'The Further Mis-Adventures', year: '2026', platforms: ['Netflix'], genre: 'Comedy' },
+  { id: 5, title: '3 Body Problem 2', year: '2026', platforms: ['Netflix'], genre: 'Sci-Fi' },
+];
+
 const DropSearch = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedPlatform, setSelectedPlatform] = useState('all');
@@ -27,37 +35,37 @@ const DropSearch = () => {
 
   const handlePlatformChange = (e) => {
     setSelectedPlatform(e.target.value);
-    setSearchTerm('');
   };
 
   const handleGenreChange = (e) => {
     setSelectedGenre(e.target.value);
-    setSearchTerm('');
   };
 
-  const filteredResults = [
-    { id: 1, title: 'Avengers: Doomsday', year: '2026', platforms: ['Netflix'] },
-    { id: 2, title: 'Dune: Part Three', year: '2026', platforms: ['JioHotstar'] },
-    { id: 3, title: 'King', year: '2026', platforms: ['Prime'] },
-    { id: 4, title: 'The Further Mis-Adventures', year: '2026', platforms: ['Netflix'] },
-    { id: 5, title: '3 Body Problem 2', year: '2026', platforms: ['Netflix'] },
-  ];
+  const filteredResults = catalogItems.filter((item) => {
+    const matchesSearch = !searchTerm.trim() || item.title.toLowerCase().includes(searchTerm.trim().toLowerCase());
+    const matchesPlatform =
+      selectedPlatform === 'all' ||
+      item.platforms.some((p) => p.toLowerCase().replace(/\s+/g, '-') === selectedPlatform);
+    const matchesGenre =
+      selectedGenre === 'all' || item.genre.toLowerCase() === selectedGenre;
+    return matchesSearch && matchesPlatform && matchesGenre;
+  });
 
   return (
     <div style={{ marginBottom: '24px' }}>
-      <div style={{ 
-        background: 'rgba(42, 42, 62, 0.5)', 
-        borderRadius: '12px', 
-        padding: '16px', 
-        backdropFilter: 'blur(10px)' 
+      <div style={{
+        background: 'rgba(42, 42, 62, 0.5)',
+        borderRadius: '12px',
+        padding: '16px',
+        backdropFilter: 'blur(10px)',
       }}>
         <h3 style={{ margin: '0 0 12px 0', color: '#e4e4e7', fontSize: '14px' }}>Search Movies & Shows</h3>
-        
+
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
           <div>
             <label style={{ display: 'block', marginBottom: '6px', fontSize: '12px', color: '#7b7b8a' }}>Platform</label>
             <select
-              value={selectedPlatform === 'all' ? '' : selectedPlatform}
+              value={selectedPlatform}
               onChange={handlePlatformChange}
               style={{
                 width: '100%',
@@ -67,16 +75,12 @@ const DropSearch = () => {
                 color: '#e4e4e7',
                 borderRadius: '6px',
                 fontSize: '13px',
-                appearance: 'none',
-                backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' fill=\'currentColor\' viewBox=\'0 0 16 16%3E%3Cpath d=\'M2 5a1 1 0 0 1 1 1h6a1 1 0 0 1 0 2h-6a1 1 0 0 1-1-1zm0-3a1 1 0 0 1 1 1v6a1 1 0 0 1 0 2h-6a1 1 0 0 1-1-1zm0-3a1 1 0 0 1 1 1v6a1 1 0 0 1 0 2h-6a1 1 0 0 1-1-1%3E%3C/svg%3E")',
-                backgroundRepeat: 'no-repeat',
-                backgroundRight: '10px',
                 cursor: 'pointer',
               }}
             >
               <option value="all">All Platforms</option>
               {platforms.map((plat) => (
-                <option key={plat} value={plat.toLowerCase().replace(' ', '-')}>
+                <option key={plat} value={plat.toLowerCase().replace(/\s+/g, '-')}>
                   {plat}
                 </option>
               ))}
@@ -85,7 +89,7 @@ const DropSearch = () => {
           <div>
             <label style={{ display: 'block', marginBottom: '6px', fontSize: '12px', color: '#7b7b8a' }}>Genre</label>
             <select
-              value={selectedGenre === 'all' ? '' : selectedGenre}
+              value={selectedGenre}
               onChange={handleGenreChange}
               style={{
                 width: '100%',
@@ -95,10 +99,6 @@ const DropSearch = () => {
                 color: '#e4e4e7',
                 borderRadius: '6px',
                 fontSize: '13px',
-                appearance: 'none',
-                backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' fill=\'currentColor\' viewBox=\'0 0 16 16%3E%3Cpath d=\'M2 5a1 1 0 0 1 1 1h6a1 1 0 0 1 0 2h-6a1 1 0 0 1-1-1zm0-3a1 1 0 0 1 1 1v6a1 1 0 0 1 0 2h-6a1 1 0 0 1-1-1zm0-3a1 1 0 0 1 1 1v6a1 1 0 0 1 0 2h-6a1 1 0 0 1-1-1%3E%3C/svg%3E")',
-                backgroundRepeat: 'no-repeat',
-                backgroundRight: '10px',
                 cursor: 'pointer',
               }}
             >
@@ -136,13 +136,16 @@ const DropSearch = () => {
         <h4 style={{ margin: '0 0 8px 0', color: '#e4e4e7', fontSize: '13px' }}>Results ({filteredResults.length})</h4>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px' }}>
           {filteredResults.map((item) => (
-            <div
+            <Link
               key={item.id}
+              to={`/anime-details/${item.id}`}
               style={{
+                textDecoration: 'none',
                 background: 'linear-gradient(135deg, #1e1e2e 0%, #0a0a0f 100%)',
                 borderRadius: '8px',
                 overflow: 'hidden',
                 transition: 'transform 0.2s',
+                display: 'block',
               }}
             >
               <img
@@ -158,7 +161,7 @@ const DropSearch = () => {
                   {item.year}
                 </p>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

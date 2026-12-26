@@ -1,9 +1,8 @@
 import React from 'react';
-import { useSearchParams, useLocation } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 const PlatformFilter = () => {
-  const searchParams = useSearchParams();
-  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const currentPlatform = searchParams.get('platform') || 'all';
 
   const platforms = [
@@ -15,18 +14,14 @@ const PlatformFilter = () => {
     { value: 'apple', label: 'Apple TV' },
   ];
 
-  const handleChange = (e) => {
-    const platform = e.target.value;
-    const newSearchParams = new URLSearchParams(searchParams.toString());
+  const handleChange = (platform) => {
+    const newSearchParams = new URLSearchParams(searchParams);
     if (platform === 'all') {
       newSearchParams.delete('platform');
     } else {
       newSearchParams.set('platform', platform);
     }
-    const newUrl = `${location.pathname}?${newSearchParams.toString()}`;
-    window.history.pushState({ path: newUrl }, '', newUrl);
-    // In a real app, would use router.push or similar
-    window.dispatchEvent(new PopStateEvent('pop', { state: { path: newUrl } }));
+    setSearchParams(newSearchParams);
   };
 
   return (
@@ -38,6 +33,7 @@ const PlatformFilter = () => {
         {platforms.map((plat) => (
           <button
             key={plat.value}
+            type="button"
             style={{
               padding: '8px 16px',
               border: `1px solid ${currentPlatform === plat.value ? '#b5a8ff' : '#2a2a3e'}`,
@@ -50,7 +46,7 @@ const PlatformFilter = () => {
               transition: 'all 0.2s',
               whiteSpace: 'nowrap',
             }}
-            onClick={handleChange}
+            onClick={() => handleChange(plat.value)}
             aria-pressed={currentPlatform === plat.value}
             title={plat.label}
           >

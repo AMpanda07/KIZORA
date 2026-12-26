@@ -1,14 +1,38 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { apiFetch } from '../../utils/api';
+
+const fallbackTrending = [
+  { id: 1, title: 'Avengers: Doomsday', type: 'movie', year: '2026', platform: 'Netflix' },
+  { id: 2, title: 'Dune: Part Three', type: 'movie', year: '2026', platform: 'JioHotstar' },
+  { id: 3, title: 'King', type: 'movie', year: '2026', platform: 'Prime' },
+  { id: 4, title: 'The Further Mis-Adventures Of Cliff Booth', type: 'movie', year: '2026', platform: 'Netflix' },
+  { id: 5, title: '3 Body Problem Season 2', type: 'show', year: '2026', platform: 'Netflix' },
+];
 
 const TrendingCarousel = () => {
-  const trendingItems = [
-    { id: 1, title: 'Avengers: Doomsday', type: 'movie', year: '2026', platform: 'Netflix' },
-    { id: 2, title: 'Dune: Part Three', type: 'movie', year: '2026', platform: 'JioHotstar' },
-    { id: 3, title: 'King', type: 'movie', year: '2026', platform: 'Prime' },
-    { id: 4, title: 'The Further Mis-Adventures Of Cliff Booth', type: 'movie', year: '2026', platform: 'Netflix' },
-    { id: 5, title: '3 Body Problem Season 2', type: 'show', year: '2026', platform: 'Netflix' },
-  ];
+  const [trendingItems, setTrendingItems] = useState(fallbackTrending);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiFetch('/api/provider/trending', { signal: controller.signal })
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setTrendingItems(
+            data.slice(0, 8).map((item) => ({
+              id: item._id || item.malId || item.id,
+              title: item.title || 'Untitled',
+              type: item.format || 'TV',
+              year: item.releaseYear || '',
+              platform: item.status || 'Trending',
+              poster: item.coverImage || '',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   return (
     <div style={{ marginBottom: '24px' }}>
@@ -17,18 +41,21 @@ const TrendingCarousel = () => {
       </h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '16px' }}>
         {trendingItems.map((item) => (
-          <div
+          <Link
             key={item.id}
+            to={`/anime-details/${item.id}`}
             style={{
+              textDecoration: 'none',
               background: 'linear-gradient(135deg, #1e1e2e 0%, #0a0a0f 100%)',
               borderRadius: '12px',
               overflow: 'hidden',
               transition: 'transform 0.2s',
               width: '100%',
+              display: 'block',
             }}
           >
             <img
-              src={`/placeholder-${item.id}.jpg`}
+              src={item.poster || `/placeholder-${item.id}.jpg`}
               alt={item.title}
               style={{ width: '100%', height: '250px', objectFit: 'cover' }}
             />
@@ -50,7 +77,7 @@ const TrendingCarousel = () => {
                 {item.platform}
               </span>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>

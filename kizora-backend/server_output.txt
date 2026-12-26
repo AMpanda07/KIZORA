@@ -1,0 +1,294 @@
+◇ injected env (6) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+[DATABASE] Running in stateless API mode (No MongoDB connection required).
+[SERVER] KIZORA API running on 0.0.0.0:5000 (development)
+[SERVER] KIZORA API running on 0.0.0.0:5000 (development)
+[METADATA] request (animeId: 16498)
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[METADATA] Cache HIT: 16498
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[METADATA] Cache HIT: 16498
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 2
+[embeds] Resolving Episode 2...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 2
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 3
+[embeds] Resolving Episode 3...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 3
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] request (animeId: 101922)
+[WATCH] Anime: 101922 (Demon Slayer: Kimetsu no Yaiba)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] Cache HIT: 16498
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] Cache HIT: 16498
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 2
+[embeds] Resolving Episode 2...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 2
+[METADATA] Cache HIT: 16498
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 3
+[embeds] Resolving Episode 3...
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 3
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 3
+[STREAM] embeds (from cache)
+[METADATA] request (animeId: 1535)
+[METADATA] Request already in flight: 1535
+[WATCH] Anime: 1535 (Death Note)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] request (animeId: 16498)
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[METADATA] Cache HIT: 16498
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[METADATA] Cache HIT: 16498
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 2
+[embeds] Resolving Episode 2...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 2
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498 (Attack on Titan)
+[WATCH] Episode: 3
+[embeds] Resolving Episode 3...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 3
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] request (animeId: 101922)
+[WATCH] Anime: 101922 (Demon Slayer: Kimetsu no Yaiba)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] Cache HIT: 16498
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[METADATA] Cache HIT: 16498
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[METADATA] Cache HIT: 16498
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 2
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 3
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 16498
+[WATCH] Anime: 16498
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 101922
+[WATCH] Anime: 101922
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[SCHEDULE] Querying AniList for week offset 0 (2026-12-14 to 2026-12-20)
+[METADATA] request (animeId: 221222)
+[METADATA] Cache HIT: 221222
+[WATCH] Anime: 221222 (Window between us)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[animeworld] Resolving Episode 1...
+[METADATA] Cache HIT: 221222
+[aniwixi] Resolving Episode 1...
+[fetch-stream] Resolving Episode 1...
+[animeworldindia] Resolving Episode 1...
+[nekosia] Resolving Episode 1...
+[anime-streaming-boost] Resolving Episode 1...
+[animeverse] Resolving Episode 1...
+[STREAM FAILED] All providers failed for anime 221222 Ep 1
+[FALLBACK] All providers failed, using HLS CDN fallback for anime 221222 ep 1
+[FALLBACK] All providers failed, using HLS CDN fallback for anime 221222 ep 1
+[METADATA] Cache HIT: 221222
+[WATCH] Anime: 221222 (Window between us)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[animeworld] Resolving Episode 1...
+[fetch-stream] Resolving Episode 1...
+[METADATA] Cache HIT: 221222
+[animeworldindia] Resolving Episode 1...
+[nekosia] Resolving Episode 1...
+[anime-streaming-boost] Resolving Episode 1...
+[animeverse] Resolving Episode 1...
+[aniwixi] Resolving Episode 1...
+[STREAM FAILED] All providers failed for anime 221222 Ep 1
+[FALLBACK] All providers failed, using HLS CDN fallback for anime 221222 ep 1
+[FALLBACK] All providers failed, using HLS CDN fallback for anime 221222 ep 1
+[METADATA] request (animeId: 101922)
+[METADATA] Cache HIT: 101922
+[WATCH] Anime: 101922 (Demon Slayer: Kimetsu no Yaiba)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] Cache HIT: 101922
+[METADATA] request (animeId: 113415)
+[METADATA] Request already in flight: 113415
+[WATCH] Anime: 113415 (JUJUTSU KAISEN)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[METADATA] request (animeId: 21)
+[METADATA] Request already in flight: 21
+[WATCH] Anime: 21 (ONE PIECE)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] request (animeId: 101922)
+[METADATA] Request already in flight: 101922
+[METADATA] Falling back to Jikan: 101922
+[JIKAN] Attempt 1/2: 101922
+[METADATA] Request already in flight: 101922
+[METADATA] Request already in flight: 101922
+[JIKAN] Received timeout, retrying in 2s
+[JIKAN] Attempt 2/2: 101922
+[METADATA] Request already in flight: 101922
+[METADATA] Request already in flight: 101922
+[METADATA] Falling back to AniWixi: 101922
+[WATCH] Anime: 101922 (Anime 101922)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[METADATA] request (animeId: 101922)
+[METADATA] Request already in flight: 101922
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] Cache HIT: 101922
+[WATCH] Anime: 101922 (Demon Slayer: Kimetsu no Yaiba)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[STREAM SUCCESS] Provider: embeds | Ep: 1
+[METADATA] Cache HIT: 101922
+[WATCH] Anime: 101922
+[WATCH] Episode: 1
+[STREAM] embeds (from cache)
+[METADATA] Cache HIT: 101922
+[METADATA] Cache HIT: 101922
+[WATCH] Anime: 101922 (Demon Slayer: Kimetsu no Yaiba)
+[WATCH] Episode: 1
+[embeds] Resolving Episode 1...
+[METADATA] Cache HIT: 101922
+[METADATA] Cache HIT: 101922
+[embeds] Dropping blocklisted host: vidsrc-xyz-alt (vidsrc.xyz)
+[METADATA] Cache HIT: 101922
+[STREAM SUCCESS] Provider: embeds | Ep: 1

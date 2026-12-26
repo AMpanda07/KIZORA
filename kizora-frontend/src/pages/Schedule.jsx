@@ -1,10 +1,11 @@
-import React from 'react';
-import { useTheme, useSettings } from '../providers';
+import React, { useEffect, useState } from 'react';
+import { useSettings } from '../providers';
+import { apiFetch } from '../utils/api';
 
 const Schedule = () => {
   const { textColor, background } = useSettings();
 
-  const airingSchedule = [
+  const fallbackSchedule = [
     { id: 1, title: 'Dr. Stone: Ryusui', day: 'Friday', time: '7:00 PM', episode: 'Episode 2', platform: 'Crunchyroll' },
     { id: 2, title: 'Kono Oto Tomare!: Sounds of Life', day: 'Friday', time: '8:00 PM', episode: 'Episode 4', platform: 'Crunchyroll' },
     { id: 3, title: 'Overgeared', day: 'Saturday', time: '6:00 PM', episode: 'Episode 3', platform: 'Crunchyroll' },
@@ -12,6 +13,35 @@ const Schedule = () => {
     { id: 5, title: 'Firefly Wedding', day: 'Sunday', time: '6:00 PM', episode: 'Episode 1', platform: 'Crunchyroll' },
     { id: 6, title: 'Dr. Stone: Ryusui', day: 'Sunday', time: '8:00 PM', episode: 'Episode 3', platform: 'Crunchyroll' },
   ];
+
+  const [airingSchedule, setAiringSchedule] = useState(fallbackSchedule);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiFetch('/api/provider/schedule', { signal: controller.signal })
+      .then((data) => {
+        if (Array.isArray(data?.days)) {
+          const flattened = [];
+          for (const dayObj of data.days) {
+            for (const ev of dayObj.events || []) {
+              flattened.push({
+                id: ev.id || `${dayObj.weekday}-${ev.title}`,
+                title: ev.title,
+                day: dayObj.weekday,
+                time: ev.airingTime || 'TBA',
+                episode: `Episode ${ev.episode ?? '?'}`,
+                platform: 'AniList Live',
+              });
+            }
+          }
+          if (flattened.length > 0) setAiringSchedule(flattened.slice(0, 18));
+        }
+      })
+      .catch(() => {
+        /* keep fallback schedule if backend is unavailable */
+      });
+    return () => controller.abort();
+  }, []);
 
   return (
     <div style={{ minHeight: '100vh', background: background, color: textColor }}>

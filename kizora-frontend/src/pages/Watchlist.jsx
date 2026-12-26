@@ -1,8 +1,10 @@
 import React from 'react';
-import { useTheme, useSettings } from '../providers';
+import { useNavigate } from 'react-router-dom';
+import { useSettings } from '../providers';
 
 const Watchlist = () => {
   const { textColor, background } = useSettings();
+  const navigate = useNavigate();
 
   const watchlist = [
     { id: 1, title: 'Avengers: Doomsday', type: 'movie', platforms: ['Netflix'], progress: 8, total: 12 },
@@ -54,6 +56,7 @@ const Watchlist = () => {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: '#7b7b8a' }}>{item.progress}/{item.total} eps</span>
                   <button
+                    onClick={() => navigate(`/watch/${item.id}?episode=${item.progress}`)}
                     style={{
                       padding: '4px 8px',
                       background: '#b5a8ff',

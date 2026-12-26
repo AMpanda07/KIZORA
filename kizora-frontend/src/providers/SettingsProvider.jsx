@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 const SettingsContext = createContext();
 
@@ -9,8 +9,12 @@ export const SettingsProvider = ({ children }) => {
     background: '#0a0a0f',
   });
 
+  const updateSettings = (patch) => {
+    setSettings((prev) => ({ ...prev, ...patch }));
+  };
+
   return (
-    <SettingsContext.Provider value={settings}>
+    <SettingsContext.Provider value={{ ...settings, updateSettings }}>
       {children}
     </SettingsContext.Provider>
   );

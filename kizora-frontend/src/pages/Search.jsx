@@ -1,15 +1,49 @@
-import React, { useState } from 'react';
-import { useSearchParams, useLocation, useNavigate } from 'react-router-dom';
-import { useTheme, useSettings } from '../providers';
+import React, { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useSettings } from '../providers';
+import { apiFetch } from '../utils/api';
 
 const Search = () => {
-  const { searchParams, location } = useSearchParams();
-  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { textColor, background } = useSettings();
-  
+
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [selectedPlatform, setSelectedPlatform] = useState(searchParams.get('platform') || '');
   const [selectedGenre, setSelectedGenre] = useState(searchParams.get('genre') || '');
+  const [liveResults, setLiveResults] = useState(null);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setLiveResults(null);
+      return undefined;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      apiFetch(`/api/provider/search?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal })
+        .then((data) => {
+          if (Array.isArray(data)) {
+            setLiveResults(
+              data.map((item) => ({
+                id: item._id || item.malId || item.id,
+                title: item.title || 'Untitled',
+                year: item.releaseYear || '',
+                platforms: [item.format || 'TV'],
+                genre: (item.genres && item.genres[0]) || '',
+                poster: item.coverImage || '',
+              }))
+            );
+          }
+        })
+        .catch(() => {
+          setLiveResults(null);
+        });
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
 
   const platforms = [
     { value: '', label: 'All Platforms' },
@@ -30,40 +64,43 @@ const Search = () => {
   ];
 
   const handlePlatformChange = (e) => {
-    setSelectedPlatform(e.target.value);
-    const newUrl = updateSearchParams({ platform: e.target.value });
-    navigate(newUrl, { replace: true });
+    const val = e.target.value;
+    setSelectedPlatform(val);
+    updateSearchParams({ platform: val });
   };
 
   const handleGenreChange = (e) => {
-    setSelectedGenre(e.target.value);
-    const newUrl = updateSearchParams({ genre: e.target.value });
-    navigate(newUrl, { replace: true });
+    const val = e.target.value;
+    setSelectedGenre(val);
+    updateSearchParams({ genre: val });
   };
 
   const updateSearchParams = (params) => {
-    const current = new URLSearchParams(location.search);
+    const current = new URLSearchParams(searchParams);
     Object.entries(params).forEach(([key, value]) => {
       if (value) current.set(key, value);
       else current.delete(key);
     });
-    current.set('q', query);
-    return current.toString();
+    if (query) current.set('q', query);
+    else current.delete('q');
+    setSearchParams(current, { replace: true });
   };
 
   const filteredResults = [
     { id: 1, title: 'Avengers: Doomsday', year: '2026', platforms: ['Netflix'], genre: 'Action' },
     { id: 2, title: 'Dune: Part Three', year: '2026', platforms: ['JioHotstar'], genre: 'Sci-Fi' },
-    { id: 3, title: 'King', year: '2026', platforms: ['Prime'], genre: 'Drama' },
+    { id: 3, title: 'King', year: '2026', platforms: ['Prime Video'], genre: 'Drama' },
     { id: 4, title: 'The Further Mis-Adventures', year: '2026', platforms: ['Netflix'], genre: 'Adventure' },
     { id: 5, title: '3 Body Problem 2', year: '2026', platforms: ['Netflix'], genre: 'Sci-Fi' },
     { id: 6, title: 'Nikitha', year: '2026', platforms: ['JioHotstar'], genre: 'Drama' },
   ];
 
-  const results = filteredResults.filter((item) => {
-    const matchesQuery = query === '' || item.title.toLowerCase().includes(query.toLowerCase());
-    const matchesPlatform = !selectedPlatform || item.platforms.includes(selectedPlatform);
-    const matchesGenre = !selectedGenre || item.genre === selectedGenre;
+  const results = (liveResults || filteredResults).filter((item) => {
+    const matchesQuery = liveResults ? true : query.trim() === '' || item.title.toLowerCase().includes(query.trim().toLowerCase());
+    const matchesPlatform =
+      !selectedPlatform ||
+      item.platforms.some((p) => p.toLowerCase().replace(/\s+/g, '-') === selectedPlatform.toLowerCase());
+    const matchesGenre = !selectedGenre || item.genre.toLowerCase() === selectedGenre.toLowerCase();
     return matchesQuery && matchesPlatform && matchesGenre;
   });
 
@@ -75,7 +112,13 @@ const Search = () => {
             Search Results{' &hellip;'}
           </h2>
           
-          <form style={{ background: 'rgba(42, 42, 62, 0.5)', padding: '16px', borderRadius: '8px' }}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              updateSearchParams({ q: query });
+            }}
+            style={{ background: 'rgba(42, 42, 62, 0.5)', padding: '16px', borderRadius: '8px' }}
+          >
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
               <input
                 type="text"
@@ -182,9 +225,12 @@ const Search = () => {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '16px' }}>
           {results.map((item) => (
-            <div
+            <Link
               key={item.id}
+              to={`/anime-details/${item.id}`}
               style={{
+                textDecoration: 'none',
+                display: 'block',
                 background: 'linear-gradient(135deg, #1e1e2e 0%, #0a0a0f 100%)',
                 borderRadius: '8px',
                 overflow: 'hidden',
@@ -192,7 +238,7 @@ const Search = () => {
               }}
             >
               <img
-                src={`/placeholder-${item.id}.jpg`}
+                src={item.poster || `/placeholder-${item.id}.jpg`}
                 alt={item.title}
                 style={{ width: '100%', height: '220px', objectFit: 'cover' }}
               />
@@ -214,7 +260,7 @@ const Search = () => {
                   {item.platforms.join(', ')}
                 </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </main>

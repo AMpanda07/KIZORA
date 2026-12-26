@@ -1,9 +1,9 @@
 import React from 'react';
-import { useTheme, useSettings, useAuth } from '../providers';
+import { useSettings, useAuth } from '../providers';
 
 const Profile = () => {
   const { textColor, background } = useSettings();
-  const { user, logout } = useAuth();
+  const { user, login, logout } = useAuth();
 
   return (
     <div style={{ minHeight: '100vh', background: background, color: textColor }}>
@@ -41,6 +41,7 @@ const Profile = () => {
             <h3 style={{ margin: '0 0 16px 0', color: '#e4e4e7', fontSize: '16px' }}>Sign In / Sign Up</h3>
             <p style={{ margin: '8px 0', color: '#7b7b8a' }}>Access your watchlist and preferences</p>
             <button
+              onClick={() => login({ email: 'user@kizora.app' })}
               style={{
                 width: '100%',
                 padding: '12px',

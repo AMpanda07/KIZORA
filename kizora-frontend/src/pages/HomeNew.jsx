@@ -1,27 +1,48 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import PlatformFilter from '../components/layout/PlatformFilter';
 import TrendingCarousel from '../components/layout/TrendingCarousel';
 import Advertisement from '../components/common/Advertisement';
 import DropSearch from '../components/navigation/DropSearch';
-import { useSearchParams, useLocation } from 'react-router-dom';
+import { apiFetch } from '../utils/api';
+
+const fallbackReleases = [
+  { id: 1, title: 'Avengers: Doomsday', type: 'movie', year: '2026', platforms: ['Netflix'], genre: 'Action' },
+  { id: 2, title: 'Dune: Part Three', type: 'movie', year: '2026', platforms: ['JioHotstar'], genre: 'Sci-Fi' },
+  { id: 3, title: 'King', type: 'movie', year: '2026', platforms: ['Prime'], genre: 'Drama' },
+  { id: 4, title: 'The Further Mis-Adventures', type: 'movie', year: '2026', platforms: ['Netflix'], genre: 'Adventure' },
+  { id: 5, title: '3 Body Problem Season 2', type: 'show', year: '2026', platforms: ['Netflix'], genre: 'Sci-Fi' },
+  { id: 6, title: 'Nikitha', type: 'movie', year: '2026', platforms: ['JioHotstar'], genre: 'Drama' },
+  { id: 7, title: 'Eetha', type: 'movie', year: '2026', platforms: ['Prime'], genre: 'Drama' },
+  { id: 8, title: 'Athimanoharam', type: 'movie', year: '2026', platforms: ['Netflix'], genre: 'Thriller' },
+];
 
 const HomeNew = () => {
-  const searchParams = useSearchParams();
-  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const platform = searchParams.get('platform') || 'all';
+  const [newReleases, setNewReleases] = useState(fallbackReleases);
 
-  // Simulated data inspired by moctale.in content
-  const newReleases = [
-    { id: 1, title: 'Avengers: Doomsday', type: 'movie', year: '2026', platforms: ['Netflix'], genre: 'Action' },
-    { id: 2, title: 'Dune: Part Three', type: 'movie', year: '2026', platforms: ['JioHotstar'], genre: 'Sci-Fi' },
-    { id: 3, title: 'King', type: 'movie', year: '2026', platforms: ['Prime'], genre: 'Drama' },
-    { id: 4, title: 'The Further Mis-Adventures', type: 'movie', year: '2026', platforms: ['Netflix'], genre: 'Adventure' },
-    { id: 5, title: '3 Body Problem Season 2', type: 'show', year: '2026', platforms: ['Netflix'], genre: 'Sci-Fi' },
-    { id: 6, title: 'Nikitha', type: 'movie', year: '2026', platforms: ['JioHotstar'], genre: 'Drama' },
-    { id: 7, title: 'Eetha', type: 'movie', year: '2026', platforms: ['Prime'], genre: 'Drama' },
-    { id: 8, title: 'Athimanoharam', type: 'movie', year: '2026', platforms: ['Netflix'], genre: 'Thriller' },
-  ];
+  useEffect(() => {
+    const controller = new AbortController();
+    apiFetch('/api/provider/recent', { signal: controller.signal })
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setNewReleases(
+            data.slice(0, 8).map((item) => ({
+              id: item._id || item.malId || item.id,
+              title: item.title || 'Untitled',
+              type: item.format || 'TV',
+              year: item.releaseYear || '',
+              platforms: [item.status || 'Ongoing'],
+              genre: (item.genres && item.genres[0]) || 'Anime',
+              poster: item.coverImage || '',
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   const editorPicks = [
     { id: 1, title: 'Bicycle Thieves', type: 'movie', year: '1948', platforms: ['Classic'] },
@@ -32,7 +53,7 @@ const HomeNew = () => {
     <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #0a0a0f 0%, #11111a 100%)' }}>
       <nav style={{ padding: '20px', background: 'rgba(10, 10, 15, 0.8)', backdropFilter: 'blur(10px)' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Link to="/" style={{ textDecoration: 'none', color: '#b5a8ff', fontSize: '24px', fontWeight: '700', letterSpacing: '1x' }}>
+          <Link to="/" style={{ textDecoration: 'none', color: '#b5a8ff', fontSize: '24px', fontWeight: '700', letterSpacing: '1px' }}>
             KIZORA
           </Link>
           <PlatformFilter />
@@ -48,19 +69,28 @@ const HomeNew = () => {
             <h3 style={{ margin: '0 0 16px 0', color: '#e4e4e7', fontSize: '14px', fontWeight: '500' }}>
               New Releases
             </h3>
-            {newReleases.map((item) => (
-              <div
+            {(platform === 'all'
+              ? newReleases
+              : newReleases.filter((item) =>
+                  item.platforms.some((p) => p.toLowerCase().replace(/\s+/g, '-') === platform)
+                )
+            ).map((item) => (
+              <Link
                 key={item.id}
+                to={`/anime-details/${item.id}`}
                 style={{
+                  textDecoration: 'none',
+                  display: 'block',
                   background: 'linear-gradient(135deg, #1e1e2e 0%, #0a0a0f 100%)',
                   borderRadius: '12px',
                   overflow: 'hidden',
                   transition: 'transform 0.2s',
                   width: '100%',
+                  marginBottom: '16px',
                 }}
               >
                 <img
-                  src={`/placeholder-${item.id}.jpg`}
+                  src={item.poster || `/placeholder-${item.id}.jpg`}
                   alt={item.title}
                   style={{ width: '100%', height: '280px', objectFit: 'cover' }}
                 />
@@ -82,7 +112,7 @@ const HomeNew = () => {
                     {item.platforms.join(', ')}
                   </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
 

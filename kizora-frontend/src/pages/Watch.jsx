@@ -1,33 +1,56 @@
-import React from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import { useTheme, useSettings } from '../providers';
-import { useEffect, useState } from 'react';
+import { apiFetch } from '../utils/api';
 
 const Watch = () => {
   const { animeId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const { toggleTheme } = useTheme();
-  const { primaryAccent, textColor, background } = useSettings();
-  
+  const { textColor, background } = useSettings();
+  const videoRef = useRef(null);
+
   const [currentEpisode, setCurrentEpisode] = useState(1);
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isLightsOut, setIsLightsOut] = useState(false);
+  const [streamData, setStreamData] = useState(null);
+  const [animeInfo, setAnimeInfo] = useState(null);
 
-  // Mock anime data inspired by moctale.in structure
   const animeData = {
-    id: parseInt(animeId) || 1,
-    title: 'Sample Anime',
-    episodes: 12,
-    status: 'Currently Airing',
-    rating: '8.4',
+    id: parseInt(animeId, 10) || 1,
+    title: animeInfo?.title || 'Sample Anime',
+    episodes: parseInt(animeInfo?.totalEpisodes || animeInfo?.episodes, 10) || 12,
+    status: animeInfo?.status || 'Currently Airing',
+    rating: animeInfo?.score || '8.4',
     popularity: '#1 Trending',
-    genres: ['Action', 'Adventure', 'Fantasy'],
+    genres: animeInfo?.genres || ['Action', 'Adventure', 'Fantasy'],
     description:
+      animeInfo?.synopsis ||
       'A young protagonist discovers a mysterious power that could change the fate of the world. As dark forces gather, they must embark on a perilous journey to master their new abilities and uncover the truth about their origin.',
-    poster: '/placeholder-1.jpg',
-    background: '/placeholder-bg.jpg',
+    poster: animeInfo?.coverImage || '/placeholder-1.jpg',
+    background: animeInfo?.bannerImage || '/placeholder-bg.jpg',
   };
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiFetch(`/api/provider/info/${encodeURIComponent(animeId)}`, { signal: controller.signal })
+      .then((data) => {
+        if (data && !data.error) setAnimeInfo(data);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [animeId]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiFetch(`/api/provider/stream/${encodeURIComponent(animeId)}/${currentEpisode}`, { signal: controller.signal })
+      .then((data) => {
+        if (data?.success && data.url) setStreamData(data);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [animeId, currentEpisode]);
 
   const episodes = Array.from({ length: animeData.episodes }, (_, i) => ({
     id: i + 1,
@@ -44,30 +67,41 @@ const Watch = () => {
   }, [location.search]);
 
   const handleEpisodeChange = (episodeId, direction) => {
-    let newEpisode = currentEpisode + direction;
+    let newEpisode = direction === 0 ? episodeId : currentEpisode + direction;
     if (newEpisode < 1) newEpisode = animeData.episodes;
     if (newEpisode > animeData.episodes) newEpisode = 1;
     setCurrentEpisode(newEpisode);
-    
+
     const newUrl = `${location.pathname}?episode=${newEpisode}`;
     navigate(newUrl, { replace: true });
   };
 
-  const toggleThemeHandler = () => {
-    toggleTheme();
-    // Apply theater/lights out styles
-    if (isTheaterMode) {
-      setIsTheaterMode(false);
-    }
-    if (isLightsOut) {
-      setIsLightsOut(false);
-    }
-  };
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key.toLowerCase() === 't') {
+        setIsTheaterMode((prev) => !prev);
+      } else if (e.key.toLowerCase() === 'l') {
+        setIsLightsOut((prev) => !prev);
+      } else if (e.key === 'ArrowLeft') {
+        handleEpisodeChange(currentEpisode, -1);
+      } else if (e.key === 'ArrowRight') {
+        handleEpisodeChange(currentEpisode, 1);
+      } else if (e.code === 'Space' && videoRef.current) {
+        e.preventDefault();
+        if (videoRef.current.paused) videoRef.current.play();
+        else videoRef.current.pause();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   return (
-    <div style={{ 
-      minHeight: '100vh', 
-      background: background,
+    <div style={{
+      minHeight: '100vh',
+      background: isLightsOut ? '#000000' : background,
       color: textColor,
       transition: 'background 0.3s, color 0.3s'
     }}>
@@ -120,7 +154,7 @@ const Watch = () => {
 
       <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '24px' }}>
         {/* Anime Info & Player Area */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px', marginBottom: '32px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isTheaterMode ? '1fr' : '1fr 1fr', gap: '32px', marginBottom: '32px' }}>
           
           {/* Info Sidebar */}
           <div>
@@ -195,21 +229,31 @@ const Watch = () => {
               aspectRatio: '16/9',
               marginBottom: '24px',
             }}>
-              <video
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  background: '#000',
-                }}
-                controls
-              >
-                <source
-                  src="/sample-video.mp4"
-                  type="video/mp4"
+              {streamData?.url && streamData.isIframe !== false ? (
+                <iframe
+                  key={streamData.url}
+                  src={streamData.url}
+                  title={`${animeData.title} Episode ${currentEpisode}`}
+                  allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                  allowFullScreen
+                  style={{ width: '100%', height: '100%', border: 'none' }}
                 />
-                Your browser does not support the video tag.
-              </video>
+              ) : (
+                <video
+                  key={streamData?.url || '/sample-video.mp4'}
+                  ref={videoRef}
+                  src={streamData?.url || '/sample-video.mp4'}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    background: '#000',
+                  }}
+                  controls
+                >
+                  Your browser does not support the video tag.
+                </video>
+              )}
             </div>
 
             {/* Progress Bar */}
@@ -226,6 +270,7 @@ const Watch = () => {
 
             {/* Episode Selector */}
             <select
+              value={currentEpisode}
               style={{
                 width: '100%',
                 padding: '8px',
