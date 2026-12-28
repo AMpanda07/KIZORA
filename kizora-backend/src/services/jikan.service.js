@@ -2,7 +2,7 @@ const axios = require('axios');
 const { anilistPost } = require('../utils/anilistClient');
 
 const JIKAN_BASE = 'https://api.jikan.moe/v4';
-const CACHE_TTL_MS = 15 * 60 * 1000;
+const CACHE_TTL_MS = 5 * 60 * 1000;
 const cache = new Map();
 
 const getCached = (key) => {

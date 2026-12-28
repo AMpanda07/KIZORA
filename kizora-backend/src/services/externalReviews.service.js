@@ -4,7 +4,7 @@ const { getTrendingMovies, isTmdbConfigured } = require('./tmdb.service');
 const JIKAN_BASE_URL = 'https://api.jikan.moe/v4';
 const ANILIST_URL = 'https://graphql.anilist.co';
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
-const CACHE_TTL = 15 * 60 * 1000;
+const CACHE_TTL = 5 * 60 * 1000;
 
 const reviewCache = new Map();
 const reviewByIdCache = new Map();

@@ -5,7 +5,7 @@ const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p';
 const ITUNES_TOP_MOVIES_URL = 'https://itunes.apple.com/us/rss/topmovies/limit=50/json';
 const ITUNES_LOOKUP_URL = 'https://itunes.apple.com/lookup';
 const ANILIST_URL = 'https://graphql.anilist.co';
-const TMDB_CACHE_TTL = 60 * 60 * 1000;
+const TMDB_CACHE_TTL = 5 * 60 * 1000;
 const tmdbCache = new Map();
 
 const FALLBACK_MOVIE_GENRES = [
@@ -258,7 +258,7 @@ const getTrendingMovies = async ({ page = 1 } = {}) => {
       pagination: al.pagination,
     };
   }
-  const data = await tmdbRequest('/trending/movie/week', { page });
+  const data = await tmdbRequest('/trending/movie/day', { page });
   return {
     configured: true,
     results: (data.results || []).map(normalizeTmdbMovie).filter(Boolean),

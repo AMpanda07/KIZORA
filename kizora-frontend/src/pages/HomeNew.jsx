@@ -11,31 +11,61 @@ const HomeNew = () => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const controller = new AbortController();
-    setLoading(true);
-    setError('');
+    let activeController = null;
+    let lastFetchedAt = 0;
 
-    Promise.allSettled([
-      apiFetch('/api/discovery/home', { signal: controller.signal }),
-      apiFetch('/api/schedule?weekOffset=0&timezone=Asia/Kolkata', { signal: controller.signal }),
-    ])
-      .then(([homeRes, schedRes]) => {
-        if (homeRes.status === 'fulfilled') {
-          setData(homeRes.value);
-        } else if (homeRes.reason?.name !== 'AbortError') {
-          setError(homeRes.reason?.message || 'Unable to load discovery feed.');
-        }
+    const loadHomeFeed = (isBackground = false) => {
+      if (activeController) activeController.abort();
+      const controller = new AbortController();
+      activeController = controller;
+      if (!isBackground) {
+        setLoading(true);
+        setError('');
+      }
 
-        if (schedRes.status === 'fulfilled' && Array.isArray(schedRes.value?.days)) {
-          const today = schedRes.value.days.find((d) => d.isToday) || schedRes.value.days[0];
-          setSchedulePreview((today?.events || []).slice(0, 6));
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
+      Promise.allSettled([
+        apiFetch('/api/discovery/home', { signal: controller.signal }),
+        apiFetch('/api/schedule?weekOffset=0&timezone=Asia/Kolkata', { signal: controller.signal }),
+      ])
+        .then(([homeRes, schedRes]) => {
+          lastFetchedAt = Date.now();
+          if (homeRes.status === 'fulfilled') {
+            setData(homeRes.value);
+            setError('');
+          } else if (!isBackground && homeRes.reason?.name !== 'AbortError') {
+            setError(homeRes.reason?.message || 'Unable to load discovery feed.');
+          }
 
-    return () => controller.abort();
+          if (schedRes.status === 'fulfilled' && Array.isArray(schedRes.value?.days)) {
+            const today = schedRes.value.days.find((d) => d.isToday) || schedRes.value.days[0];
+            setSchedulePreview((today?.events || []).slice(0, 6));
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted && !isBackground) setLoading(false);
+        });
+    };
+
+    loadHomeFeed(false);
+
+    const intervalId = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadHomeFeed(true);
+      }
+    }, 3 * 60 * 1000);
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetchedAt > 90 * 1000) {
+        loadHomeFeed(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (activeController) activeController.abort();
+    };
   }, []);
 
   const spotlight = data?.spotlight;

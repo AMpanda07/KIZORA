@@ -34,8 +34,10 @@ exports.getHomeDiscovery = async (req, res) => {
     const extRev = latestExternalReviews.status === 'fulfilled' ? latestExternalReviews.value : [];
     const mergedReviews = [...localRev, ...extRev].slice(0, 6);
 
+    res.set('Cache-Control', 'no-store');
     return res.status(200).json({
       success: true,
+      generatedAt: new Date().toISOString(),
       tmdbConfigured: tmdb.isTmdbConfigured() || trendingMovies.length > 0,
       spotlight: trendingAnime[0] || seasonalAnime[0] || trendingMovies[0] || null,
       trendingAnime,
