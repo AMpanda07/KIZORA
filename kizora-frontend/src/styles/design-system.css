@@ -110,6 +110,13 @@ img {
   gap: 8px;
 }
 
+.kz-brand-logo {
+  height: 26px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
 .kz-nav-links {
   display: flex;
   align-items: center;

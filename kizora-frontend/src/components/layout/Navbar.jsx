@@ -13,8 +13,12 @@ const Navbar = () => {
   return (
     <header className="kz-nav">
       <div className="kz-container kz-nav-inner">
-        <Link to="/" className="kz-brand" onClick={closeMenu}>
-          KIZORA
+        <Link to="/" className="kz-brand" aria-label="KIZORA Home" onClick={closeMenu}>
+          <img
+            src={theme === 'dark' ? '/logo-dark.png' : '/logo-light.png'}
+            alt="KIZORA"
+            className="kz-brand-logo"
+          />
         </Link>
 
         <nav className={`kz-nav-links ${menuOpen ? 'open' : ''}`} aria-label="Main navigation">
