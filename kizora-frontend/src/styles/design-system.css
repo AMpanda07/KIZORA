@@ -1,22 +1,22 @@
 :root,
 [data-theme='dark'] {
-  --kz-bg: #07060a;
-  --kz-bg-elevated: #0f0d14;
-  --kz-surface: #17131d;
-  --kz-surface-hover: #211a29;
-  --kz-border: rgba(225, 29, 72, 0.18);
-  --kz-border-strong: rgba(244, 63, 94, 0.42);
-  --kz-text: #f3eff5;
-  --kz-text-muted: #a699ad;
-  --kz-text-dim: #73657b;
-  --kz-accent: #e11d48;
-  --kz-accent-strong: #be123c;
-  --kz-accent-glow: rgba(225, 29, 72, 0.28);
-  --kz-accent-soft: rgba(225, 29, 72, 0.14);
-  --kz-rose: #fb7185;
+  --kz-bg: #090A10;
+  --kz-bg-elevated: #12141E;
+  --kz-surface: #171925;
+  --kz-surface-hover: #1E2130;
+  --kz-border: #292B38;
+  --kz-border-strong: rgba(220, 20, 60, 0.45);
+  --kz-text: #E8E8EF;
+  --kz-text-muted: #9295A5;
+  --kz-text-dim: #6C7082;
+  --kz-accent: #DC143C;
+  --kz-accent-strong: #FF4969;
+  --kz-accent-glow: rgba(220, 20, 60, 0.3);
+  --kz-accent-soft: rgba(220, 20, 60, 0.14);
+  --kz-rose: #FF4969;
   --kz-amber: #fbbf24;
   --kz-emerald: #34d399;
-  --kz-shadow: 0 16px 42px rgba(0, 0, 0, 0.6), 0 0 24px rgba(225, 29, 72, 0.08);
+  --kz-shadow: 0 16px 42px rgba(0, 0, 0, 0.58), 0 0 24px rgba(220, 20, 60, 0.08);
 }
 
 [data-theme='light'] {
@@ -576,7 +576,7 @@ img {
     padding: 0 14px;
   }
   .kz-main {
-    padding: 18px 0 48px;
+    padding: 18px 0 calc(88px + env(safe-area-inset-bottom));
   }
   .kz-brand-logo {
     height: 21px;

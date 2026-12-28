@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider, SettingsProvider, AuthProvider, WatchlistProvider } from './providers';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+import MobileBottomNav from './components/layout/MobileBottomNav';
 import ProtectedRoute from './components/common/ProtectedRoute';
 
 import HomeNew from './pages/HomeNew';
@@ -58,6 +59,7 @@ const App = () => {
                   <Route path="*" element={<NotFound />} />
                 </Routes>
                 <Footer />
+                <MobileBottomNav />
               </div>
             </WatchlistProvider>
           </SettingsProvider>

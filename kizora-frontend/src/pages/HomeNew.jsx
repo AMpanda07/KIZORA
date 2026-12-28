@@ -3,6 +3,11 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
 import MediaCard from '../components/common/MediaCard';
 import PosterImage from '../components/common/PosterImage';
+import HomeHero from '../components/home/HomeHero';
+import HomeSectionHeader from '../components/home/HomeSectionHeader';
+import ReviewCard from '../components/home/ReviewCard';
+import UpcomingReleaseCard from '../components/home/UpcomingReleaseCard';
+import '../styles/home-redesign.css';
 
 const HomeNew = () => {
   const [data, setData] = useState(null);
@@ -68,99 +73,68 @@ const HomeNew = () => {
     };
   }, []);
 
-  const spotlight = data?.spotlight;
   const trendingAnime = data?.trendingAnime || [];
   const trendingMovies = data?.trendingMovies || [];
   const seasonalAnime = data?.seasonalAnime || [];
-  const upcomingReleases = [...(data?.upcomingAnime || []).slice(0, 6), ...(data?.upcomingMovies || []).slice(0, 6)];
+  const upcomingReleases = [...(data?.upcomingMovies || []).slice(0, 4), ...(data?.upcomingAnime || []).slice(0, 4)];
   const latestReviews = data?.latestReviews || [];
   const recommended = seasonalAnime.slice(6, 12).length ? seasonalAnime.slice(6, 12) : trendingAnime.slice(6, 12);
+
+  const featuredItems = [
+    ...trendingMovies.slice(0, 2),
+    ...(data?.spotlight ? [data.spotlight] : []),
+    ...trendingAnime.slice(0, 2),
+  ]
+    .filter(Boolean)
+    .filter((item, idx, arr) => arr.findIndex((x) => `${x.mediaType}-${x.id}` === `${item.mediaType}-${item.id}`) === idx)
+    .slice(0, 4);
 
   return (
     <div className="kz-container kz-main">
       {error && <div className="kz-alert kz-alert-error">{error}</div>}
 
-      {/* 1. Hero Spotlight */}
+      {/* 1. Featured Hero */}
       {loading ? (
-        <div className="kz-skeleton" style={{ height: '360px', marginBottom: '44px' }} />
-      ) : spotlight ? (
-        <section className="kz-hero" aria-label="Featured spotlight">
-          {(spotlight.banner || spotlight.poster) && (
-            <img
-              className="kz-hero-bg"
-              src={spotlight.banner || spotlight.poster}
-              alt=""
-              referrerPolicy="no-referrer"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
-          )}
-          <div className="kz-hero-scrim" />
-          <div className="kz-hero-content">
-            <span className="kz-badge">Spotlight • {spotlight.mediaType === 'movie' ? 'Movie' : 'Anime'}</span>
-            <h1 className="kz-hero-title">{spotlight.title}</h1>
-            <p className="kz-hero-desc">{spotlight.synopsis || 'Explore ratings, community reviews, and details.'}</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-              <Link to={`/${spotlight.mediaType}/${spotlight.id}`} className="kz-btn kz-btn-primary">
-                View Details &amp; Reviews
-              </Link>
-              <Link to="/anime" className="kz-btn">
-                Discover Anime
-              </Link>
-              <Link to="/movies" className="kz-btn">
-                Discover Movies
-              </Link>
-            </div>
-          </div>
-        </section>
-      ) : null}
+        <div className="kz-skeleton" style={{ height: '380px', marginBottom: '36px', borderRadius: '22px' }} />
+      ) : (
+        <HomeHero items={featuredItems} />
+      )}
 
-      {/* 2. Trending Anime */}
+      {/* 2. Trending Movies */}
       <section className="kz-section">
-        <div className="kz-section-head">
-          <h2 className="kz-section-title">Trending Anime</h2>
-          <Link to="/anime" className="kz-link-more">
-            Browse All Anime →
-          </Link>
-        </div>
-        {loading ? (
-          <div className="kz-grid">
+        <HomeSectionHeader title="Trending Movies" to="/movies" linkLabel="See All" />
+        {!loading && data && !data.tmdbConfigured && trendingMovies.length === 0 ? (
+          <div className="kz-panel" style={{ color: 'var(--kz-text-muted)' }}>
+            Trending movies are currently unavailable. Check back shortly.
+          </div>
+        ) : loading ? (
+          <div className="kzh-carousel">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="kz-skeleton" style={{ aspectRatio: '2 / 3' }} />
             ))}
           </div>
         ) : (
-          <div className="kz-grid">
-            {trendingAnime.slice(0, 6).map((item) => (
-              <MediaCard key={`anime-${item.id}`} item={item} />
+          <div className="kzh-carousel">
+            {trendingMovies.slice(0, 6).map((item) => (
+              <MediaCard key={`movie-${item.id}`} item={item} showBookmark />
             ))}
           </div>
         )}
       </section>
 
-      {/* 3. Trending Movies */}
+      {/* 3. Trending Anime */}
       <section className="kz-section">
-        <div className="kz-section-head">
-          <h2 className="kz-section-title">Trending Movies</h2>
-          <Link to="/movies" className="kz-link-more">
-            Browse All Movies →
-          </Link>
-        </div>
-        {!loading && data && !data.tmdbConfigured ? (
-          <div className="kz-alert">
-            Movie discovery requires <code>TMDB_API_KEY</code> to be configured on the backend server.
-          </div>
-        ) : loading ? (
-          <div className="kz-grid">
+        <HomeSectionHeader title="Trending Anime" to="/anime" linkLabel="See All" />
+        {loading ? (
+          <div className="kzh-carousel">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="kz-skeleton" style={{ aspectRatio: '2 / 3' }} />
             ))}
           </div>
         ) : (
-          <div className="kz-grid">
-            {trendingMovies.slice(0, 6).map((item) => (
-              <MediaCard key={`movie-${item.id}`} item={item} />
+          <div className="kzh-carousel">
+            {trendingAnime.slice(0, 6).map((item) => (
+              <MediaCard key={`anime-${item.id}`} item={item} showBookmark />
             ))}
           </div>
         )}
@@ -168,60 +142,39 @@ const HomeNew = () => {
 
       {/* 4. Latest Community Reviews */}
       <section className="kz-section">
-        <div className="kz-section-head">
-          <h2 className="kz-section-title">Latest Community Reviews</h2>
-          <Link to="/reviews" className="kz-link-more">
-            All Reviews →
-          </Link>
-        </div>
+        <HomeSectionHeader title="Latest Reviews" to="/reviews" linkLabel="See All" />
         {latestReviews.length === 0 ? (
           <div className="kz-panel" style={{ color: 'var(--kz-text-muted)' }}>
             No community reviews published yet. Pick any anime or movie to write the first review!
           </div>
         ) : (
-          <div className="kz-grid-wide">
-            {latestReviews.map((rev) => (
-              <Link key={rev._id} to={`/reviews/${rev._id}`} className="kz-panel" style={{ display: 'grid', gap: '8px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="kz-badge">{rev.mediaType}</span>
-                  <span className="kz-badge">★ {rev.rating}/10</span>
-                </div>
-                <strong>{rev.mediaTitle}</strong>
-                {rev.headline && <p style={{ margin: 0, fontSize: '0.9rem' }}>{rev.headline}</p>}
-                <span style={{ fontSize: '0.8rem', color: 'var(--kz-text-muted)' }}>
-                  by {rev.authorName} • {new Date(rev.createdAt).toLocaleDateString()}
-                </span>
-              </Link>
+          <div className="kzh-reviews-grid">
+            {latestReviews.slice(0, 4).map((rev) => (
+              <ReviewCard key={rev._id} review={rev} />
             ))}
           </div>
         )}
       </section>
 
       {/* 5. Upcoming Releases */}
-      {upcomingReleases.length > 0 && (
-        <section className="kz-section">
-          <div className="kz-section-head">
-            <h2 className="kz-section-title">Upcoming Releases</h2>
-            <Link to="/anime?status=upcoming" className="kz-link-more">
-              Explore Upcoming →
-            </Link>
+      <section className="kz-section">
+        <HomeSectionHeader title="Upcoming Releases" to="/anime?status=upcoming" linkLabel="See All" />
+        {upcomingReleases.length === 0 && !loading ? (
+          <div className="kz-panel" style={{ color: 'var(--kz-text-muted)' }}>
+            No upcoming release dates are currently available.
           </div>
-          <div className="kz-grid">
+        ) : (
+          <div className="kzh-upcoming-grid">
             {upcomingReleases.slice(0, 6).map((item) => (
-              <MediaCard key={`up-${item.mediaType}-${item.id}`} item={item} />
+              <UpcomingReleaseCard key={`up-${item.mediaType}-${item.id}`} item={item} />
             ))}
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
       {/* 6. Weekly Anime Schedule Preview */}
       <section className="kz-section">
-        <div className="kz-section-head">
-          <h2 className="kz-section-title">Today&apos;s Anime Schedule (Asia/Kolkata)</h2>
-          <Link to="/schedule" className="kz-link-more">
-            Full Weekly Schedule →
-          </Link>
-        </div>
+        <HomeSectionHeader title="Today's Anime Schedule (IST)" to="/schedule" linkLabel="Full Schedule" />
         {schedulePreview.length === 0 ? (
           <div className="kz-panel" style={{ color: 'var(--kz-text-muted)' }}>
             Schedule preview unavailable right now. Open the full schedule page to view the week.
@@ -253,32 +206,22 @@ const HomeNew = () => {
       {/* 7. Popular This Season */}
       {seasonalAnime.length > 0 && (
         <section className="kz-section">
-          <div className="kz-section-head">
-            <h2 className="kz-section-title">Popular This Season</h2>
-            <Link to="/anime" className="kz-link-more">
-              Filter by Season →
-            </Link>
-          </div>
-          <div className="kz-grid">
+          <HomeSectionHeader title="Popular This Season" to="/anime" linkLabel="See All" />
+          <div className="kzh-carousel">
             {seasonalAnime.slice(0, 6).map((item) => (
-              <MediaCard key={`season-${item.id}`} item={item} />
+              <MediaCard key={`season-${item.id}`} item={item} showBookmark />
             ))}
           </div>
         </section>
       )}
 
-      {/* 8. Recommended Content */}
+      {/* 8. Recommended */}
       {recommended.length > 0 && (
         <section className="kz-section">
-          <div className="kz-section-head">
-            <h2 className="kz-section-title">Recommended For You</h2>
-            <Link to="/search" className="kz-link-more">
-              Search Catalog →
-            </Link>
-          </div>
-          <div className="kz-grid">
+          <HomeSectionHeader title="Recommended For You" to="/search" linkLabel="Explore" />
+          <div className="kzh-carousel">
             {recommended.map((item) => (
-              <MediaCard key={`rec-${item.id}`} item={item} />
+              <MediaCard key={`rec-${item.id}`} item={item} showBookmark />
             ))}
           </div>
         </section>
