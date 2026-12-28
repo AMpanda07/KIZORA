@@ -4,10 +4,11 @@ const Review = require('../models/Review');
 const { isDBConnected } = require('../config/db');
 const { loadState } = require('../utils/fallbackStore');
 const { getCommunityRatingSummary } = require('./review.controller');
+const { fetchLatestExternalReviews } = require('../services/externalReviews.service');
 
 exports.getHomeDiscovery = async (req, res) => {
   try {
-    const [topAnimeRes, seasonalRes, upcomingAnimeRes, trendingMoviesRes, upcomingMoviesRes, latestReviews] =
+    const [topAnimeRes, seasonalRes, upcomingAnimeRes, trendingMoviesRes, upcomingMoviesRes, latestLocalReviews, latestExternalReviews] =
       await Promise.allSettled([
         jikan.getTopAnime({ page: 1, limit: 12 }),
         jikan.getSeasonalAnime({ page: 1, limit: 12 }),
@@ -21,6 +22,7 @@ exports.getHomeDiscovery = async (req, res) => {
                 .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
                 .slice(0, 6)
             ),
+        fetchLatestExternalReviews({}),
       ]);
 
     const trendingAnime = topAnimeRes.status === 'fulfilled' ? topAnimeRes.value.results : [];
@@ -28,6 +30,9 @@ exports.getHomeDiscovery = async (req, res) => {
     const upcomingAnime = upcomingAnimeRes.status === 'fulfilled' ? upcomingAnimeRes.value.results : [];
     const trendingMovies = trendingMoviesRes.status === 'fulfilled' ? trendingMoviesRes.value.results.slice(0, 12) : [];
     const upcomingMovies = upcomingMoviesRes.status === 'fulfilled' ? upcomingMoviesRes.value.results.slice(0, 10) : [];
+    const localRev = latestLocalReviews.status === 'fulfilled' ? latestLocalReviews.value : [];
+    const extRev = latestExternalReviews.status === 'fulfilled' ? latestExternalReviews.value : [];
+    const mergedReviews = [...localRev, ...extRev].slice(0, 6);
 
     return res.status(200).json({
       success: true,
@@ -38,7 +43,7 @@ exports.getHomeDiscovery = async (req, res) => {
       upcomingAnime,
       trendingMovies,
       upcomingMovies,
-      latestReviews: latestReviews.status === 'fulfilled' ? latestReviews.value : [],
+      latestReviews: mergedReviews,
     });
   } catch (error) {
     console.error('[DISCOVERY] getHomeDiscovery error:', error.message);

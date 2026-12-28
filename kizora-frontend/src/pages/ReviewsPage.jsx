@@ -111,8 +111,13 @@ const ReviewsPage = () => {
             const hide = rev.containsSpoilers && !revealed[rev._id];
             return (
               <article key={rev._id} className="kz-panel" style={{ display: 'grid', gap: '10px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="kz-badge">{rev.mediaType}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    <span className="kz-badge">{rev.mediaType}</span>
+                    {rev.source && rev.source !== 'KIZORA' && (
+                      <span className="kz-badge">{rev.source}</span>
+                    )}
+                  </div>
                   <span className="kz-badge">★ {rev.rating}/10</span>
                 </div>
                 <Link to={`/${rev.mediaType}/${rev.mediaId}`} style={{ fontWeight: 700, fontSize: '1.05rem' }}>

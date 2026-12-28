@@ -4,6 +4,11 @@ const ReviewVote = require('../models/ReviewVote');
 const User = require('../models/User');
 const { isDBConnected } = require('../config/db');
 const { loadState, saveState, newId } = require('../utils/fallbackStore');
+const {
+  fetchExternalReviewsForMedia,
+  fetchLatestExternalReviews,
+  getExternalReviewById,
+} = require('../services/externalReviews.service');
 
 const isValidRating = (val) => {
   const n = Number(val);
@@ -82,43 +87,36 @@ exports.listLatestReviews = async (req, res) => {
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
     const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 20));
 
+    let localReviews = [];
     if (!isDBConnected()) {
       const store = loadState();
-      const filtered = store.reviews.filter((r) => {
+      localReviews = store.reviews.filter((r) => {
         if ((mediaType === 'anime' || mediaType === 'movie') && r.mediaType !== mediaType) return false;
         if (userId && String(r.user) !== String(userId)) return false;
         return true;
       });
-      const sorted = sortReviewsInMemory(filtered, sort);
-      const reviews = sorted.slice((pageNum - 1) * limitNum, pageNum * limitNum);
-      return res.status(200).json({
-        success: true,
-        reviews,
-        total: filtered.length,
-        page: pageNum,
-        totalPages: Math.ceil(filtered.length / limitNum),
-      });
+    } else {
+      const filter = {};
+      if (mediaType === 'anime' || mediaType === 'movie') filter.mediaType = mediaType;
+      if (userId && mongoose.isValidObjectId(userId)) filter.user = userId;
+      localReviews = await Review.find(filter).sort(getSortOption(sort)).limit(50).lean();
     }
 
-    const filter = {};
-    if (mediaType === 'anime' || mediaType === 'movie') filter.mediaType = mediaType;
-    if (userId && mongoose.isValidObjectId(userId)) filter.user = userId;
+    const externalReviews = userId
+      ? []
+      : await fetchLatestExternalReviews({
+          mediaType: mediaType === 'anime' || mediaType === 'movie' ? mediaType : '',
+        });
 
-    const [reviews, total] = await Promise.all([
-      Review.find(filter)
-        .sort(getSortOption(sort))
-        .skip((pageNum - 1) * limitNum)
-        .limit(limitNum)
-        .lean(),
-      Review.countDocuments(filter),
-    ]);
+    const combined = sortReviewsInMemory([...localReviews, ...externalReviews], sort);
+    const reviews = combined.slice((pageNum - 1) * limitNum, pageNum * limitNum);
 
     return res.status(200).json({
       success: true,
       reviews,
-      total,
+      total: combined.length,
       page: pageNum,
-      totalPages: Math.ceil(total / limitNum),
+      totalPages: Math.max(1, Math.ceil(combined.length / limitNum)),
     });
   } catch (error) {
     console.error('[REVIEWS] listLatestReviews error:', error.message);
@@ -134,59 +132,64 @@ exports.getMediaReviews = async (req, res) => {
     }
     const { sort = 'newest' } = req.query;
 
+    const [communityRating, externalReviews] = await Promise.all([
+      getCommunityRatingSummary(mediaType, mediaId),
+      fetchExternalReviewsForMedia(mediaType, mediaId),
+    ]);
+
+    let localEnriched = [];
     if (!isDBConnected()) {
       const store = loadState();
-      const matching = sortReviewsInMemory(
-        store.reviews.filter((r) => r.mediaType === mediaType && String(r.mediaId) === String(mediaId)),
-        sort
-      ).slice(0, 100);
-      const communityRating = await getCommunityRatingSummary(mediaType, mediaId);
-      const enriched = matching.map((r) => {
+      const matching = store.reviews.filter(
+        (r) => r.mediaType === mediaType && String(r.mediaId) === String(mediaId)
+      );
+      localEnriched = matching.map((r) => {
         const votes = req.user?.id
           ? store.reviewVotes.filter((v) => String(v.user) === String(req.user.id) && String(v.review) === String(r._id))
           : [];
         return {
           ...r,
+          source: 'KIZORA',
+          isExternal: false,
           userVotes: {
             liked: votes.some((v) => v.voteType === 'like'),
             helpful: votes.some((v) => v.voteType === 'helpful'),
           },
         };
       });
-      return res.status(200).json({ success: true, communityRating, reviews: enriched });
-    }
-
-    const [reviews, communityRating] = await Promise.all([
-      Review.find({ mediaType, mediaId: String(mediaId) })
+    } else {
+      const reviews = await Review.find({ mediaType, mediaId: String(mediaId) })
         .sort(getSortOption(sort))
         .limit(100)
-        .lean(),
-      getCommunityRatingSummary(mediaType, mediaId),
-    ]);
+        .lean();
 
-    let userVotesMap = {};
-    if (req.user?.id && reviews.length > 0) {
-      const votes = await ReviewVote.find({
-        user: req.user.id,
-        review: { $in: reviews.map((r) => r._id) },
-      }).lean();
-      for (const v of votes) {
-        const rid = String(v.review);
-        if (!userVotesMap[rid]) userVotesMap[rid] = { liked: false, helpful: false };
-        if (v.voteType === 'like') userVotesMap[rid].liked = true;
-        if (v.voteType === 'helpful') userVotesMap[rid].helpful = true;
+      let userVotesMap = {};
+      if (req.user?.id && reviews.length > 0) {
+        const votes = await ReviewVote.find({
+          user: req.user.id,
+          review: { $in: reviews.map((r) => r._id) },
+        }).lean();
+        for (const v of votes) {
+          const rid = String(v.review);
+          if (!userVotesMap[rid]) userVotesMap[rid] = { liked: false, helpful: false };
+          if (v.voteType === 'like') userVotesMap[rid].liked = true;
+          if (v.voteType === 'helpful') userVotesMap[rid].helpful = true;
+        }
       }
+
+      localEnriched = reviews.map((r) => ({
+        ...r,
+        source: 'KIZORA',
+        isExternal: false,
+        userVotes: userVotesMap[String(r._id)] || { liked: false, helpful: false },
+      }));
     }
 
-    const enriched = reviews.map((r) => ({
-      ...r,
-      userVotes: userVotesMap[String(r._id)] || { liked: false, helpful: false },
-    }));
-
+    const combined = sortReviewsInMemory([...localEnriched, ...externalReviews], sort).slice(0, 100);
     return res.status(200).json({
       success: true,
       communityRating,
-      reviews: enriched,
+      reviews: combined,
     });
   } catch (error) {
     console.error('[REVIEWS] getMediaReviews error:', error.message);
@@ -197,6 +200,10 @@ exports.getMediaReviews = async (req, res) => {
 exports.getReviewById = async (req, res) => {
   try {
     const { id } = req.params;
+    const ext = getExternalReviewById(id);
+    if (ext) {
+      return res.status(200).json({ success: true, review: ext });
+    }
     if (!isDBConnected()) {
       const store = loadState();
       const review = store.reviews.find((r) => String(r._id) === String(id));

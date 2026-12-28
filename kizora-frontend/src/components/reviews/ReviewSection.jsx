@@ -270,7 +270,10 @@ const ReviewSection = ({ mediaType, mediaId, mediaTitle, mediaPoster }) => {
                       • {new Date(rev.createdAt).toLocaleDateString()} {rev.edited ? '(edited)' : ''}
                     </span>
                   </div>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                    {rev.source && rev.source !== 'KIZORA' && (
+                      <span className="kz-badge">{rev.source}</span>
+                    )}
                     {rev.containsSpoilers && (
                       <span className="kz-badge" style={{ color: 'var(--kz-rose)' }}>
                         Spoiler
@@ -304,23 +307,38 @@ const ReviewSection = ({ mediaType, mediaId, mediaTitle, mediaPoster }) => {
                 )}
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', paddingTop: '6px' }}>
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    <button
-                      type="button"
-                      className={`kz-btn ${rev.userVotes?.liked ? 'kz-btn-primary' : ''}`}
-                      disabled={isOwner}
-                      onClick={() => handleVote(rev._id, 'like')}
-                    >
-                      Like ({rev.likesCount || 0})
-                    </button>
-                    <button
-                      type="button"
-                      className={`kz-btn ${rev.userVotes?.helpful ? 'kz-btn-primary' : ''}`}
-                      disabled={isOwner}
-                      onClick={() => handleVote(rev._id, 'helpful')}
-                    >
-                      Helpful ({rev.helpfulCount || 0})
-                    </button>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    {!rev.isExternal ? (
+                      <>
+                        <button
+                          type="button"
+                          className={`kz-btn ${rev.userVotes?.liked ? 'kz-btn-primary' : ''}`}
+                          disabled={isOwner}
+                          onClick={() => handleVote(rev._id, 'like')}
+                        >
+                          Like ({rev.likesCount || 0})
+                        </button>
+                        <button
+                          type="button"
+                          className={`kz-btn ${rev.userVotes?.helpful ? 'kz-btn-primary' : ''}`}
+                          disabled={isOwner}
+                          onClick={() => handleVote(rev._id, 'helpful')}
+                        >
+                          Helpful ({rev.helpfulCount || 0})
+                        </button>
+                      </>
+                    ) : (
+                      rev.externalUrl && (
+                        <a
+                          href={rev.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="kz-btn"
+                        >
+                          Read on {rev.source || 'Source'} ↗
+                        </a>
+                      )
+                    )}
                     <Link to={`/reviews/${rev._id}`} className="kz-btn">
                       Permalink
                     </Link>
