@@ -102,8 +102,16 @@ test('API: unknown route returns 404 JSON', async () => {
 });
 
 test('API: /api/discovery/movies handles missing TMDB_API_KEY gracefully via fallback', async () => {
-  const prev = process.env.TMDB_API_KEY;
+  const prev = {
+    TMDB_API_KEY: process.env.TMDB_API_KEY,
+    TMDB_API: process.env.TMDB_API,
+    TMDB_READ_ACCESS_TOKEN: process.env.TMDB_READ_ACCESS_TOKEN,
+    API_read_access_token: process.env.API_read_access_token,
+  };
   delete process.env.TMDB_API_KEY;
+  delete process.env.TMDB_API;
+  delete process.env.TMDB_READ_ACCESS_TOKEN;
+  delete process.env.API_read_access_token;
   assert.strictEqual(isTmdbConfigured(), false);
   try {
     await withServer(async (base) => {
@@ -115,6 +123,8 @@ test('API: /api/discovery/movies handles missing TMDB_API_KEY gracefully via fal
       assert.ok(Array.isArray(data.results));
     });
   } finally {
-    if (prev !== undefined) process.env.TMDB_API_KEY = prev;
+    for (const [k, v] of Object.entries(prev)) {
+      if (v !== undefined) process.env[k] = v;
+    }
   }
 });

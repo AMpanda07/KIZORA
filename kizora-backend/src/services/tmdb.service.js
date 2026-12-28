@@ -23,10 +23,18 @@ const FALLBACK_MOVIE_GENRES = [
   { id: 'Thriller', name: 'Thriller' },
 ];
 
-const isTmdbConfigured = () => {
-  const key = process.env.TMDB_API_KEY;
-  return Boolean(key && key !== 'your-tmdb-api-key' && key.trim().length > 5);
+const getTmdbApiKey = () => {
+  const key = process.env.TMDB_API_KEY || process.env.TMDB_API || '';
+  const trimmed = key.trim();
+  return trimmed && trimmed !== 'your-tmdb-api-key' && trimmed.length > 5 ? trimmed : '';
 };
+
+const getTmdbReadToken = () => {
+  const token = process.env.TMDB_READ_ACCESS_TOKEN || process.env.API_read_access_token || '';
+  return token.trim();
+};
+
+const isTmdbConfigured = () => Boolean(getTmdbApiKey() || getTmdbReadToken());
 
 const getCached = (key) => {
   const entry = tmdbCache.get(key);
@@ -55,12 +63,16 @@ const tmdbRequest = async (endpoint, params = {}) => {
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
+  const apiKey = getTmdbApiKey();
+  const readToken = getTmdbReadToken();
+
   const response = await axios.get(`${TMDB_BASE_URL}${endpoint}`, {
     params: {
-      api_key: process.env.TMDB_API_KEY.trim(),
+      ...(apiKey ? { api_key: apiKey } : {}),
       language: 'en-US',
       ...cleanParams,
     },
+    headers: readToken && !apiKey ? { Authorization: `Bearer ${readToken}` } : undefined,
     timeout: 10000,
   });
 
