@@ -16,6 +16,7 @@ import Schedule from './pages/Schedule';
 import Search from './pages/Search';
 import Watchlist from './pages/Watchlist';
 import Profile from './pages/Profile';
+import ProfileCreation from './pages/ProfileCreation';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
 import NotFound from './pages/NotFound';
 
@@ -49,6 +50,14 @@ const App = () => {
                     }
                   />
                   <Route
+                    path="/profile/create"
+                    element={
+                      <ProtectedRoute>
+                        <ProfileCreation />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
                     path="/profile"
                     element={
                       <ProtectedRoute>
@@ -56,6 +65,7 @@ const App = () => {
                       </ProtectedRoute>
                     }
                   />
+                  <Route path="/profile/:username" element={<Profile />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
                 <Footer />

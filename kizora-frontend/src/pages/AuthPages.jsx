@@ -25,7 +25,7 @@ export const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from || '/';
+  const from = location.state?.from || '/profile';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -87,6 +87,7 @@ export const RegisterPage = () => {
   const navigate = useNavigate();
 
   const [username, setUsername] = useState('');
+  const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -97,8 +98,8 @@ export const RegisterPage = () => {
     setLoading(true);
     setError('');
     try {
-      await register({ username, email, password });
-      navigate('/', { replace: true });
+      await register({ username, displayName: displayName.trim() || username, email, password });
+      navigate('/profile/create', { replace: true });
     } catch (err) {
       setError(err.message || 'Registration failed.');
     } finally {
@@ -120,6 +121,14 @@ export const RegisterPage = () => {
           placeholder="Username (min 3 characters)"
           minLength={3}
           required
+        />
+        <input
+          type="text"
+          className="kz-input"
+          value={displayName}
+          onChange={(e) => setDisplayName(e.target.value)}
+          placeholder="Display name (optional)"
+          maxLength={60}
         />
         <input
           type="email"

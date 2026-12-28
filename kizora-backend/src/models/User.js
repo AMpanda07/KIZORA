@@ -39,6 +39,19 @@ const userSchema = new mongoose.Schema(
       maxlength: 300,
       default: '',
     },
+    favoriteGenres: {
+      type: [String],
+      default: [],
+    },
+    preferredLanguage: {
+      type: String,
+      trim: true,
+      default: 'English',
+    },
+    profileCompleted: {
+      type: Boolean,
+      default: false,
+    },
     preferences: {
       theme: { type: String, enum: ['dark', 'light'], default: 'dark' },
       timezone: { type: String, default: 'Asia/Kolkata' },

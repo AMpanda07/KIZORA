@@ -128,3 +128,141 @@ test('API: /api/discovery/movies handles missing TMDB_API_KEY gracefully via fal
     }
   }
 });
+
+test('E2E: register, profile, login, watchlist, and reviews work end-to-end', async () => {
+  const fs = require('fs');
+  const os = require('os');
+  const path = require('path');
+  const storeFile = path.join(os.tmpdir(), `kizora-test-store-${Date.now()}.json`);
+  process.env.FALLBACK_STORE_PATH = storeFile;
+
+  try {
+    await withServer(async (base) => {
+      const unique = Date.now();
+      const email = `user${unique}@example.com`;
+      const username = `user${unique}`;
+
+      // 1. Register creates profile + returns token
+      const regRes = await fetch(`${base}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, email, password: 'password123', displayName: 'Test User' }),
+      });
+      assert.strictEqual(regRes.status, 201);
+      const regData = await regRes.json();
+      assert.ok(regData.token);
+      assert.strictEqual(regData.user.displayName, 'Test User');
+
+      const authHeaders = {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${regData.token}`,
+      };
+
+      // 2. Profile retrieval & update
+      const meRes = await fetch(`${base}/api/auth/me`, { headers: authHeaders });
+      assert.strictEqual(meRes.status, 200);
+      const meData = await meRes.json();
+      assert.strictEqual(meData.user.username, username);
+
+      const updRes = await fetch(`${base}/api/auth/profile`, {
+        method: 'PUT',
+        headers: authHeaders,
+        body: JSON.stringify({
+          bio: 'Anime and cinema fan',
+          favoriteGenres: ['Action', 'Sci-Fi'],
+          preferredLanguage: 'Japanese',
+          profileCompleted: true,
+          preferences: { theme: 'dark', hideSpoilers: true },
+        }),
+      });
+      assert.strictEqual(updRes.status, 200);
+      const updData = await updRes.json();
+      assert.strictEqual(updData.user.bio, 'Anime and cinema fan');
+      assert.deepStrictEqual(updData.user.favoriteGenres, ['Action', 'Sci-Fi']);
+      assert.strictEqual(updData.user.preferredLanguage, 'Japanese');
+
+      // Server-side avatar validation rejects non-image data URLs
+      const badAvatarRes = await fetch(`${base}/api/auth/profile`, {
+        method: 'PUT',
+        headers: authHeaders,
+        body: JSON.stringify({ avatar: 'data:text/html;base64,PHNjcmlwdD4=' }),
+      });
+      assert.strictEqual(badAvatarRes.status, 400);
+
+      // Username availability & public profile (must not expose email)
+      const chkRes = await fetch(`${base}/api/auth/check-username?username=${encodeURIComponent(username)}`);
+      assert.strictEqual(chkRes.status, 200);
+      const chkData = await chkRes.json();
+      assert.strictEqual(chkData.available, false);
+
+      const pubRes = await fetch(`${base}/api/auth/users/${encodeURIComponent(username)}`);
+      assert.strictEqual(pubRes.status, 200);
+      const pubData = await pubRes.json();
+      assert.strictEqual(pubData.profile.username, username);
+      assert.strictEqual(pubData.profile.email, undefined);
+
+      // 3. Login works with created account
+      const loginRes = await fetch(`${base}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: 'password123' }),
+      });
+      assert.strictEqual(loginRes.status, 200);
+      const loginData = await loginRes.json();
+      assert.ok(loginData.token);
+
+      // 4. Watchlist CRUD
+      const addListRes = await fetch(`${base}/api/lists`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({ mediaId: '550', mediaType: 'movie', title: 'Fight Club', status: 'Planning' }),
+      });
+      assert.strictEqual(addListRes.status, 200);
+
+      const getListRes = await fetch(`${base}/api/lists`, { headers: authHeaders });
+      assert.strictEqual(getListRes.status, 200);
+      const listData = await getListRes.json();
+      assert.strictEqual(listData.items.length, 1);
+
+      const delListRes = await fetch(`${base}/api/lists/movie/550`, { method: 'DELETE', headers: authHeaders });
+      assert.strictEqual(delListRes.status, 200);
+
+      // 5. Reviews CRUD + communityRating aggregation
+      const revCreateRes = await fetch(`${base}/api/reviews`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({
+          mediaId: '550',
+          mediaType: 'movie',
+          mediaTitle: 'Fight Club',
+          rating: 9,
+          headline: 'Iconic',
+          content: 'Sharp pacing and unforgettable twist.',
+        }),
+      });
+      assert.strictEqual(revCreateRes.status, 201);
+      const revData = await revCreateRes.json();
+      assert.strictEqual(revData.communityRating.averageRating, 9);
+
+      const revEditRes = await fetch(`${base}/api/reviews/${revData.review._id}`, {
+        method: 'PUT',
+        headers: authHeaders,
+        body: JSON.stringify({ rating: 9.5 }),
+      });
+      assert.strictEqual(revEditRes.status, 200);
+
+      const revDelRes = await fetch(`${base}/api/reviews/${revData.review._id}`, {
+        method: 'DELETE',
+        headers: authHeaders,
+      });
+      assert.strictEqual(revDelRes.status, 200);
+    });
+  } finally {
+    delete process.env.FALLBACK_STORE_PATH;
+    try {
+      if (fs.existsSync(storeFile)) fs.unlinkSync(storeFile);
+    } catch {
+      /* ignore cleanup errors */
+    }
+  }
+});

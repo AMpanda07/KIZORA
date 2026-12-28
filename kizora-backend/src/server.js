@@ -56,7 +56,7 @@ app.use(
 );
 
 // Body parsing, sanitization, and rate limiting
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '4mb' }));
 app.use(sanitizeInput);
 app.use((req, _res, next) => {
   if (/^\/api\/api(?=\/|$)/i.test(req.url)) {

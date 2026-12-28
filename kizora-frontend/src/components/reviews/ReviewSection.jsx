@@ -5,7 +5,7 @@ import { useAuth } from '../../providers';
 
 const RATING_OPTIONS = Array.from({ length: 20 }, (_, i) => (i + 1) * 0.5);
 
-const ReviewSection = ({ mediaType, mediaId, mediaTitle, mediaPoster }) => {
+const ReviewSection = ({ mediaType, mediaId, mediaTitle, mediaPoster, onReviewsLoaded }) => {
   const { user, isAuthenticated } = useAuth();
   const [reviews, setReviews] = useState([]);
   const [communityRating, setCommunityRating] = useState({ averageRating: null, totalRatings: 0 });
@@ -30,8 +30,12 @@ const ReviewSection = ({ mediaType, mediaId, mediaTitle, mediaPoster }) => {
       const data = await apiFetch(
         `/api/reviews/media/${mediaType}/${encodeURIComponent(mediaId)}?sort=${sort}`
       );
-      setReviews(Array.isArray(data.reviews) ? data.reviews : []);
+      const list = Array.isArray(data.reviews) ? data.reviews : [];
+      setReviews(list);
       setCommunityRating(data.communityRating || { averageRating: null, totalRatings: 0 });
+      if (typeof onReviewsLoaded === 'function') {
+        onReviewsLoaded(list, data.communityRating || null);
+      }
     } catch (err) {
       setError(err.message || 'Failed to load reviews.');
     } finally {

@@ -25,9 +25,41 @@ const sanitizeUser = (user) => ({
   displayName: user.displayName || user.username,
   avatar: user.avatar || '',
   bio: user.bio || '',
+  favoriteGenres: Array.isArray(user.favoriteGenres) ? user.favoriteGenres : [],
+  preferredLanguage: user.preferredLanguage || 'English',
+  profileCompleted: Boolean(user.profileCompleted),
   preferences: user.preferences || { theme: 'dark', timezone: 'Asia/Kolkata', hideSpoilers: true },
   createdAt: user.createdAt,
 });
+
+const sanitizePublicUser = (user) => ({
+  id: String(user._id),
+  username: user.username,
+  displayName: user.displayName || user.username,
+  avatar: user.avatar || '',
+  bio: user.bio || '',
+  favoriteGenres: Array.isArray(user.favoriteGenres) ? user.favoriteGenres : [],
+  preferredLanguage: user.preferredLanguage || 'English',
+  createdAt: user.createdAt,
+});
+
+const USERNAME_REGEX = /^[a-zA-Z0-9_.-]{3,32}$/;
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+
+const validateAvatarValue = (avatar) => {
+  if (avatar === '') return { valid: true, value: '' };
+  const str = String(avatar).trim();
+  if (/^https?:\/\//i.test(str)) return { valid: true, value: str };
+  const match = str.match(/^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/i);
+  if (!match) {
+    return { valid: false, message: 'Avatar must be a JPG, JPEG, PNG, or WebP image.' };
+  }
+  const byteLength = Buffer.byteLength(match[2], 'base64');
+  if (byteLength > MAX_AVATAR_BYTES) {
+    return { valid: false, message: 'Avatar image must be 2 MB or smaller.' };
+  }
+  return { valid: true, value: str };
+};
 
 exports.register = async (req, res) => {
   try {
@@ -183,16 +215,62 @@ exports.getMe = async (req, res) => {
 
 exports.updateProfile = async (req, res) => {
   try {
-    const { displayName, bio, avatar, preferences } = req.body;
+    const {
+      username,
+      displayName,
+      bio,
+      avatar,
+      favoriteGenres,
+      preferredLanguage,
+      profileCompleted,
+      preferences,
+    } = req.body;
+
+    let cleanAvatar;
+    if (avatar !== undefined) {
+      const checked = validateAvatarValue(avatar);
+      if (!checked.valid) {
+        return res.status(400).json({ success: false, message: checked.message });
+      }
+      cleanAvatar = checked.value;
+    }
+
+    let cleanUsername;
+    if (username !== undefined) {
+      cleanUsername = String(username).trim();
+      if (!USERNAME_REGEX.test(cleanUsername)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Username must be 3–32 characters using letters, numbers, _, ., or -.',
+        });
+      }
+    }
+
+    const cleanGenres = Array.isArray(favoriteGenres)
+      ? favoriteGenres.map((g) => String(g).trim()).filter(Boolean).slice(0, 12)
+      : undefined;
+
     if (!isDBConnected()) {
       const store = loadState();
       const user = store.users.find((u) => String(u._id) === String(req.user.id));
       if (!user) {
         return res.status(404).json({ success: false, message: 'User not found.' });
       }
+      if (cleanUsername !== undefined && cleanUsername.toLowerCase() !== user.username.toLowerCase()) {
+        const taken = store.users.some(
+          (u) => String(u._id) !== String(req.user.id) && u.username.toLowerCase() === cleanUsername.toLowerCase()
+        );
+        if (taken) {
+          return res.status(409).json({ success: false, message: 'Username is already taken.' });
+        }
+        user.username = cleanUsername;
+      }
       if (displayName !== undefined) user.displayName = String(displayName).trim().slice(0, 60);
       if (bio !== undefined) user.bio = String(bio).trim().slice(0, 300);
-      if (avatar !== undefined) user.avatar = String(avatar).trim();
+      if (cleanAvatar !== undefined) user.avatar = cleanAvatar;
+      if (cleanGenres !== undefined) user.favoriteGenres = cleanGenres;
+      if (preferredLanguage !== undefined) user.preferredLanguage = String(preferredLanguage).trim().slice(0, 40) || 'English';
+      if (profileCompleted !== undefined) user.profileCompleted = Boolean(profileCompleted);
       if (preferences && typeof preferences === 'object') {
         user.preferences = user.preferences || { theme: 'dark', timezone: 'Asia/Kolkata', hideSpoilers: true };
         if (preferences.theme === 'dark' || preferences.theme === 'light') user.preferences.theme = preferences.theme;
@@ -202,10 +280,24 @@ exports.updateProfile = async (req, res) => {
       saveState();
       return res.status(200).json({ success: true, user: sanitizeUser(user) });
     }
+
     const updates = {};
+    if (cleanUsername !== undefined) {
+      const existing = await User.findOne({
+        username: cleanUsername,
+        _id: { $ne: req.user.id },
+      }).lean();
+      if (existing) {
+        return res.status(409).json({ success: false, message: 'Username is already taken.' });
+      }
+      updates.username = cleanUsername;
+    }
     if (displayName !== undefined) updates.displayName = String(displayName).trim().slice(0, 60);
     if (bio !== undefined) updates.bio = String(bio).trim().slice(0, 300);
-    if (avatar !== undefined) updates.avatar = String(avatar).trim();
+    if (cleanAvatar !== undefined) updates.avatar = cleanAvatar;
+    if (cleanGenres !== undefined) updates.favoriteGenres = cleanGenres;
+    if (preferredLanguage !== undefined) updates.preferredLanguage = String(preferredLanguage).trim().slice(0, 40) || 'English';
+    if (profileCompleted !== undefined) updates.profileCompleted = Boolean(profileCompleted);
     if (preferences && typeof preferences === 'object') {
       if (preferences.theme === 'dark' || preferences.theme === 'light') {
         updates['preferences.theme'] = preferences.theme;
@@ -230,5 +322,103 @@ exports.updateProfile = async (req, res) => {
   } catch (error) {
     console.error('[AUTH] updateProfile error:', error.message);
     return res.status(500).json({ success: false, message: 'Server error updating profile.' });
+  }
+};
+
+exports.checkUsername = async (req, res) => {
+  try {
+    const raw = String(req.query.username || '').trim();
+    if (!USERNAME_REGEX.test(raw)) {
+      return res.status(200).json({
+        success: true,
+        available: false,
+        valid: false,
+        message: 'Username must be 3–32 characters (letters, numbers, _, ., -).',
+      });
+    }
+    const excludeId = req.query.excludeUserId ? String(req.query.excludeUserId) : null;
+    let taken = false;
+    if (!isDBConnected()) {
+      const store = loadState();
+      taken = store.users.some(
+        (u) => u.username.toLowerCase() === raw.toLowerCase() && (!excludeId || String(u._id) !== excludeId)
+      );
+    } else {
+      const query = { username: raw };
+      if (excludeId) query._id = { $ne: excludeId };
+      taken = Boolean(await User.findOne(query).select('_id').lean());
+    }
+    return res.status(200).json({
+      success: true,
+      available: !taken,
+      valid: true,
+      message: taken ? 'Username is already taken.' : 'Username is available.',
+    });
+  } catch (error) {
+    console.error('[AUTH] checkUsername error:', error.message);
+    return res.status(500).json({ success: false, message: 'Unable to verify username.' });
+  }
+};
+
+exports.getPublicProfile = async (req, res) => {
+  try {
+    const handle = String(req.params.username || '').trim();
+    if (!handle) {
+      return res.status(400).json({ success: false, message: 'Username is required.' });
+    }
+
+    if (!isDBConnected()) {
+      const store = loadState();
+      const user = store.users.find(
+        (u) => u.username.toLowerCase() === handle.toLowerCase() || String(u._id) === handle
+      );
+      if (!user) {
+        return res.status(404).json({ success: false, message: 'Profile not found.' });
+      }
+      const reviews = store.reviews
+        .filter((r) => String(r.user) === String(user._id))
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const watchlist = store.userLists
+        .filter((l) => String(l.user) === String(user._id))
+        .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+      const avgRating = reviews.length
+        ? Number((reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length).toFixed(1))
+        : null;
+      return res.status(200).json({
+        success: true,
+        profile: {
+          ...sanitizePublicUser(user),
+          stats: { reviewCount: reviews.length, averageRating: avgRating, listCount: watchlist.length },
+        },
+        reviews,
+        watchlist,
+      });
+    }
+
+    const user = await User.findOne({ username: handle }).lean();
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'Profile not found.' });
+    }
+
+    const [reviews, watchlist] = await Promise.all([
+      Review.find({ user: user._id }).sort({ createdAt: -1 }).limit(50).lean(),
+      UserList.find({ user: user._id }).sort({ updatedAt: -1 }).limit(50).lean(),
+    ]);
+    const avgRating = reviews.length
+      ? Number((reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length).toFixed(1))
+      : null;
+
+    return res.status(200).json({
+      success: true,
+      profile: {
+        ...sanitizePublicUser(user),
+        stats: { reviewCount: reviews.length, averageRating: avgRating, listCount: watchlist.length },
+      },
+      reviews,
+      watchlist,
+    });
+  } catch (error) {
+    console.error('[AUTH] getPublicProfile error:', error.message);
+    return res.status(500).json({ success: false, message: 'Server error fetching profile.' });
   }
 };
