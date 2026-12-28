@@ -9,6 +9,7 @@ const HomeHero = ({ items = [] }) => {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [touchStartX, setTouchStartX] = useState(null);
 
   const safeItems = items.filter(Boolean);
   const activeIndex = index < safeItems.length ? index : 0;
@@ -18,7 +19,7 @@ const HomeHero = ({ items = [] }) => {
     if (safeItems.length <= 1 || paused) return undefined;
     const timer = setInterval(() => {
       setIndex((prev) => (prev + 1) % safeItems.length);
-    }, 6500);
+    }, 5000);
     return () => clearInterval(timer);
   }, [safeItems.length, paused]);
 
@@ -31,7 +32,7 @@ const HomeHero = ({ items = [] }) => {
         .slice(0, 3)
         .map((g) => (typeof g === 'string' ? g : g?.name))
         .filter(Boolean)
-        .join(', ')
+        .join(' / ')
     : '';
 
   const handleToggleWatchlist = async () => {
@@ -39,6 +40,7 @@ const HomeHero = ({ items = [] }) => {
       navigate('/login');
       return;
     }
+    if (busy) return;
     setBusy(true);
     try {
       if (saved) {
@@ -63,87 +65,87 @@ const HomeHero = ({ items = [] }) => {
 
   return (
     <section
-      className="kzh-hero"
+      className="kzh-hero-wrap"
       aria-label="Featured spotlight"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
+      onTouchEnd={(e) => {
+        if (touchStartX === null || safeItems.length <= 1) return;
+        const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+        const delta = endX - touchStartX;
+        if (Math.abs(delta) > 40) {
+          setIndex((prev) =>
+            delta < 0 ? (prev + 1) % safeItems.length : (prev - 1 + safeItems.length) % safeItems.length
+          );
+        }
+        setTouchStartX(null);
+      }}
     >
-      {(item.banner || item.poster || item.coverImage) && (
-        <img
-          className="kzh-hero-bg"
-          src={item.banner || item.poster || item.coverImage}
-          alt=""
-          referrerPolicy="no-referrer"
-          onError={(e) => {
-            e.currentTarget.style.display = 'none';
-          }}
-        />
-      )}
-      <div className="kzh-hero-scrim" />
-
-      <div className="kzh-hero-content">
-        <span className="kzh-hero-pill">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M13.5 2s.5 3.5-2 6c-2.5 2.5-3.5 4.5-3.5 7a6 6 0 0 0 12 0c0-3.5-2-6.5-4.5-8.5 0 0-.5 2-2 3.5 0 0 1-4 0-8z" />
-          </svg>
-          Trending Now
-        </span>
-
-        <h1 className="kz-hero-title" style={{ marginBottom: '8px' }}>
-          {item.title}
-        </h1>
-
-        <div className="kzh-hero-meta">
-          {item.externalScore ? (
-            <span className="kzh-hero-rating">
-              ★ {item.externalScore}
-              <span style={{ color: 'var(--kz-text-muted)', fontWeight: 500 }}>/10</span>
-            </span>
-          ) : null}
-          {item.year ? <span>• {item.year}</span> : null}
-          {genresText ? <span>• {genresText}</span> : null}
-        </div>
-
-        <p className="kz-hero-desc">
-          {item.synopsis || 'Explore community ratings, reviews, and full metadata on KIZORA.'}
-        </p>
-
-        <div className="kzh-hero-actions">
-          <Link to={`/${mediaType}/${item.id}`} className="kz-btn kz-btn-primary">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-            View Details
-          </Link>
-          <button
-            type="button"
-            className="kz-btn"
-            disabled={busy}
-            onClick={handleToggleWatchlist}
-            style={{
-              background: saved ? 'var(--kz-accent-soft)' : 'rgba(23, 25, 37, 0.85)',
-              borderColor: saved ? 'var(--kz-border-strong)' : 'var(--kz-border)',
+      <article className="kzh-hero-card">
+        {(item.poster || item.banner || item.coverImage) && (
+          <img
+            key={`bg-${mediaType}-${item.id}`}
+            className="kzh-hero-bg kzh-hero-fade"
+            src={item.poster || item.banner || item.coverImage}
+            alt={item.title}
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
             }}
-          >
-            {saved ? '✓ In Watchlist' : '★ Add to List'}
-          </button>
-        </div>
-      </div>
+          />
+        )}
+        <div className="kzh-hero-scrim" />
 
-      {safeItems.length > 1 && (
-        <div className="kzh-hero-dots" role="tablist" aria-label="Featured items">
-          {safeItems.map((entry, idx) => (
+        <div key={`content-${mediaType}-${item.id}`} className="kzh-hero-content kzh-hero-fade">
+          <span className="kzh-neo-tag">
+            {mediaType === 'movie' ? 'FEATURED MOVIE' : 'FEATURED ANIME'}
+          </span>
+
+          <h1 className="kzh-hero-title">{item.title}</h1>
+
+          <div className="kzh-hero-meta">
+            {item.externalScore ? (
+              <span style={{ color: 'var(--kz-amber)', fontWeight: 800 }}>★ {item.externalScore}/10</span>
+            ) : null}
+            {item.year ? <span>{item.year}</span> : null}
+            {genresText ? <span>{genresText}</span> : null}
+          </div>
+
+          <p className="kz-hero-desc" style={{ marginBottom: '18px', maxWidth: '560px' }}>
+            {item.synopsis || 'Explore ratings, community reviews, and full details on KIZORA.'}
+          </p>
+
+          <div className="kzh-hero-actions">
+            <Link to={`/${mediaType}/${item.id}`} className="kzh-neo-btn kzh-neo-btn-primary">
+              ▶ VIEW DETAILS
+            </Link>
             <button
-              key={`${entry.mediaType}-${entry.id}`}
               type="button"
-              className={`kzh-hero-dot ${idx === activeIndex ? 'active' : ''}`}
-              aria-label={`Show featured item ${idx + 1}: ${entry.title}`}
-              aria-selected={idx === activeIndex}
-              onClick={() => setIndex(idx)}
-            />
-          ))}
+              className={`kzh-neo-btn ${saved ? 'kzh-neo-btn-saved' : ''}`}
+              disabled={busy}
+              onClick={handleToggleWatchlist}
+            >
+              {saved ? '✓ IN LIST' : '+ ADD TO LIST'}
+            </button>
+          </div>
         </div>
-      )}
+
+        {safeItems.length > 1 && (
+          <div className="kzh-hero-dots" role="tablist" aria-label="Featured slides">
+            {safeItems.map((entry, idx) => (
+              <button
+                key={`${entry.mediaType}-${entry.id}`}
+                type="button"
+                className={`kzh-hero-dot ${idx === activeIndex ? 'active' : ''}`}
+                aria-label={`Show featured item ${idx + 1}: ${entry.title}`}
+                aria-selected={idx === activeIndex}
+                onClick={() => setIndex(idx)}
+              />
+            ))}
+          </div>
+        )}
+      </article>
     </section>
   );
 };

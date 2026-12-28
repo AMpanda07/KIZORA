@@ -2,6 +2,25 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../providers';
 
+const AuthModeTabs = ({ active }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '4px' }}>
+    <Link
+      to="/login"
+      className={`kz-btn ${active === 'login' ? 'kz-btn-primary' : ''}`}
+      style={{ textAlign: 'center' }}
+    >
+      Login
+    </Link>
+    <Link
+      to="/register"
+      className={`kz-btn ${active === 'register' ? 'kz-btn-primary' : ''}`}
+      style={{ textAlign: 'center' }}
+    >
+      Sign Up
+    </Link>
+  </div>
+);
+
 export const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -30,7 +49,8 @@ export const LoginPage = () => {
   return (
     <div className="kz-container kz-main" style={{ maxWidth: '460px' }}>
       <form onSubmit={handleSubmit} className="kz-panel" style={{ display: 'grid', gap: '14px' }}>
-        <h1 className="kz-section-title" style={{ fontSize: '1.6rem' }}>Sign In to KIZORA</h1>
+        <AuthModeTabs active="login" />
+        <h1 className="kz-section-title" style={{ fontSize: '1.5rem' }}>Login to KIZORA</h1>
         {error && <div className="kz-alert kz-alert-error">{error}</div>}
         <input
           type="text"
@@ -89,7 +109,8 @@ export const RegisterPage = () => {
   return (
     <div className="kz-container kz-main" style={{ maxWidth: '460px' }}>
       <form onSubmit={handleSubmit} className="kz-panel" style={{ display: 'grid', gap: '14px' }}>
-        <h1 className="kz-section-title" style={{ fontSize: '1.6rem' }}>Create KIZORA Account</h1>
+        <AuthModeTabs active="register" />
+        <h1 className="kz-section-title" style={{ fontSize: '1.5rem' }}>Sign Up for KIZORA</h1>
         {error && <div className="kz-alert kz-alert-error">{error}</div>}
         <input
           type="text"

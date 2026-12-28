@@ -6,24 +6,24 @@ const Footer = () => {
   const { theme } = useTheme();
   return (
     <footer className="kz-footer">
-      <div
-        className="kz-container"
-        style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          <img
-            src={theme === 'dark' ? '/logo-dark.png' : '/logo-light.png'}
-            alt="KIZORA"
-            style={{ height: '20px', width: 'auto', display: 'block' }}
-          />
+      <div className="kz-container kz-footer-inner">
+        <div className="kz-footer-brand">
+          <Link to="/" aria-label="KIZORA Home">
+            <img
+              src={theme === 'dark' ? '/logo-dark.png' : '/logo-light.png'}
+              alt="KIZORA"
+              style={{ height: '20px', width: 'auto', display: 'block' }}
+            />
+          </Link>
           <span>Anime &amp; Movie Discovery, Community Reviews &amp; Release Schedules</span>
         </div>
-        <div style={{ display: 'flex', gap: '16px' }}>
-          <Link to="/anime">Anime</Link>
+        <nav className="kz-footer-links" aria-label="Footer navigation">
           <Link to="/movies">Movies</Link>
+          <Link to="/anime">Anime</Link>
           <Link to="/schedule">Schedule</Link>
           <Link to="/reviews">Reviews</Link>
-        </div>
+          <Link to="/search">Search</Link>
+        </nav>
       </div>
     </footer>
   );

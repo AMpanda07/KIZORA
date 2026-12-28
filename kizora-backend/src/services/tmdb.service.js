@@ -73,7 +73,7 @@ const tmdbRequest = async (endpoint, params = {}) => {
       ...cleanParams,
     },
     headers: readToken && !apiKey ? { Authorization: `Bearer ${readToken}` } : undefined,
-    timeout: 10000,
+    timeout: 5000,
   });
 
   setCached(cacheKey, response.data);
@@ -244,112 +244,171 @@ const fetchAniListMovies = async ({ sort = ['TRENDING_DESC'], status, search, ge
   }
 };
 
-const getTrendingMovies = async ({ page = 1 } = {}) => {
-  if (!isTmdbConfigured()) {
-    const [itunes, al] = await Promise.all([
-      Number(page) === 1 ? fetchItunesTopMovies() : Promise.resolve([]),
-      fetchAniListMovies({ sort: ['TRENDING_DESC'], page, perPage: 12 }),
-    ]);
-    const combined = [...itunes.slice(0, 14), ...al.results];
-    return {
-      configured: true,
-      source: 'fallback',
-      results: combined,
-      pagination: al.pagination,
-    };
-  }
-  const data = await tmdbRequest('/trending/movie/day', { page });
+const getTrendingMoviesFallback = async ({ page = 1 } = {}) => {
+  const [itunes, al] = await Promise.all([
+    Number(page) === 1 ? fetchItunesTopMovies() : Promise.resolve([]),
+    fetchAniListMovies({ sort: ['TRENDING_DESC'], page, perPage: 12 }),
+  ]);
   return {
     configured: true,
-    results: (data.results || []).map(normalizeTmdbMovie).filter(Boolean),
-    pagination: {
-      current_page: data.page || 1,
-      total_pages: data.total_pages || 1,
-      has_next_page: (data.page || 1) < (data.total_pages || 1),
-    },
+    source: 'fallback',
+    results: [...itunes.slice(0, 14), ...al.results],
+    pagination: al.pagination,
+  };
+};
+
+const getTrendingMovies = async ({ page = 1 } = {}) => {
+  if (!isTmdbConfigured()) {
+    return getTrendingMoviesFallback({ page });
+  }
+  try {
+    const data = await tmdbRequest('/trending/movie/day', { page });
+    return {
+      configured: true,
+      results: (data.results || []).map(normalizeTmdbMovie).filter(Boolean),
+      pagination: {
+        current_page: data.page || 1,
+        total_pages: data.total_pages || 1,
+        has_next_page: (data.page || 1) < (data.total_pages || 1),
+      },
+    };
+  } catch {
+    return getTrendingMoviesFallback({ page });
+  }
+};
+
+const getPopularMoviesFallback = async ({ page = 1 } = {}) => {
+  const [itunes, al] = await Promise.all([
+    Number(page) === 1 ? fetchItunesTopMovies() : Promise.resolve([]),
+    fetchAniListMovies({ sort: ['POPULARITY_DESC'], page, perPage: 12 }),
+  ]);
+  return {
+    configured: true,
+    source: 'fallback',
+    results: [...itunes, ...al.results],
+    pagination: al.pagination,
   };
 };
 
 const getPopularMovies = async ({ page = 1 } = {}) => {
   if (!isTmdbConfigured()) {
-    const [itunes, al] = await Promise.all([
-      Number(page) === 1 ? fetchItunesTopMovies() : Promise.resolve([]),
-      fetchAniListMovies({ sort: ['POPULARITY_DESC'], page, perPage: 12 }),
-    ]);
+    return getPopularMoviesFallback({ page });
+  }
+  try {
+    const data = await tmdbRequest('/movie/popular', { page });
     return {
       configured: true,
-      source: 'fallback',
-      results: [...itunes, ...al.results],
-      pagination: al.pagination,
+      results: (data.results || []).map(normalizeTmdbMovie).filter(Boolean),
+      pagination: {
+        current_page: data.page || 1,
+        total_pages: data.total_pages || 1,
+        has_next_page: (data.page || 1) < (data.total_pages || 1),
+      },
     };
+  } catch {
+    return getPopularMoviesFallback({ page });
   }
-  const data = await tmdbRequest('/movie/popular', { page });
+};
+
+const getUpcomingMoviesFallback = async ({ page = 1 } = {}) => {
+  const al = await fetchAniListMovies({ sort: ['POPULARITY_DESC'], status: 'NOT_YET_RELEASED', page, perPage: 12 });
   return {
     configured: true,
-    results: (data.results || []).map(normalizeTmdbMovie).filter(Boolean),
-    pagination: {
-      current_page: data.page || 1,
-      total_pages: data.total_pages || 1,
-      has_next_page: (data.page || 1) < (data.total_pages || 1),
-    },
+    source: 'fallback',
+    results: al.results,
+    pagination: al.pagination,
   };
 };
 
 const getUpcomingMovies = async ({ page = 1 } = {}) => {
   if (!isTmdbConfigured()) {
-    const al = await fetchAniListMovies({ sort: ['POPULARITY_DESC'], status: 'NOT_YET_RELEASED', page, perPage: 12 });
+    return getUpcomingMoviesFallback({ page });
+  }
+  try {
+    const data = await tmdbRequest('/movie/upcoming', { page });
     return {
       configured: true,
-      source: 'fallback',
-      results: al.results,
-      pagination: al.pagination,
+      results: (data.results || []).map(normalizeTmdbMovie).filter(Boolean),
+      pagination: {
+        current_page: data.page || 1,
+        total_pages: data.total_pages || 1,
+        has_next_page: (data.page || 1) < (data.total_pages || 1),
+      },
     };
+  } catch {
+    return getUpcomingMoviesFallback({ page });
   }
-  const data = await tmdbRequest('/movie/upcoming', { page });
+};
+
+const searchMoviesFallback = async ({ q, year, page = 1 } = {}) => {
+  const term = String(q || '').trim().toLowerCase();
+  const [itunes, al] = await Promise.all([
+    fetchItunesTopMovies(),
+    fetchAniListMovies({ search: q, year, page, perPage: 15 }),
+  ]);
+  const matchedItunes = itunes.filter((m) => {
+    if (term && !m.title.toLowerCase().includes(term)) return false;
+    if (year && m.year && Number(m.year) !== Number(year)) return false;
+    return true;
+  });
   return {
     configured: true,
-    results: (data.results || []).map(normalizeTmdbMovie).filter(Boolean),
-    pagination: {
-      current_page: data.page || 1,
-      total_pages: data.total_pages || 1,
-      has_next_page: (data.page || 1) < (data.total_pages || 1),
-    },
+    source: 'fallback',
+    results: [...matchedItunes, ...al.results],
+    pagination: al.pagination,
   };
 };
 
 const searchMovies = async ({ q, year, page = 1 } = {}) => {
   if (!isTmdbConfigured()) {
-    const term = String(q || '').trim().toLowerCase();
-    const [itunes, al] = await Promise.all([
-      fetchItunesTopMovies(),
-      fetchAniListMovies({ search: q, year, page, perPage: 15 }),
-    ]);
-    const matchedItunes = itunes.filter((m) => {
-      if (term && !m.title.toLowerCase().includes(term)) return false;
-      if (year && m.year && Number(m.year) !== Number(year)) return false;
-      return true;
+    return searchMoviesFallback({ q, year, page });
+  }
+  try {
+    const data = await tmdbRequest('/search/movie', {
+      query: q,
+      primary_release_year: year || undefined,
+      include_adult: false,
+      page,
     });
     return {
       configured: true,
-      source: 'fallback',
-      results: [...matchedItunes, ...al.results],
-      pagination: al.pagination,
+      results: (data.results || []).map(normalizeTmdbMovie).filter(Boolean),
+      pagination: {
+        current_page: data.page || 1,
+        total_pages: data.total_pages || 1,
+        has_next_page: (data.page || 1) < (data.total_pages || 1),
+      },
     };
+  } catch {
+    return searchMoviesFallback({ q, year, page });
   }
-  const data = await tmdbRequest('/search/movie', {
-    query: q,
-    primary_release_year: year || undefined,
-    include_adult: false,
-    page,
-  });
+};
+
+const discoverMoviesFallback = async ({ genre, year, language, min_rating, sort_by = 'popularity.desc', page = 1 } = {}) => {
+  const sortMap = {
+    'popularity.desc': ['POPULARITY_DESC'],
+    'vote_average.desc': ['SCORE_DESC'],
+    'primary_release_date.desc': ['START_DATE_DESC'],
+  };
+  const [itunes, al] = await Promise.all([
+    Number(page) === 1 && !genre && !year && !language && !min_rating ? fetchItunesTopMovies() : Promise.resolve([]),
+    fetchAniListMovies({
+      sort: sortMap[sort_by] || ['POPULARITY_DESC'],
+      genre: genre || undefined,
+      year: year || undefined,
+      page,
+      perPage: 18,
+    }),
+  ]);
+  let results = [...itunes.slice(0, 12), ...al.results];
+  if (min_rating) {
+    results = results.filter((m) => !m.externalScore || m.externalScore >= Number(min_rating));
+  }
   return {
     configured: true,
-    results: (data.results || []).map(normalizeTmdbMovie).filter(Boolean),
-    pagination: {
-      current_page: data.page || 1,
-      total_pages: data.total_pages || 1,
-      has_next_page: (data.page || 1) < (data.total_pages || 1),
-    },
+    source: 'fallback',
+    results,
+    pagination: al.pagination,
   };
 };
 
@@ -368,53 +427,33 @@ const discoverMovies = async ({
     return searchMovies({ q: q.trim(), year, page });
   }
   if (!isTmdbConfigured()) {
-    const sortMap = {
-      'popularity.desc': ['POPULARITY_DESC'],
-      'vote_average.desc': ['SCORE_DESC'],
-      'primary_release_date.desc': ['START_DATE_DESC'],
-    };
-    const [itunes, al] = await Promise.all([
-      Number(page) === 1 && !genre && !year && !language && !min_rating ? fetchItunesTopMovies() : Promise.resolve([]),
-      fetchAniListMovies({
-        sort: sortMap[sort_by] || ['POPULARITY_DESC'],
-        genre: genre || undefined,
-        year: year || undefined,
-        page,
-        perPage: 18,
-      }),
-    ]);
-    let results = [...itunes.slice(0, 12), ...al.results];
-    if (min_rating) {
-      results = results.filter((m) => !m.externalScore || m.externalScore >= Number(min_rating));
-    }
-    return {
-      configured: true,
-      source: 'fallback',
-      results,
-      pagination: al.pagination,
-    };
+    return discoverMoviesFallback({ genre, year, language, min_rating, sort_by, page });
   }
 
-  const data = await tmdbRequest('/discover/movie', {
-    with_genres: genre || undefined,
-    primary_release_year: year || undefined,
-    with_original_language: language || undefined,
-    'vote_average.gte': min_rating || undefined,
-    'with_runtime.gte': min_runtime || undefined,
-    'with_runtime.lte': max_runtime || undefined,
-    sort_by,
-    include_adult: false,
-    page,
-  });
-  return {
-    configured: true,
-    results: (data.results || []).map(normalizeTmdbMovie).filter(Boolean),
-    pagination: {
-      current_page: data.page || 1,
-      total_pages: data.total_pages || 1,
-      has_next_page: (data.page || 1) < (data.total_pages || 1),
-    },
-  };
+  try {
+    const data = await tmdbRequest('/discover/movie', {
+      with_genres: genre || undefined,
+      primary_release_year: year || undefined,
+      with_original_language: language || undefined,
+      'vote_average.gte': min_rating || undefined,
+      'with_runtime.gte': min_runtime || undefined,
+      'with_runtime.lte': max_runtime || undefined,
+      sort_by,
+      include_adult: false,
+      page,
+    });
+    return {
+      configured: true,
+      results: (data.results || []).map(normalizeTmdbMovie).filter(Boolean),
+      pagination: {
+        current_page: data.page || 1,
+        total_pages: data.total_pages || 1,
+        has_next_page: (data.page || 1) < (data.total_pages || 1),
+      },
+    };
+  } catch {
+    return discoverMoviesFallback({ genre, year, language, min_rating, sort_by, page });
+  }
 };
 
 const getMovieDetails = async (id) => {
@@ -561,8 +600,12 @@ const getMovieGenres = async () => {
   if (!isTmdbConfigured()) {
     return FALLBACK_MOVIE_GENRES;
   }
-  const data = await tmdbRequest('/genre/movie/list');
-  return data.genres || [];
+  try {
+    const data = await tmdbRequest('/genre/movie/list');
+    return data.genres || FALLBACK_MOVIE_GENRES;
+  } catch {
+    return FALLBACK_MOVIE_GENRES;
+  }
 };
 
 module.exports = {

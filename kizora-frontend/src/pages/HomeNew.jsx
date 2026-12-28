@@ -9,9 +9,21 @@ import ReviewCard from '../components/home/ReviewCard';
 import UpcomingReleaseCard from '../components/home/UpcomingReleaseCard';
 import '../styles/home-redesign.css';
 
+const CATEGORIES = [
+  { id: 'Trending', label: 'Trending', icon: '🔥' },
+  { id: 'Action', label: 'Action', icon: '⚔️' },
+  { id: 'Romance', label: 'Romance', icon: '❤️' },
+  { id: 'Animation', label: 'Animation', icon: '✨' },
+  { id: 'Horror', label: 'Horror', icon: '👻' },
+  { id: 'Sci-Fi', label: 'Sci-Fi', icon: '🚀' },
+  { id: 'Fantasy', label: 'Fantasy', icon: '🌙' },
+];
+
 const HomeNew = () => {
   const [data, setData] = useState(null);
   const [schedulePreview, setSchedulePreview] = useState([]);
+  const [activeCategory, setActiveCategory] = useState('Trending');
+  const [sortMode, setSortMode] = useState('popularity');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -57,10 +69,10 @@ const HomeNew = () => {
       if (document.visibilityState === 'visible') {
         loadHomeFeed(true);
       }
-    }, 3 * 60 * 1000);
+    }, 60 * 1000);
 
     const onVisibility = () => {
-      if (document.visibilityState === 'visible' && Date.now() - lastFetchedAt > 90 * 1000) {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetchedAt > 45 * 1000) {
         loadHomeFeed(true);
       }
     };
@@ -78,69 +90,142 @@ const HomeNew = () => {
   const seasonalAnime = data?.seasonalAnime || [];
   const upcomingReleases = [...(data?.upcomingMovies || []).slice(0, 4), ...(data?.upcomingAnime || []).slice(0, 4)];
   const latestReviews = data?.latestReviews || [];
-  const recommended = seasonalAnime.slice(6, 12).length ? seasonalAnime.slice(6, 12) : trendingAnime.slice(6, 12);
+
+  const scheduleFeatured = schedulePreview.slice(0, 2).map((ev) => ({
+    id: ev.malId || ev.animeId,
+    mediaType: 'anime',
+    title: ev.title,
+    poster: ev.coverImage,
+    banner: ev.coverImage,
+    year: new Date().getFullYear(),
+    synopsis: `Episode ${ev.episode ?? '?'} airing ${ev.airingTime} IST (${ev.timeUntilAiring})`,
+  }));
 
   const featuredItems = [
     ...trendingMovies.slice(0, 2),
+    ...scheduleFeatured,
     ...(data?.spotlight ? [data.spotlight] : []),
     ...trendingAnime.slice(0, 2),
   ]
-    .filter(Boolean)
+    .filter((item) => item && item.id)
     .filter((item, idx, arr) => arr.findIndex((x) => `${x.mediaType}-${x.id}` === `${item.mediaType}-${item.id}`) === idx)
-    .slice(0, 4);
+    .slice(0, 6);
+
+  const combinedPool = [...trendingMovies, ...trendingAnime, ...seasonalAnime].filter(
+    (item, idx, arr) => item && arr.findIndex((x) => `${x.mediaType}-${x.id}` === `${item.mediaType}-${item.id}`) === idx
+  );
+
+  const filteredByCategory =
+    activeCategory === 'Trending'
+      ? trendingMovies.length >= 6
+        ? trendingMovies
+        : combinedPool
+      : activeCategory === 'Animation'
+        ? trendingAnime
+        : combinedPool.filter((item) =>
+            Array.isArray(item.genres)
+              ? item.genres.some((g) => {
+                  const name = typeof g === 'string' ? g : g?.name || '';
+                  return name.toLowerCase().includes(activeCategory.toLowerCase());
+                })
+              : false
+          );
+
+  const displayPool = [...(filteredByCategory.length ? filteredByCategory : combinedPool)].sort((a, b) => {
+    if (sortMode === 'rating') return (b.externalScore || 0) - (a.externalScore || 0);
+    if (sortMode === 'newest') return (b.year || 0) - (a.year || 0);
+    return 0;
+  });
 
   return (
     <div className="kz-container kz-main">
       {error && <div className="kz-alert kz-alert-error">{error}</div>}
 
-      {/* 1. Featured Hero */}
+      {/* 1. Single Full-Cover Neobrutalist Hero */}
       {loading ? (
-        <div className="kz-skeleton" style={{ height: '380px', marginBottom: '36px', borderRadius: '22px' }} />
+        <div className="kz-skeleton kzh-hero-card" style={{ marginBottom: '26px' }} />
       ) : (
         <HomeHero items={featuredItems} />
       )}
 
-      {/* 2. Trending Movies */}
-      <section className="kz-section">
-        <HomeSectionHeader title="Trending Movies" to="/movies" linkLabel="See All" />
-        {!loading && data && !data.tmdbConfigured && trendingMovies.length === 0 ? (
-          <div className="kz-panel" style={{ color: 'var(--kz-text-muted)' }}>
-            Trending movies are currently unavailable. Check back shortly.
-          </div>
-        ) : loading ? (
-          <div className="kzh-carousel">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="kz-skeleton" style={{ aspectRatio: '2 / 3' }} />
-            ))}
-          </div>
-        ) : (
-          <div className="kzh-carousel">
-            {trendingMovies.slice(0, 6).map((item) => (
-              <MediaCard key={`movie-${item.id}`} item={item} showBookmark />
-            ))}
-          </div>
-        )}
-      </section>
+      {/* 2. Category Filter Strip */}
+      <div className="kzh-cat-strip" role="tablist" aria-label="Filter by category">
+        {CATEGORIES.map((cat) => (
+          <button
+            key={cat.id}
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === cat.id}
+            className={`kzh-cat-pill ${activeCategory === cat.id ? 'active' : ''}`}
+            onClick={() => setActiveCategory(cat.id)}
+          >
+            <span aria-hidden="true">{cat.icon}</span>
+            <span>{cat.label}</span>
+          </button>
+        ))}
+      </div>
 
-      {/* 3. Trending Anime */}
+      {/* 3. Main Discovery Showcase Grid */}
       <section className="kz-section">
-        <HomeSectionHeader title="Trending Anime" to="/anime" linkLabel="See All" />
+        <div className="kzh-section-head">
+          <div className="kzh-section-title-wrap">
+            <span className="kzh-section-indicator" aria-hidden="true" />
+            <h2 className="kz-section-title">Trending in {activeCategory}</h2>
+          </div>
+          <div className="kzh-sort-pill">
+            <select
+              className="kz-select"
+              value={sortMode}
+              onChange={(e) => setSortMode(e.target.value)}
+              aria-label="Sort items"
+              style={{ border: 'none', background: 'transparent', padding: '2px 6px', fontSize: '0.82rem', width: 'auto' }}
+            >
+              <option value="popularity">Popular</option>
+              <option value="rating">Top Rated</option>
+              <option value="newest">Newest</option>
+            </select>
+            <Link to={activeCategory === 'Animation' ? '/anime' : '/movies'} className="kz-link-more" style={{ fontSize: '0.8rem', paddingRight: '4px' }}>
+              See All &rsaquo;
+            </Link>
+          </div>
+        </div>
+
         {loading ? (
           <div className="kzh-carousel">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="kz-skeleton" style={{ aspectRatio: '2 / 3' }} />
+              <div key={i} className="kz-skeleton" style={{ aspectRatio: '2 / 3', borderRadius: '16px' }} />
             ))}
           </div>
         ) : (
           <div className="kzh-carousel">
-            {trendingAnime.slice(0, 6).map((item) => (
-              <MediaCard key={`anime-${item.id}`} item={item} showBookmark />
+            {displayPool.slice(0, 6).map((item) => (
+              <MediaCard key={`main-${item.mediaType}-${item.id}`} item={item} showBookmark />
             ))}
           </div>
         )}
       </section>
 
-      {/* 4. Latest Community Reviews */}
+      {/* 4. Trending Movies */}
+      <section className="kz-section">
+        <HomeSectionHeader title="Trending Movies" to="/movies" linkLabel="See All" />
+        <div className="kzh-carousel">
+          {trendingMovies.slice(0, 6).map((item) => (
+            <MediaCard key={`movie-${item.id}`} item={item} showBookmark />
+          ))}
+        </div>
+      </section>
+
+      {/* 5. Trending Anime */}
+      <section className="kz-section">
+        <HomeSectionHeader title="Trending Anime" to="/anime" linkLabel="See All" />
+        <div className="kzh-carousel">
+          {trendingAnime.slice(0, 6).map((item) => (
+            <MediaCard key={`anime-${item.id}`} item={item} showBookmark />
+          ))}
+        </div>
+      </section>
+
+      {/* 5. Latest Community Reviews */}
       <section className="kz-section">
         <HomeSectionHeader title="Latest Reviews" to="/reviews" linkLabel="See All" />
         {latestReviews.length === 0 ? (
@@ -156,7 +241,7 @@ const HomeNew = () => {
         )}
       </section>
 
-      {/* 5. Upcoming Releases */}
+      {/* 6. Upcoming Releases */}
       <section className="kz-section">
         <HomeSectionHeader title="Upcoming Releases" to="/anime?status=upcoming" linkLabel="See All" />
         {upcomingReleases.length === 0 && !loading ? (
@@ -172,7 +257,7 @@ const HomeNew = () => {
         )}
       </section>
 
-      {/* 6. Weekly Anime Schedule Preview */}
+      {/* 7. Weekly Anime Schedule Preview */}
       <section className="kz-section">
         <HomeSectionHeader title="Today's Anime Schedule (IST)" to="/schedule" linkLabel="Full Schedule" />
         {schedulePreview.length === 0 ? (
@@ -202,30 +287,6 @@ const HomeNew = () => {
           </div>
         )}
       </section>
-
-      {/* 7. Popular This Season */}
-      {seasonalAnime.length > 0 && (
-        <section className="kz-section">
-          <HomeSectionHeader title="Popular This Season" to="/anime" linkLabel="See All" />
-          <div className="kzh-carousel">
-            {seasonalAnime.slice(0, 6).map((item) => (
-              <MediaCard key={`season-${item.id}`} item={item} showBookmark />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 8. Recommended */}
-      {recommended.length > 0 && (
-        <section className="kz-section">
-          <HomeSectionHeader title="Recommended For You" to="/search" linkLabel="Explore" />
-          <div className="kzh-carousel">
-            {recommended.map((item) => (
-              <MediaCard key={`rec-${item.id}`} item={item} showBookmark />
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 };
