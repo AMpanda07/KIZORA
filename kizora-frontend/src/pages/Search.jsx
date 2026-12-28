@@ -73,7 +73,7 @@ const Search = () => {
         Search Anime &amp; Movies
       </h1>
 
-      <div className="kz-panel kz-filter-bar" style={{ gridTemplateColumns: '1fr 180px' }}>
+      <div className="kz-panel kz-filter-bar kz-search-bar">
         <input
           type="search"
           className="kz-input"

@@ -54,6 +54,7 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -248,13 +249,13 @@ img {
 /* Grids & Cards */
 .kz-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(175px, 100%), 1fr));
   gap: 18px;
 }
 
 .kz-grid-wide {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
   gap: 18px;
 }
 
@@ -428,9 +429,13 @@ img {
 
 .kz-filter-bar {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   gap: 12px;
   margin-bottom: 24px;
+}
+
+.kz-search-bar {
+  grid-template-columns: 1fr 180px;
 }
 
 .kz-tabs {
@@ -453,7 +458,7 @@ img {
 
 .kz-tab.active {
   background: var(--kz-accent);
-  color: #0a0a0f;
+  color: #ffffff;
   border-color: transparent;
 }
 
@@ -567,8 +572,64 @@ img {
 }
 
 @media (max-width: 600px) {
+  .kz-container {
+    padding: 0 14px;
+  }
+  .kz-main {
+    padding: 18px 0 48px;
+  }
+  .kz-brand-logo {
+    height: 21px;
+  }
+  .kz-nav-actions {
+    gap: 6px;
+  }
+  .kz-nav-actions .kz-btn {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+  .kz-hide-sm {
+    display: none;
+  }
+  .kz-hero {
+    min-height: 280px;
+    border-radius: 16px;
+    margin-bottom: 28px;
+  }
   .kz-hero-content {
-    padding: 22px;
+    padding: 20px;
+  }
+  .kz-section {
+    margin-bottom: 32px;
+  }
+  .kz-section-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .kz-panel {
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .kz-search-bar {
+    grid-template-columns: 1fr;
+  }
+  .kz-detail-grid {
+    gap: 20px;
+  }
+  .kz-detail-poster {
+    max-width: 200px;
+    margin: 0 auto;
+  }
+  .kz-rating-box {
+    gap: 10px;
+  }
+  .kz-rating-pill {
+    flex: 1 1 120px;
+    padding: 10px 12px;
+  }
+  .kz-tab {
+    padding: 6px 12px;
+    font-size: 0.8rem;
   }
   .kz-grid {
     grid-template-columns: repeat(2, 1fr);

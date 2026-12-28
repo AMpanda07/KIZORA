@@ -64,7 +64,7 @@ const Navbar = () => {
               </Link>
               <button
                 type="button"
-                className="kz-btn kz-btn-danger"
+                className="kz-btn kz-btn-danger kz-hide-sm"
                 onClick={() => {
                   logout();
                   navigate('/');
