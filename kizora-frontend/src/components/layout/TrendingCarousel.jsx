@@ -69,10 +69,11 @@ const TrendingCarousel = () => {
               <span style={{
                 display: 'inline-block',
                 padding: '4px 8px',
-                background: 'rgba(181, 168, 255, 0.1)',
+                background: 'rgba(225, 29, 72, 0.14)',
+                border: '1px solid rgba(244, 63, 94, 0.28)',
                 borderRadius: '10px',
                 fontSize: '11px',
-                color: '#b5a8ff',
+                color: '#fb7185',
               }}>
                 {item.platform}
               </span>

@@ -1,40 +1,42 @@
 :root,
 [data-theme='dark'] {
-  --kz-bg: #0a0a0f;
-  --kz-bg-elevated: #12121b;
-  --kz-surface: #181825;
-  --kz-surface-hover: #212132;
-  --kz-border: rgba(181, 168, 255, 0.14);
-  --kz-border-strong: rgba(181, 168, 255, 0.28);
-  --kz-text: #e8e8f0;
-  --kz-text-muted: #9898aa;
-  --kz-text-dim: #6c6c7e;
-  --kz-accent: #b5a8ff;
-  --kz-accent-strong: #9382ff;
-  --kz-accent-soft: rgba(181, 168, 255, 0.14);
-  --kz-rose: #f43f5e;
+  --kz-bg: #07060a;
+  --kz-bg-elevated: #0f0d14;
+  --kz-surface: #17131d;
+  --kz-surface-hover: #211a29;
+  --kz-border: rgba(225, 29, 72, 0.18);
+  --kz-border-strong: rgba(244, 63, 94, 0.42);
+  --kz-text: #f3eff5;
+  --kz-text-muted: #a699ad;
+  --kz-text-dim: #73657b;
+  --kz-accent: #e11d48;
+  --kz-accent-strong: #be123c;
+  --kz-accent-glow: rgba(225, 29, 72, 0.28);
+  --kz-accent-soft: rgba(225, 29, 72, 0.14);
+  --kz-rose: #fb7185;
   --kz-amber: #fbbf24;
   --kz-emerald: #34d399;
-  --kz-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  --kz-shadow: 0 16px 42px rgba(0, 0, 0, 0.6), 0 0 24px rgba(225, 29, 72, 0.08);
 }
 
 [data-theme='light'] {
-  --kz-bg: #f5f2eb;
+  --kz-bg: #f8f5f2;
   --kz-bg-elevated: #ffffff;
-  --kz-surface: #ebe6db;
-  --kz-surface-hover: #e2dccd;
-  --kz-border: rgba(91, 70, 214, 0.16);
-  --kz-border-strong: rgba(91, 70, 214, 0.34);
-  --kz-text: #1c1917;
-  --kz-text-muted: #57534e;
-  --kz-text-dim: #78716c;
-  --kz-accent: #5b46d6;
-  --kz-accent-strong: #4632b8;
-  --kz-accent-soft: rgba(91, 70, 214, 0.12);
-  --kz-rose: #be123c;
+  --kz-surface: #efe9e4;
+  --kz-surface-hover: #e5dcd5;
+  --kz-border: rgba(190, 18, 60, 0.16);
+  --kz-border-strong: rgba(190, 18, 60, 0.36);
+  --kz-text: #181316;
+  --kz-text-muted: #5c4f56;
+  --kz-text-dim: #7d6e76;
+  --kz-accent: #be123c;
+  --kz-accent-strong: #9f1239;
+  --kz-accent-glow: rgba(190, 18, 60, 0.2);
+  --kz-accent-soft: rgba(190, 18, 60, 0.1);
+  --kz-rose: #e11d48;
   --kz-amber: #b45309;
   --kz-emerald: #047857;
-  --kz-shadow: 0 10px 28px rgba(28, 25, 23, 0.08);
+  --kz-shadow: 0 10px 28px rgba(24, 19, 22, 0.09);
 }
 
 *,
@@ -69,6 +71,7 @@ img {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: radial-gradient(ellipse 80% 42% at 50% -10%, var(--kz-accent-soft), transparent 70%);
 }
 
 .kz-container {
@@ -369,8 +372,9 @@ img {
 
 .kz-btn-primary {
   background: var(--kz-accent);
-  color: #0a0a0f;
+  color: #ffffff;
   border-color: transparent;
+  box-shadow: 0 6px 20px var(--kz-accent-glow);
 }
 
 .kz-btn-primary:hover:not(:disabled) {

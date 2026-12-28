@@ -4,7 +4,7 @@ const SettingsContext = createContext();
 
 export const SettingsProvider = ({ children }) => {
   const [settings, setSettings] = useState({
-    primaryAccent: '#b5a8ff',
+    primaryAccent: '#e11d48',
     textColor: '#e4e4e7',
     background: '#0a0a0f',
   });
